@@ -24,6 +24,10 @@ stop the whole batch and go to step 3.
    a. `python -m scripts.sheet claim [--ats X] [--job-key KEY] --skip-without-account DRY --out work/apply/claim.json`
       (omit the flag only with `--job-key`). Exit 3 means nothing is left: leave the loop. In a dry rehearsal nothing is claimed in the Sheet, so also pass
       `--exclude KEY1 KEY2 ...` with every job_key already handled this session, or it returns the same top row again.
+   a2. `python -m scripts.sheet alive KEY DRY` (checks the posting is still open before any browser work). Exit 4 means
+      it is closed and the row is now `expired`: tell Rish in one line ("<company> <title>: posting closed, skipped"),
+      add KEY to the exclude list and continue with the next job. Any other non-zero exit: carry on (unknown is not
+      closed).
    b. `python -m scripts.apply_tools prepare work/apply/claim.json [--allow-example] DRY`. It prints one JSON line
       `{"job_key","packet","resume","auto_submit","dir"}`. On non-zero exit run
       `python -m scripts.sheet finish KEY --status needs_human --reason "<error>" DRY` and continue with the next job.

@@ -199,3 +199,15 @@ def test_no_go_gate_for_auto_submit_or_dry(work):
         cur.update(extra)
         cur_f.write_text(json.dumps(cur), encoding="utf-8")
         assert ok(work, CH + "computer", action="left_click", coordinate=[1, 2])
+
+
+def test_safe_key_ending_in_cd_is_not_a_cd_command(tmp_path):
+    w = tmp_path / "work"
+    jd = w / "apply" / "wdhd_0e3035cd"
+    jd.mkdir(parents=True)
+    cur = {"job_key": "wdhd_0e3035cd", "dir": "work/apply/wdhd_0e3035cd", "resume": "r.pdf", "cover": "c.pdf",
+           "job_url": JOB, "ats": "workday", "action_cap": 3, "mode": "live"}
+    (w / "apply" / "current.json").write_text(json.dumps(cur), encoding="utf-8")
+    assert cmd(w, 'python -m scripts.apply_tools check-url wdhd_0e3035cd "https://x.myworkdayjobs.com/j"', "PowerShell")
+    assert not cmd(w, "python -m scripts.apply_tools check-url wdhd_0e3035cd x cd ..")
+    assert not cmd(w, "python -m scripts.apply_tools check-url wdhd_0e3035cd CD\t..")

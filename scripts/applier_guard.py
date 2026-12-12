@@ -42,7 +42,8 @@ APPLY_SUBS = {"check-url", "presubmit", "check", "account-wall"}
 CMD_RE = re.compile(
     r"^python -m scripts\.(apply_tools (?P<sub>[a-z][a-z-]*)|sheet (?P<sheet>add-question))(?P<rest>(?: .*)?)$", re.S)
 BAD_CHARS = set(";&|><`\n\r")
-BAD_SUBSTR = ("${", "$(", "cd ")
+BAD_SUBSTR = ("${", "$(")
+CD_RE = re.compile(r"(?<![\w.-])cd\s", re.I)  # a cd word, not "...3035cd " at the end of a safe_key
 PATH_LIKE = re.compile(r"^(?:[A-Za-z]:[\\/]|[\\/]|~)|[\\/].*\.\w{1,6}$")
 
 
@@ -99,8 +100,12 @@ def check_command(cmd: str, cur: dict, jdir: Path, root: Path) -> tuple[bool, st
     from scripts.rating_tools import safe_key
 
     cmd = cmd.strip()
-    if any(c in BAD_CHARS for c in cmd) or any(s in cmd for s in BAD_SUBSTR) or re.search(r"\$[A-Za-z_]", cmd):
-        return False, "command contains a chaining, redirection, substitution or cd construct"
+    bad = sorted({c for c in cmd if c in BAD_CHARS} - {"\n", "\r"})
+    if (bad or "\n" in cmd or "\r" in cmd or any(s in cmd for s in BAD_SUBSTR) or CD_RE.search(cmd)
+            or re.search(r"\$[A-Za-z_]", cmd)):
+        found = f" ({' '.join(bad)})" if bad else ""
+        return False, (f"command contains a chaining, redirection, substitution or cd construct{found}; even inside "
+                       "quotes, leave out ; & | < > ` and $")
     m = CMD_RE.match(cmd)
     if not m:
         return False, ("only `python -m scripts.apply_tools <sub> ...` and "

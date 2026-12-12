@@ -463,6 +463,46 @@ def test_expire_by_api_and_text():
     assert jobs["newrow"]["status"] == "new"
 
 
+
+WD = "https://nike.wd1.myworkdayjobs.com/en-US/nke/job/Beaverton-Oregon/SE-I_R-{}"
+
+
+@pytest.mark.parametrize("status,body,closed", [
+    (403, '{"errorCode":"S22","httpStatus":403}', True),
+    (404, '{"errorCode":"S21"}', True),
+    (403, '{"errorCode":"S99"}', False),
+    (429, "<html>slow down</html>", False),
+    (200, '{"jobPostingInfo":{}}', False),
+])
+def test_workday_expiry_via_job_api(status, body, closed):
+    seen = []
+
+    def fetch(url):
+        seen.append(url)
+        return status, url, body
+
+    row = job("w", status="ready", ats="workday", url=WD.format(1))
+    assert q.is_expired(row, fetch) is closed
+    assert seen == ["https://nike.wd1.myworkdayjobs.com/wday/cxs/nike/nke/job/Beaverton-Oregon/SE-I_R-1"]
+
+
+def test_alive_marks_closed_claimed_row_expired():
+    sh = FakeSheet()
+    sh.add("Jobs", **job("gone", status="applying", ats="workday", url=WD.format(2),
+                         apply_notes="tag:x | claimed:2026-06-10T00:00:00Z"))
+    sh.add("Jobs", **job("open", status="applying", ats="workday", url=WD.format(3)))
+
+    def fetch(url):
+        return (403, url, '{"errorCode":"S22"}') if url.endswith("R-2") else (200, url, "{}")
+
+    assert q.check_alive(sh, "open", False, fetch)["alive"] is True
+    res = q.check_alive(sh, "gone", False, fetch)
+    assert res["alive"] is False
+    row = sh.jobs()["gone"]
+    assert row["status"] == "expired" and "claimed:" not in row["apply_notes"]
+    assert row["apply_notes"].startswith("tag:x | closed:")
+    assert sh.jobs()["open"]["status"] == "applying"
+
 # ── archive ──────────────────────────────────────────────────────────────────
 
 def test_archive_moves_old_rows():

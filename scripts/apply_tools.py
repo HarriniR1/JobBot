@@ -492,7 +492,13 @@ def form_facts(profile: dict, regions: list[str]) -> list[str]:
     first, last = (parts[0] if parts else ""), (parts[-1] if len(parts) > 1 else "")
     facts = [f"First name: {first}", f"Last name: {last}", f"Full name: {profile.get('name', '')}",
              f"Email: {profile.get('email', '')}", f"Phone: {profile.get('phone', '')}",
+             f"Phone device type: {profile.get('phone_type') or 'Mobile'}",
              f"Location: {profile.get('location', '')}"]
+    addr = profile.get("address") or {}
+    for label, key in (("Address line 1", "street"), ("Address line 2", "street2"), ("City", "city"),
+                       ("State", "state"), ("Postal code", "zip"), ("Country", "country")):
+        if str(addr.get(key) or "").strip():
+            facts.append(f"{label}: {addr[key]}")
     facts += [f"{k.capitalize()}: {v}" for k, v in (profile.get("links") or {}).items() if v]
     for e in profile.get("education", []):
         facts.append("Education: " + _kv({"school": e.get("school"), "degree": e.get("degree"),

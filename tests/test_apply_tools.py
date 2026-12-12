@@ -92,6 +92,7 @@ def test_prepare_writes_packet_and_claim(tmp_path, capsys):
     assert "Acme" in text and "First name: Alex" in text and "Last name: Example" in text
     assert "Work authorization (us)" in text and "Work authorization (europe)" not in text
     assert "EEO gender: Decline to self-identify" in text
+    assert "Postal code: 62701" in text and "Address line 1: " in text and "Phone device type: Mobile" in text
     assert "Are you willing to relocate?" in text  # answer bank included
     assert "dry (never click Submit)" in text and "auto_submit: false" in text
     assert len(text.splitlines()) <= 250

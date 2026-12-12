@@ -9,6 +9,7 @@ Deterministic Sheet operations between pipeline stages. Every subcommand takes -
     python -m scripts.sheet import-ratings work/ratings.jsonl
     python -m scripts.sheet claim [--ats workday] [--job-key KEY] [--exclude KEY ...] [--out PATH]
                                   [--skip-without-account]
+    python -m scripts.sheet alive JOB_KEY                   (exit 4: posting closed, row now expired)
     python -m scripts.sheet release JOB_KEY [--note "..."]
     python -m scripts.sheet finish JOB_KEY --status applied --confirmation "..." [--force]
     python -m scripts.sheet mark-applied JOB_KEY            (an application Rish did by hand)
@@ -73,6 +74,8 @@ def build_parser() -> argparse.ArgumentParser:
                     action="store_true",
                     help="skip ready rows whose login site (Workday tenant, iCIMS, ...) has no entry in "
                          "work/apply/accounts.jsonl")
+    sp = add("alive")
+    sp.add_argument("job_key")
     sp = add("release")
     sp.add_argument("job_key")
     sp.add_argument("--note", default="")
@@ -170,6 +173,15 @@ def run(args, sh) -> int:
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(json.dumps(row, ensure_ascii=False, indent=2), encoding="utf-8")
         _emit(row)
+    elif cmd == "alive":
+        try:
+            res = q.check_alive(sh, args.job_key, dry)
+        except LookupError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
+        _emit(res)
+        if not res["alive"]:
+            return 4
     elif cmd == "release":
         _emit(q.release(sh, args.job_key, args.note, dry))
     elif cmd == "finish":

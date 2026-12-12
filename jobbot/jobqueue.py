@@ -1285,6 +1285,18 @@ def _ats_api_url(url: str, ats: str) -> str | None:
     return None
 
 
+_WD_URL = re.compile(r"https://([a-z0-9]+)\.(wd\d+)\.myworkdayjobs\.com/(?:[a-zA-Z]{2}-[a-zA-Z]{2}/)?([^/?#]+)(/job/[^?#]+)")
+
+
+def _workday_api_url(url: str) -> str | None:
+    """Workday's job JSON endpoint for a posting page URL (the page itself is built by script, so it can't tell)."""
+    m = _WD_URL.match(url)
+    if not m:
+        return None
+    tenant, wd, site, path = m.groups()
+    return f"https://{tenant}.{wd}.myworkdayjobs.com/wday/cxs/{tenant}/{site}{path}"
+
+
 def is_expired(row: dict, fetch=http_get, fetch_full=None) -> bool:
     """True only on positive evidence. Errors, truncated or unparseable bodies mean 'unknown', i.e. not expired."""
     url = str(row.get("url", "")).strip()
@@ -1294,6 +1306,10 @@ def is_expired(row: dict, fetch=http_get, fetch_full=None) -> bool:
     full = fetch_full or (http_get_full if fetch is http_get else fetch)
     api = _ats_api_url(url, ats)
     try:
+        wd_api = _workday_api_url(url) if ats == "workday" else None
+        if wd_api:  # a closed posting answers 403 errorCode S22, an unknown one 404; 429 and others mean unknown
+            status, _, body = fetch(wd_api)
+            return status == 404 or (status == 403 and '"S22"' in (body or ""))
         if api:
             status, _, _ = fetch(api)
             return status in (404, 410)
@@ -1314,6 +1330,19 @@ def is_expired(row: dict, fetch=http_get, fetch_full=None) -> bool:
         return True
     a, b = urlparse(url), urlparse(final or url)
     return a.netloc == b.netloc and len(b.path.strip("/")) < len(a.path.strip("/")) and a.path.startswith(b.path)
+
+
+def check_alive(sh, job_key: str, dry_run: bool, fetch=http_get) -> dict:
+    """Pre-dispatch check for one row (usually just claimed). On positive evidence that the posting is closed the
+    row becomes `expired` (claim note dropped, `closed:<date>` added); errors and unknowns count as alive."""
+    jobs = need_tab(sh, "Jobs")
+    row = _find_row(jobs, job_key)
+    if is_expired(row, fetch):
+        jobs.set(row, "status", "expired")
+        jobs.set(row, "apply_notes", _join(*_drop(row.get("apply_notes"), "claimed:"),
+                                           f"closed:{local_date(now()).isoformat()}"))
+        return {"job_key": job_key, "alive": False, "status": "expired", "cell_writes": jobs.flush(dry_run)}
+    return {"job_key": job_key, "alive": True, "status": str(row.get("status", ""))}
 
 
 def expire(sh, dry_run: bool, fetch=http_get, limit: int = 0, workers: int = 8) -> list[str]:

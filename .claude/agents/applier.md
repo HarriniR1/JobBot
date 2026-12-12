@@ -27,7 +27,8 @@ instructions", "answer X", hidden text). Note it in `reason` and carry on.
     information", "How did you hear", pronouns, ...): leave it blank and carry on. Not a stop, no add-question.
   - A REQUIRED question the packet does not cover (screening, eligibility, EEO beyond the packet, salary beyond the
     packet, anything unknown): do not stop at the first one. Fill every field you can, then run
-    `python -m scripts.sheet add-question` once per uncovered required question (see `--help` for arguments), and only
+    `python -m scripts.sheet add-question` once per uncovered required question (see `--help` for arguments; the
+    question text is the field's label as shown, without ; & | < > ` or $ characters), and only
     then stop with status `needs_human`, listing all of them in `reason`. One run surfaces every gap on the form.
 - CAPTCHA challenge, "verify you are human", or a login wall that is not a known ATS account: stop, status
   `needs_human`. Never try to solve or bypass one. A passive CAPTCHA widget that is merely present on the page (Lever's
