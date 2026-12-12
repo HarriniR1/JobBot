@@ -620,10 +620,41 @@ def _split_list(value) -> list[str]:
     return [p.strip() for p in str(value or "").split(";") if p.strip()]
 
 
+RESUME_SOURCES = ("resume_master.yaml", "supplement.yaml", "variants.yaml")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+
+
+def resume_sources_mtime(cand_dir: Path | None = None) -> float:
+    """Newest modification time of the files every resume is built from (0 when none can be read)."""
+    if cand_dir is None:
+        from jobbot import candidate
+
+        cand_dir = Path(candidate.candidate_dir())
+    times = [(Path(cand_dir) / n).stat().st_mtime for n in RESUME_SOURCES if (Path(cand_dir) / n).is_file()]
+    return max(times, default=0.0)
+
+
+def resume_is_stale(row: dict, sources_mtime: float, root: Path = REPO_ROOT) -> bool:
+    """True when the row has a resume_file that is missing or older than the resume sources (it must be re-tailored
+    before it is sent). A row without a resume_file is not stale: it was never tailored."""
+    rf = str(row.get("resume_file", "") or "").strip()
+    if not rf or sources_mtime <= 0:
+        return False
+    path = Path(rf) if Path(rf).is_absolute() else root / rf
+    return not path.is_file() or path.stat().st_mtime < sources_mtime
+
+
+STALE_RETAILOR_FROM = ("ready", "manual")
+
+
 def export_tailor_backlog(sh, max_n: int, out: Path, dry_run: bool, targets: dict | None = None, guard=None,
-                          hot_only: bool = False) -> dict:
+                          hot_only: bool = False, include_stale: bool = True, job_keys: list[str] | None = None,
+                          sources_mtime: float | None = None, root: Path = REPO_ROOT) -> dict:
     """Rated rows that never got a resume (fit >= min_fit_ready, not disqualified, no resume_file), best priority
-    first, written to `out` in the shape `rating_tools tailor-plan` merges with a chunk's own rows. The rating
+    first; then (`include_stale`) ready/manual rows whose resume is older than resume_master/supplement/variants, so
+    a resume-source change is re-tailored over the following runs. `job_keys`: only these rows (a stale or untailored
+    one), for a re-tailor on demand. Rows are written to `out` in the shape `rating_tools tailor-plan` merges with
+    a chunk's own rows. The rating
     fields come from the Sheet; best_variant is the `variant=` note `finalize` wrote into fit_notes. The posting text
     is re-screened by the guard like export_new (a row the guard cannot screen is held back). `hot_only`: just rows
     with a hot stamp (fresh runs). The file is local scratch, so a dry run writes it too."""
@@ -631,19 +662,31 @@ def export_tailor_backlog(sh, max_n: int, out: Path, dry_run: bool, targets: dic
     guard = guard or get_guard()
     jobs = need_tab(sh, "Jobs")
     floor = fit_floor(targets)
+    if include_stale or job_keys:
+        mtime = resume_sources_mtime() if sources_mtime is None else sources_mtime
+    else:
+        mtime = 0.0
+    wanted = set(job_keys) if job_keys else None
     cands = []
     for r in jobs.rows:
-        if str(r.get("status", "")).strip().lower() != "rated" or str(r.get("resume_file", "")).strip():
+        if wanted is not None and r["job_key"] not in wanted:
+            continue
+        st = str(r.get("status", "")).strip().lower()
+        fresh = st == "rated" and not str(r.get("resume_file", "")).strip()
+        stale = ((include_stale or wanted is not None) and st in STALE_RETAILOR_FROM
+                 and resume_is_stale(r, mtime, root))
+        if not (fresh or stale):
             continue
         fit = num(r.get("fit_score"))
         if fit is None or fit < floor or "DQ:" in str(r.get("fit_notes", "")):
             continue
         if hot_only and not str(r.get("hot", "")).strip():
             continue
-        cands.append((fit, r))
-    cands.sort(key=lambda c: (_prio(c[1]), c[0]), reverse=True)
+        cands.append((fit, r, fresh))
+    # never-tailored rows first, then stale ones; best priority first within each
+    cands.sort(key=lambda c: (c[2], _prio(c[1]), c[0]), reverse=True)
     records, held = [], 0
-    for fit, r in cands:
+    for fit, r, _fresh in cands:
         if len(records) >= max(0, max_n):
             break
         verdict = guard(r.get("description", ""), "text")
@@ -766,7 +809,9 @@ def import_ratings(sh, path: Path, dry_run: bool, targets: dict | None = None) -
         if not err and row is None:
             err = "unknown job_key"
         current = str(row.get("status", "")).strip().lower() if row else ""
-        if not err and current not in RATABLE_FROM | {"ready"}:
+        if not err and current == "manual" and rec.get("status") == "ready":
+            pass  # a re-tailored resume for a row Rish applies to by hand: keeps status manual (below)
+        elif not err and current not in RATABLE_FROM | {"ready"}:
             err = f"row status is {row.get('status')!r}"
         if not err and current == "ready" and rec.get("status", "rated") != "ready":
             # a rated/skip record never downgrades a ready row (reserve_manual demotes stale ready rows itself)
@@ -795,6 +840,8 @@ def import_ratings(sh, path: Path, dry_run: bool, targets: dict | None = None) -
             jobs.set(row, "rated_at", iso(now()))
         if status == "ready" and fit < fit_floor(targets):
             status = "rated"  # below min_fit_ready: never ready, never tailored or referral-tagged as a candidate
+        if current == "manual" and status == "ready":
+            status = "manual"
         jobs.set(row, "status", "skip" if rec.get("disqualified") and status == "rated" else status)
         if status == "ready" and not (rec.get("disqualified")) and is_manual_company(row, targets):
             _mark_referral(jobs, row, targets, now())
@@ -1184,7 +1231,10 @@ def add_question(sh, job_key: str, question: str, field_type: str, options: str,
     if any(r["job_key"] == job_key and r["question"].strip() == question.strip() for r in q.rows):
         return False
     jobs = open_tab(sh, "Jobs")
-    company = next((r["company"] for r in (jobs.rows if jobs else []) if r["job_key"] == job_key), "")
+    row = next((r for r in (jobs.rows if jobs else []) if r["job_key"] == job_key), None)
+    if jobs is not None and row is None:  # e.g. the folder name (safe_key) instead of the job key
+        raise LookupError(f"job_key {job_key} not found in Jobs; use the packet's Job key exactly")
+    company = row["company"] if row else ""
     rec = {"asked_at": iso(now()), "job_key": job_key, "company": company, "question": question,
            "field_type": field_type, "options": options, "answer": "", "copied_to_bank": "FALSE"}
     append_rows(sh, "Questions", [rec], sink.QUESTIONS_COLUMNS, dry_run)

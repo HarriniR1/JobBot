@@ -3,7 +3,9 @@ Deterministic Sheet operations between pipeline stages. Every subcommand takes -
 
     python -m scripts.sheet export-new --max 60
     python -m scripts.sheet export-new --fresh-hours 24     (only rows posted in the last 24h; fresh_max_per_run cap)
-    python -m scripts.sheet export-tailor-backlog --max 25 [--hot-only] [--out work/backlog.jsonl]
+    python -m scripts.sheet export-tailor-backlog --max 25 [--hot-only] [--no-stale] [--job-key KEY ...]
+                                                            [--out work/backlog.jsonl]
+    python -m scripts.sheet resume-check JOB_KEY            (exit 5: resume older than the resume sources)
                                                             (rated rows that never got a resume)
     python -m scripts.sheet hot --json [--all]              (hot rows not yet applied)
     python -m scripts.sheet import-ratings work/ratings.jsonl
@@ -59,6 +61,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--max", type=int, default=25)
     sp.add_argument("--out", type=Path, default=WORK / "backlog.jsonl")
     sp.add_argument("--hot-only", action="store_true", help="only rows with a hot stamp (fresh runs)")
+    sp.add_argument("--job-key", nargs="+", default=None, metavar="KEY",
+                    help="only these rows (untailored, or ready/manual with an outdated resume): re-tailor on demand")
+    sp.add_argument("--no-stale", action="store_true",
+                    help="leave out ready/manual rows whose resume predates the resume sources")
+    sp = add("resume-check")
+    sp.add_argument("job_key")
     sp = add("hot")
     sp.add_argument("--json", action="store_true", help="print JSON (default)")
     sp.add_argument("--all", action="store_true", help="also list hot rows still `rated` (awaiting tailoring)")
@@ -149,9 +157,19 @@ def run(args, sh) -> int:
             print(f"  {rec['company'][:24]:24} | {rec['title'][:44]:44} | "
                   f"desc {len(rec['description'])} chars | {rec['guard'][:30]}")
     elif cmd == "export-tailor-backlog":
-        res = q.export_tailor_backlog(sh, args.max, args.out, dry, hot_only=args.hot_only)
+        res = q.export_tailor_backlog(sh, args.max, args.out, dry, hot_only=args.hot_only,
+                                      include_stale=not args.no_stale, job_keys=args.job_key)
         print(f"{tag}backlog {len(res['exported'])} rows to tailor -> {args.out}; "
               f"{res['candidates']} candidates; held (guard did not pass) {res['held_guard_failed']}")
+    elif cmd == "resume-check":
+        row = next((r for r in q.need_tab(sh, "Jobs").rows if r["job_key"] == args.job_key), None)
+        if row is None:
+            print(f"ERROR: job_key {args.job_key} not found", file=sys.stderr)
+            return 2
+        stale = q.resume_is_stale(row, q.resume_sources_mtime())
+        _emit({"job_key": args.job_key, "resume_file": row.get("resume_file", ""), "stale": stale})
+        if stale:
+            return 5
     elif cmd == "hot":
         _emit(q.hot_rows(sh, include_rated=args.all))
     elif cmd == "import-ratings":
@@ -201,7 +219,11 @@ def run(args, sh) -> int:
             return 2
         _emit(res)
     elif cmd == "add-question":
-        added = q.add_question(sh, args.job_key, args.question, args.type, args.options, dry)
+        try:
+            added = q.add_question(sh, args.job_key, args.question, args.type, args.options, dry)
+        except LookupError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 2
         print(f"{tag}{'added' if added else 'already present'}")
     elif cmd == "bank-sync":
         bank = args.bank
@@ -249,7 +271,7 @@ def run(args, sh) -> int:
     return 0
 
 
-READ_ONLY = {"hot", "followups", "outreach-export", "export-tailor-backlog"}
+READ_ONLY = {"hot", "followups", "outreach-export", "export-tailor-backlog", "resume-check"}
 
 
 def main(argv: list[str] | None = None, sh=None, ensure=None) -> int:

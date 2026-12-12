@@ -2,7 +2,7 @@
 name: apply-batch
 description: Supervised application session. Claims ready jobs, has the applier subagent fill each form in Chrome, asks Rish before every submit, and records results. Interactive (claude --chrome); pass "dry" for a rehearsal that never submits.
 argument-hint: "N [--ats X] [--job KEY[,KEY...]] [dry]"
-allowed-tools: Bash(python -m scripts.sheet *) Bash(python -m scripts.apply_tools *) PowerShell(python -m scripts.sheet *) PowerShell(python -m scripts.apply_tools *) Bash(python -m scripts.notify ack-poll*) PowerShell(python -m scripts.notify ack-poll*) Read Agent SendMessage mcp__claude_ai_Gmail__search_threads mcp__claude_ai_Gmail__get_thread mcp__claude_ai_Gmail__get_message
+allowed-tools: Bash(python -m scripts.sheet *) Bash(python -m scripts.apply_tools *) PowerShell(python -m scripts.sheet *) PowerShell(python -m scripts.apply_tools *) Bash(python -m scripts.notify ack-poll*) PowerShell(python -m scripts.notify ack-poll*) Read Agent SendMessage mcp__claude_ai_Gmail__search_threads mcp__claude_ai_Gmail__get_thread mcp__claude_ai_Gmail__get_message Skill
 model: haiku
 ---
 
@@ -28,6 +28,13 @@ stop the whole batch and go to step 3.
       it is closed and the row is now `expired`: tell Rish in one line ("<company> <title>: posting closed, skipped"),
       add KEY to the exclude list and continue with the next job. Any other non-zero exit: carry on (unknown is not
       closed).
+   a3. `python -m scripts.sheet resume-check KEY`. Exit 5 means the resume predates a change to Rish's resume sources.
+      Dry: just mention it ("<company>: resume is outdated; a live run re-tailors it first") and go on. Live: run
+      `python -m scripts.sheet release KEY --note "re-tailor"`, tell Rish in one line ("<company>: resume is outdated,
+      re-tailoring first"), invoke the `retailor` skill with KEY, then claim it again with
+      `python -m scripts.sheet claim --job-key KEY --out work/apply/claim.json` and go on to b. If `retailor` ends with
+      anything but `RETAILOR: ok`, or the new claim fails, do not apply with the old resume: say why in one line, add
+      KEY to the exclude list and continue with the next job (the row stays ready).
    b. `python -m scripts.apply_tools prepare work/apply/claim.json [--allow-example] DRY`. It prints one JSON line
       `{"job_key","packet","resume","auto_submit","dir"}`. On non-zero exit run
       `python -m scripts.sheet finish KEY --status needs_human --reason "<error>" DRY` and continue with the next job.

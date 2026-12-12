@@ -487,6 +487,44 @@ def _kv(d: dict) -> str:
     return ", ".join(f"{k}: {v}" for k, v in d.items() if v not in (None, ""))
 
 
+def _mm_yyyy(value) -> str:
+    m = re.fullmatch(r"(\d{4})-(\d{1,2})", str(value or "").strip())
+    return f"{int(m.group(2)):02d}/{m.group(1)}" if m else str(value or "").strip()
+
+
+def work_history(roles: list[dict], descriptions: dict | None = None) -> list[str]:
+    """Packet lines for a "My Experience" page (Workday and similar): one block per role, newest first, fields in the
+    order the form shows them. Roles from resume_master/supplement (a role listed in both appears once);
+    descriptions from profile.yaml role_descriptions, keyed by role id ("sup-" prefix ignored)."""
+    descriptions = descriptions or {}
+    seen, uniq = set(), []
+    for r in roles or []:
+        key = (str(r.get("company", "")).strip().lower(), str(r.get("title", "")).strip().lower(),
+               str(r.get("start", "")).strip())
+        if key not in seen:
+            seen.add(key)
+            uniq.append(r)
+    uniq.sort(key=lambda r: str(r.get("start", "")), reverse=True)
+    out: list[str] = []
+    for i, r in enumerate(uniq, start=1):
+        rid = str(r.get("id", ""))
+        rid = rid[4:] if rid.startswith("sup-") else rid
+        end = str(r.get("end") or "").strip()
+        current = end.lower() in ("", "present", "current")
+        desc = one_line(descriptions.get(rid, ""), 4000)
+        out += [f"Work experience {i}",
+                f"- Job Title: {one_line(r.get('title'))}",
+                f"- Company: {one_line(r.get('company'))}",
+                f"- Location: {one_line(r.get('location'))}",
+                f"- I currently work here: {'tick it' if current else 'leave unticked'}",
+                f"- From: {_mm_yyyy(r.get('start'))}"]
+        if not current:
+            out.append(f"- To: {_mm_yyyy(end)}")
+        out.append(f"- Role Description: {desc}" if desc else "- Role Description: leave blank")
+        out.append("")
+    return out
+
+
 def form_facts(profile: dict, regions: list[str]) -> list[str]:
     parts = str(profile.get("name", "")).split()
     first, last = (parts[0] if parts else ""), (parts[-1] if len(parts) > 1 else "")
@@ -520,7 +558,8 @@ def form_facts(profile: dict, regions: list[str]) -> list[str]:
 
 
 def build_packet(claim: dict, profile: dict, bank: str, resume: Path, cover: Path | None, dry: bool,
-                 auto_submit: bool, cap: int = MAX_ACTIONS, tenant_line: str = "") -> str:
+                 auto_submit: bool, cap: int = MAX_ACTIONS, tenant_line: str = "",
+                 roles: list[dict] | None = None) -> str:
     regions = _regions(claim)
     L = ["# Apply packet", "", "## Job",
          f"- Job key (copy exactly into result.json and APPLY_RESULT): {one_line(claim.get('job_key'))}",
@@ -540,6 +579,10 @@ def build_packet(claim: dict, profile: dict, bank: str, resume: Path, cover: Pat
          "## Allowed domains (check-url enforces this)"]
     L += [f"- {d}" for d in allowed_domains(str(claim.get("url", "")), str(claim.get("ats", "")))]
     L += ["", "## Form facts"] + [f"- {f}" for f in form_facts(profile, regions)]
+    history = work_history(roles or [], profile.get("role_descriptions") or {})
+    if history:
+        L += ["", "## Work experience (a \"My Experience\" page: add one entry per block, fields in this order)", ""]
+        L += history
     L += ["", "## Approved answers (answer_bank.md)", "", bank.strip(), ""]
     return "\n".join(L)
 
@@ -559,6 +602,7 @@ def cmd_prepare(claim_path: Path, work: Path, root: Path, dry: bool, allow_examp
     load_profile, load_bank, load_targets = loaders or (
         candidate.load_profile, lambda: candidate.load_text("answer_bank.md"), candidate.load_targets)
     profile, bank, targets = load_profile(), load_bank(), load_targets()
+    roles = candidate.load_master()["roles"] if loaders is None else []
     if str(profile.get("name", "")).strip() == EXAMPLE_NAME and not allow_example:
         raise ToolError("candidate files are the committed example (Alex Example). Create candidate/ with your "
                         "own files, or pass --allow-example with --dry-run.")
@@ -591,7 +635,7 @@ def cmd_prepare(claim_path: Path, work: Path, root: Path, dry: bool, allow_examp
         (out / stale).unlink(missing_ok=True)
     (out / "claim.json").write_text(json.dumps(claim, ensure_ascii=False, indent=2), encoding="utf-8")
     packet = out / "packet.md"
-    packet.write_text(build_packet(claim, profile, bank, resume_path, cover, dry, auto, cap, tenant_line),
+    packet.write_text(build_packet(claim, profile, bank, resume_path, cover, dry, auto, cap, tenant_line, roles),
                       encoding="utf-8")
     current = {"job_key": claim["job_key"], "dir": posix_rel(out, root), "resume": str(Path(resume_path).resolve()),
                "cover": str(Path(cover).resolve()) if cover else "", "job_url": str(claim.get("url", "")),

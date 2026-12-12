@@ -473,6 +473,7 @@ def test_append_rows_adds_missing_columns_instead_of_dropping_fields():
     sh = FakeSheet()
     ws = sh.ws("Questions")
     ws.rows[0] = ["asked_at", "job_key", "question"]
+    sh.add("Jobs", **job("k", status="applying"))
     q.add_question(sh, "k", "Why us?", "text", "", False)
     assert ws.rows[0][:3] == ["asked_at", "job_key", "question"]
     assert ws.rows[0][3:] == [c for c in sink.QUESTIONS_COLUMNS if c not in ws.rows[0][:3]]
@@ -561,3 +562,56 @@ def test_import_never_downgrades_a_ready_row(tmp_path):
     jobs = sh.jobs()
     assert jobs["r"]["status"] == "ready" and jobs["r"]["resume_file"] == "resumes/r.pdf"
     assert jobs["n"]["status"] == "rated"
+
+
+def test_add_question_rejects_unknown_job_key():
+    sh = FakeSheet()
+    sh.add("Jobs", **job("workday:acme:R1", status="applying"))
+    with pytest.raises(LookupError):
+        q.add_question(sh, "workdayacmeR1", "Why us?", "text", "", False)  # the folder name, not the key
+    assert cli.main(["add-question", "workdayacmeR1", "--question", "Why us?"], sh=sh) == 2
+    assert cli.main(["add-question", "workday:acme:R1", "--question", "Why us?"], sh=sh) in (0, None)
+
+
+def test_backlog_adds_outdated_resumes_after_untailored_rows(tmp_path):
+    import os
+
+    res_dir = tmp_path / "resumes"
+    res_dir.mkdir()
+    old, new = res_dir / "old.pdf", res_dir / "new.pdf"
+    old.write_bytes(b"%PDF")
+    new.write_bytes(b"%PDF")
+    os.utime(old, (1000, 1000))
+    os.utime(new, (3000, 3000))
+    sh = FakeSheet()
+    rated(sh, "fresh", fit=7, prio=0.1)
+    sh.add("Jobs", **job("stale", status="ready", fit_score=9, priority=0.99, resume_file="resumes/old.pdf"))
+    sh.add("Jobs", **job("man", status="manual", fit_score=8, priority=0.5, resume_file="resumes/old.pdf"))
+    sh.add("Jobs", **job("gone", status="ready", fit_score=8, priority=0.4, resume_file="resumes/missing.pdf"))
+    sh.add("Jobs", **job("ok", status="ready", fit_score=9, priority=0.9, resume_file="resumes/new.pdf"))
+    sh.add("Jobs", **job("appl", status="applied", fit_score=9, priority=0.9, resume_file="resumes/old.pdf"))
+    out = tmp_path / "backlog.jsonl"
+    kw = {"targets": TARGETS, "guard": fake_guard, "sources_mtime": 2000.0, "root": tmp_path}
+    q.export_tailor_backlog(sh, 10, out, False, **kw)
+    keys = [json.loads(x)["job_key"] for x in out.read_text(encoding="utf-8").splitlines()]
+    assert keys == ["fresh", "stale", "man", "gone"]  # never-tailored first, then outdated by priority
+    q.export_tailor_backlog(sh, 10, out, False, include_stale=False, **kw)
+    assert [json.loads(x)["job_key"] for x in out.read_text(encoding="utf-8").splitlines()] == ["fresh"]
+    q.export_tailor_backlog(sh, 10, out, False, job_keys=["man", "ok"], **kw)
+    assert [json.loads(x)["job_key"] for x in out.read_text(encoding="utf-8").splitlines()] == ["man"]
+    assert q.resume_is_stale({"resume_file": "resumes/old.pdf"}, 2000.0, tmp_path)
+    assert not q.resume_is_stale({"resume_file": "resumes/new.pdf"}, 2000.0, tmp_path)
+    assert not q.resume_is_stale({"resume_file": ""}, 2000.0, tmp_path)
+
+
+def test_retailored_manual_row_stays_manual(tmp_path):
+    sh = FakeSheet()
+    sh.add("Jobs", **job("man", status="manual", fit_score=8, apply_notes="manual:user", resume_file="resumes/a.pdf"))
+    f = tmp_path / "ready.jsonl"
+    f.write_text(json.dumps({"job_key": "man", "status": "ready", "tailor_decision": "swap", "coverage": "9/10",
+                             "missing_reqs": [], "resume_file": "resumes/b.pdf", "cover_letter_file": ""}) + "\n",
+                 encoding="utf-8")
+    res = q.import_ratings(sh, f, False, targets=TARGETS)
+    assert res["rated"] == 1 and not res["rejected"]
+    row = sh.jobs()["man"]
+    assert row["status"] == "manual" and row["resume_file"] == "resumes/b.pdf"

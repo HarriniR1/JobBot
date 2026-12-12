@@ -92,6 +92,7 @@ def test_prepare_writes_packet_and_claim(tmp_path, capsys):
     assert "Acme" in text and "First name: Alex" in text and "Last name: Example" in text
     assert "Work authorization (us)" in text and "Work authorization (europe)" not in text
     assert "EEO gender: Decline to self-identify" in text
+    assert "## Work experience" in text and "- Job Title: " in text and "- I currently work here: " in text
     assert "Postal code: 62701" in text and "Address line 1: " in text and "Phone device type: Mobile" in text
     assert "Are you willing to relocate?" in text  # answer bank included
     assert "dry (never click Submit)" in text and "auto_submit: false" in text
@@ -611,3 +612,19 @@ def test_check_url_accepts_the_job_dir_name(tmp_path, capsys):
     capsys.readouterr()
     assert run(tmp_path, "check-url", GH, "https://boards.greenhouse.io/x") == 0
     assert capsys.readouterr().out.strip() == "allow"
+
+
+def test_work_history_blocks_in_form_order():
+    roles = [{"id": "sup-b", "title": "SWE Intern", "company": "Beta", "location": "Pune", "start": "2024-05",
+              "end": "2024-07"},
+             {"id": "a", "title": "ML Intern", "company": "Acme", "location": "Remote", "start": "2026-06",
+              "end": "present"},
+             {"id": "b", "title": "SWE Intern", "company": "Beta", "location": "Pune", "start": "2024-05",
+              "end": "2024-07"}]
+    lines = at.work_history(roles, {"b": "Built   things.\nWell."})
+    assert lines[:7] == ["Work experience 1", "- Job Title: ML Intern", "- Company: Acme", "- Location: Remote",
+                         "- I currently work here: tick it", "- From: 06/2026", "- Role Description: leave blank"]
+    assert lines[8:16] == ["Work experience 2", "- Job Title: SWE Intern", "- Company: Beta", "- Location: Pune",
+                           "- I currently work here: leave unticked", "- From: 05/2024", "- To: 07/2024",
+                           "- Role Description: Built things. Well."]
+    assert len([x for x in lines if x.startswith("Work experience")]) == 2  # master + supplement copy: once
