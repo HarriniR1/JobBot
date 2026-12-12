@@ -361,3 +361,49 @@ def test_workday_account_button_and_action(served, tmp_path):
     assert logged[-1]["action"] == "account_created" and logged[-1]["site"] == "acme"
     assert post(call, {"action": "workday_account", "tenant": "acme"})[0] == 409  # legacy name, no longer needed
     assert 'data-site="acme"' not in call("GET")[1].decode()
+
+
+@pytest.mark.parametrize("key", ["ready", "rated", "new", "needs_human"])
+def test_manual_only_and_undo(served, key):
+    sh, call, _, _ = served
+    before = cell(sh, key, "apply_notes")
+    status, res = post(call, {"action": "manual", "job_key": key})
+    assert (status, res["status"]) == (200, "manual")
+    assert cell(sh, key, "status") == "manual"
+    assert cell(sh, key, "apply_notes").startswith("manual:user")
+    assert "claimed:" not in cell(sh, key, "apply_notes")
+    assert post(call, {"action": "undo", "job_key": key})[0] == 200
+    assert cell(sh, key, "status") == key and cell(sh, key, "apply_notes") == before
+
+
+def test_manual_only_rejected_on_other_statuses(served):
+    _, call, _, _ = served
+    for key in ("applied", "applying", "manual"):
+        assert post(call, {"action": "manual", "job_key": key})[0] == 409
+
+
+def test_page_has_pick_boxes_and_manual_button(served):
+    _, call, _, _ = served
+    page = call("GET")[1].decode()
+    assert 'class="pick" value="ready"' in page and "Apply to selected" in page
+    assert 'data-act="manual"' in page
+    assert 'class="pick" value="manual"' not in page  # only ready rows can be picked
+
+
+def test_apply_selected_validates_and_launches(served, monkeypatch, tmp_path):
+    sh, call, _, _ = served
+    calls = []
+    monkeypatch.setattr(dash.subprocess, "Popen", lambda *a, **k: calls.append((a, k)))
+    monkeypatch.setattr(dash, "_is_windows", lambda: True)
+    monkeypatch.setattr(dash.shutil, "which", lambda name: f"C:/bin/{name}.exe")
+    for bad in ([], "ready", [1], ["ready'; calc"], [f"k{i}" for i in range(11)]):
+        assert post(call, {"action": "apply", "job_keys": bad})[0] == 400
+    assert post(call, {"action": "apply", "job_keys": ["nope"]})[0] == 404
+    assert post(call, {"action": "apply", "job_keys": ["ready", "manual"]})[0] == 409
+    assert not calls
+    status, res = post(call, {"action": "apply", "job_keys": ["ready", "ready"], "dry": True})
+    assert (status, res) == (200, {"started": True})
+    script = str(tmp_path / "scripts" / "apply_session.ps1")
+    assert calls[0][0][0][-1] == f"& '{script}' -N 1 -Job 'ready' -ClaudePath 'C:/bin/claude.exe' -Dry"
+    log = [json.loads(x) for x in (tmp_path / "log.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert log[-1]["job_keys"] == ["ready"]

@@ -1062,6 +1062,23 @@ def mark_not_interested(sh, job_key: str, dry_run: bool) -> dict:
     return {"job_key": job_key, "status": "skip", "prior": prior, "cell_writes": jobs.flush(dry_run)}
 
 
+MANUAL_ONLY_FROM = ("ready", "rated", "new", "needs_human")
+MANUAL_ONLY_TAG = "manual:user"
+
+
+def mark_manual_only(sh, job_key: str, dry_run: bool) -> dict:
+    """Rish will apply by hand: status manual (never claimed by an apply session), note `manual:user`."""
+    jobs = need_tab(sh, "Jobs")
+    row = _find_row(jobs, job_key)
+    current = str(row.get("status", "")).strip().lower()
+    if current not in MANUAL_ONLY_FROM:
+        raise ValueError(f"row is {row.get('status')!r}; only {', '.join(MANUAL_ONLY_FROM)} rows can be set manual")
+    prior = _prior(row)
+    jobs.set(row, "status", "manual")
+    jobs.set(row, "apply_notes", _join(MANUAL_ONLY_TAG, *_drop(row.get("apply_notes"), "manual:", "claimed:")))
+    return {"job_key": job_key, "status": "manual", "prior": prior, "cell_writes": jobs.flush(dry_run)}
+
+
 def restore_row(sh, job_key: str, prior: dict, dry_run: bool) -> dict:
     """Writes back the status/notes/applied_at values captured before a dashboard action."""
     jobs = need_tab(sh, "Jobs")

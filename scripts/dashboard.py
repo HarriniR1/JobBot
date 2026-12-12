@@ -16,6 +16,7 @@ import hmac
 import html
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -192,8 +193,19 @@ def _fmt_num(v) -> str:
 
 
 def _action_cell(r: dict) -> str:
+    manual = ""
+    if str(r.get("status", "")).strip().lower() in q.MANUAL_ONLY_FROM:
+        manual = ('<button data-act="manual" title="Keep this one for me to apply by hand; apply sessions skip it">'
+                  'Manual only</button> ')
     return ('<td class="act"><button data-act="applied" title="I applied to this by hand">Mark applied</button> '
-            '<button data-act="skip">Not interested</button></td>')
+            f'{manual}<button data-act="skip">Not interested</button></td>')
+
+
+def _pick_cell(r: dict) -> str:
+    return f'<td><input type="checkbox" class="pick" value="{esc(r.get("job_key"))}" aria-label="select"></td>'
+
+
+PICKABLE = ("ready",)  # apply sessions claim only ready rows
 
 
 def job_table(rows: list[dict], kind: str = "job", actions: bool = False) -> str:
@@ -204,6 +216,9 @@ def job_table(rows: list[dict], kind: str = "job", actions: bool = False) -> str
         head.insert(2, "Route")
     if kind == "needs":
         head.append("Reason")
+    pick = actions and kind == "job"
+    if pick:
+        head.insert(0, "")
     if actions:
         head.append("Actions")
     out = ["<table><thead><tr>" + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>"]
@@ -211,6 +226,9 @@ def job_table(rows: list[dict], kind: str = "job", actions: bool = False) -> str
         hot = str(r.get("hot", "")).strip()
         badge = ' <span class="pill hot">hot</span>' if hot else ""
         cells = [f"<td>{esc(r.get('company'))}{badge}</td>", f"<td>{_link(r.get('url'), r.get('title'))}</td>"]
+        if pick:
+            status = str(r.get("status", "")).strip().lower()
+            cells.insert(0, _pick_cell(r) if status in PICKABLE else "<td></td>")
         if kind == "manual":
             notes = str(r.get("apply_notes", "")) + " " + str(r.get("tags", ""))
             route = ("ask for referral" if "referral:" in notes
@@ -348,15 +366,27 @@ function done(tr,label,orig){
   const a=document.createElement('a');a.href='#';a.textContent='Undo';
   a.addEventListener('click',async e=>{e.preventDefault();
     try{await post({action:'undo',job_key:tr.dataset.key});
-      tr.classList.remove('done');td.replaceChildren(...orig);bind(td);}
+      tr.classList.remove('done');td.replaceChildren(...orig);bind(td);
+      const cb=tr.querySelector('input.pick');if(cb){cb.disabled=false;}updPick();}
     catch(err){msg.textContent='Undo failed: '+err.message;}});
   td.appendChild(a);
 }
 function bind(td){td.querySelectorAll('button[data-act]').forEach(b=>b.addEventListener('click',async()=>{
   const tr=td.closest('tr');const act=b.dataset.act;const orig=[...td.childNodes].map(n=>n.cloneNode(true));
   try{await post({action:act,job_key:tr.dataset.key});msg.textContent='';
-    done(tr,act==='applied'?'Marked applied':'Not interested',orig);}
+    done(tr,{applied:'Marked applied',skip:'Not interested',manual:'Manual only'}[act],orig);
+    const cb=tr.querySelector('input.pick');if(cb){cb.checked=false;cb.disabled=true;}updPick();}
   catch(err){msg.textContent='Failed: '+err.message;}}));}
+function picked(){return [...new Set([...document.querySelectorAll('input.pick:checked')].map(c=>c.value))];}
+function updPick(){const n=picked().length;const b=document.getElementById('applySel');
+  b.textContent='Apply to selected ('+n+')';b.disabled=n===0||n>10;}
+document.querySelectorAll('input.pick').forEach(c=>c.addEventListener('change',()=>{
+  document.querySelectorAll('input.pick').forEach(o=>{if(o.value===c.value)o.checked=c.checked;});updPick();}));
+document.getElementById('applySel').addEventListener('click',async()=>{
+  const keys=picked();
+  try{await post({action:'apply',job_keys:keys,dry:document.getElementById('applyDry').checked});
+    msg.textContent='Apply session for '+keys.length+' selected job(s) opened in a new terminal window.';}
+  catch(err){msg.textContent='Could not start: '+err.message;}});
 document.querySelectorAll('td.act').forEach(bind);
 document.querySelectorAll('td.wd button').forEach(b=>b.addEventListener('click',async()=>{
   const tr=b.closest('tr');
@@ -409,11 +439,14 @@ def render(d: dict, generated: datetime | None = None, token: str | None = None)
                '<label>Jobs <input id="applyN" type="number" min="1" max="10" value="3"></label>'
                '<label><input id="applyDry" type="checkbox"> dry run</label>'
                '<button id="applyGo">Start apply session</button>'
+               '<button id="applySel" disabled title="Tick jobs in Hot or Ready (up to 10)">'
+               'Apply to selected (0)</button>'
                f'<button id="pauseBtn" data-paused="{"1" if paused else "0"}">'
                f'{"Resume scheduled runs" if paused else "Pause scheduled runs (4h)"}</button>'
                f'<span class="sub" id="pauseState">{esc(pause_state)}</span><span id="msg"></span></div>'
-               '<div class="hint">Start apply session opens a terminal where you approve each submit. '
-               '"Mark applied" is only for applications you did by hand.</div>')
+               '<div class="hint">Start apply session takes the top N ready jobs; Apply to selected takes the ticked '
+               'ones. Both open a terminal where you approve each submit. "Manual only" keeps a job for you to apply '
+               'by hand (apply sessions skip it). "Mark applied" is only for applications you did by hand.</div>')
         live_js = f"<script>{LIVE_JS}</script>"
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>JobBot dashboard</title>'
             f'<meta name="viewport" content="width=device-width,initial-scale=1">{meta}'
@@ -427,6 +460,9 @@ def render(d: dict, generated: datetime | None = None, token: str | None = None)
 
 
 # ── serve mode ───────────────────────────────────────────────────────────────
+
+SAFE_KEY = re.compile(r"[A-Za-z0-9:._\-]{1,120}")
+
 
 class ActionError(Exception):
     def __init__(self, status: int, message: str):
@@ -477,7 +513,7 @@ class DashboardState:
     # -- actions --
     def handle(self, body: dict) -> dict:
         action = body.get("action")
-        if action in ("applied", "skip", "undo"):
+        if action in ("applied", "skip", "manual", "undo"):
             key = body.get("job_key")
             if not isinstance(key, str) or not key.strip():
                 raise ActionError(400, "job_key is required")
@@ -487,6 +523,8 @@ class DashboardState:
             with self.lock:
                 return self._do_account_created(body.get("site") or body.get("tenant"))
         if action == "apply":
+            if "job_keys" in body:
+                return self._do_apply_selected(body.get("job_keys"), body.get("dry", False))
             return self._do_apply(body.get("n"), body.get("dry", False))
         if action == "pause":
             hours = body.get("hours")
@@ -520,9 +558,15 @@ class DashboardState:
         self.log({"action": "skip", "job_key": key, "prior": res["prior"], "after_status": "skip"})
         return {"ok": True, "job_key": key, "status": "skip"}
 
+    def _do_manual(self, key: str) -> dict:
+        res = self._queue_call(q.mark_manual_only, key)
+        self.log({"action": "manual", "job_key": key, "prior": res["prior"], "after_status": "manual"})
+        return {"ok": True, "job_key": key, "status": "manual"}
+
     def _do_undo(self, key: str) -> dict:
         entry = self.last_entry(key)
-        if not entry or entry.get("action") not in ("applied", "skip") or not isinstance(entry.get("prior"), dict):
+        undoable = ("applied", "skip", "manual")
+        if not entry or entry.get("action") not in undoable or not isinstance(entry.get("prior"), dict):
             raise ActionError(409, "nothing to undo for this row (only dashboard actions can be undone)")
         jobs = q.need_tab(self.sh, "Jobs")
         row = next((r for r in jobs.rows if r["job_key"] == key), None)
@@ -552,6 +596,27 @@ class DashboardState:
             n = int(n.strip())
         if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 10:
             raise ActionError(400, "n must be an integer from 1 to 10")
+        return self._launch(n, dry, [])
+
+    def _do_apply_selected(self, keys, dry) -> dict:
+        """An apply session for exactly these ready rows (the session claims each by job_key, in this order)."""
+        if not isinstance(keys, list) or not keys or not all(isinstance(k, str) and k.strip() for k in keys):
+            raise ActionError(400, "job_keys must be a non-empty list of job keys")
+        keys = list(dict.fromkeys(k.strip() for k in keys))
+        if len(keys) > 10:
+            raise ActionError(400, "select at most 10 jobs")
+        if any(not SAFE_KEY.fullmatch(k) for k in keys):
+            raise ActionError(400, "job_keys contain unexpected characters")
+        rows = {r["job_key"]: r for r in q.need_tab(self.sh, "Jobs").rows}
+        for k in keys:
+            if k not in rows:
+                raise ActionError(404, f"job_key {k} not found")
+            status = str(rows[k].get("status", "")).strip().lower()
+            if status not in PICKABLE:
+                raise ActionError(409, f"{k} is {status!r}; only ready rows can be applied to")
+        return self._launch(len(keys), dry, keys)
+
+    def _launch(self, n: int, dry, keys: list[str]) -> dict:
         if isinstance(dry, str):
             dry = dry.strip().lower() in ("1", "true", "on", "yes")
         if not isinstance(dry, bool):
@@ -570,12 +635,14 @@ class DashboardState:
             raise ActionError(500, "claude was not found on PATH")
         # always the supervised mode (every click, including Submit, asks first); -Unattended is terminal-only
         script = self.root / "scripts" / "apply_session.ps1"
-        command = (f"& {_ps_quote(str(script))} -N {n} -ClaudePath {_ps_quote(claude)}" + (" -Dry" if dry else ""))
+        command = (f"& {_ps_quote(str(script))} -N {n}"
+                   + (f" -Job {_ps_quote(','.join(keys))}" if keys else "")
+                   + f" -ClaudePath {_ps_quote(claude)}" + (" -Dry" if dry else ""))
         args = [shutil.which("powershell") or "powershell.exe", "-NoExit", "-ExecutionPolicy", "Bypass",
                 "-Command", command]
         flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0x10)
         self.apply_proc = subprocess.Popen(args, cwd=str(self.root), creationflags=flags)  # noqa: S603 - fixed list
-        self.log({"action": "apply", "job_key": None, "n": n, "dry": dry})
+        self.log({"action": "apply", "job_key": None, "n": n, "dry": dry, **({"job_keys": keys} if keys else {})})
         return {"started": True}
 
 

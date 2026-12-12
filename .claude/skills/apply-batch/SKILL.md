@@ -1,12 +1,12 @@
 ---
 name: apply-batch
 description: Supervised application session. Claims ready jobs, has the applier subagent fill each form in Chrome, asks Rish before every submit, and records results. Interactive (claude --chrome); pass "dry" for a rehearsal that never submits.
-argument-hint: "N [--ats X] [--job KEY] [dry]"
+argument-hint: "N [--ats X] [--job KEY[,KEY...]] [dry]"
 allowed-tools: Bash(python -m scripts.sheet *) Bash(python -m scripts.apply_tools *) PowerShell(python -m scripts.sheet *) PowerShell(python -m scripts.apply_tools *) Bash(python -m scripts.notify ack-poll*) PowerShell(python -m scripts.notify ack-poll*) Read Agent SendMessage mcp__claude_ai_Gmail__search_threads mcp__claude_ai_Gmail__get_thread mcp__claude_ai_Gmail__get_message
 model: haiku
 ---
 
-Apply to up to N jobs with Rish watching. Arguments: `$ARGUMENTS` (N, optional `--ats X`, optional `--job KEY`, optional
+Apply to up to N jobs with Rish watching. Arguments: `$ARGUMENTS` (N, optional `--ats X`, optional `--job KEY` or `--job KEY1,KEY2,...` (jobs Rish picked on the dashboard), optional
 `dry`). Let DRY = `--dry-run` if `dry` is given, else nothing. Append DRY wherever a step shows it. `--allow-example`
 is added to `prepare` ONLY when dry.
 
@@ -19,7 +19,8 @@ stop the whole batch and go to step 3.
 1. `python -m scripts.notify ack-poll DRY` (records "Created" taps from the phone for accounts; a no-op without
    a topic), then `python -m scripts.sheet reclaim DRY` (the only place that reclaims: rows `applying` for over 12h go back to ready, or to
    needs_human when no claim stamp or `work/apply/<key>/` files exist), then `python -m scripts.sheet expire --limit 150 DRY`.
-2. Repeat up to N times (with `--job KEY`, once):
+2. Repeat up to N times. With `--job`, run the loop once per listed key, in the order given, passing that key as
+   `--job-key` (if a claim for a listed key fails, say why and go on to the next key):
    a. `python -m scripts.sheet claim [--ats X] [--job-key KEY] --skip-without-account DRY --out work/apply/claim.json`
       (omit the flag only with `--job-key`). Exit 3 means nothing is left: leave the loop. In a dry rehearsal nothing is claimed in the Sheet, so also pass
       `--exclude KEY1 KEY2 ...` with every job_key already handled this session, or it returns the same top row again.
