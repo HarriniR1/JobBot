@@ -42,7 +42,9 @@ RATE_STATUSES = {"skip", "rated", "ready"}
 RATABLE_FROM = {"", "new", "rated"}
 RECLAIM_HOURS = 12  # an apply session is interactive and can be long; only /apply-batch reclaims
 MAX_RATE_ATTEMPTS = 3
-ARCHIVE_DAYS = 30
+ARCHIVE_DAYS = 30       # applied rows (the per-company cap reads Archive too)
+SKIP_ARCHIVE_DAYS = 3   # skip/expired rows: dedup reads Archive's job_keys, so they never come back
+DELETE_BATCH = 100
 CLAIM_POOL = 30
 NO_TEXT_GRACE_DAYS = 5
 DEFAULT_PRESCORE_TERMS = [
@@ -1339,7 +1341,8 @@ def archive(sh, dry_run: bool) -> int:
         if st not in ("skip", "expired", "applied"):
             continue
         ts = (parse_ts(r.get("applied_at")) if st == "applied" else None) or parse_ts(r.get("scraped_at"))
-        if ts is not None and (at - ts).days > ARCHIVE_DAYS:
+        days = ARCHIVE_DAYS if st == "applied" else SKIP_ARCHIVE_DAYS
+        if ts is not None and (at - ts).days > days:
             old.append(r)
     if not old or dry_run:
         return len(old)
@@ -1354,9 +1357,23 @@ def archive(sh, dry_run: bool) -> int:
             spans.append((start, end))
             start = end = n
     spans.append((start, end))
-    for s, e in spans:  # bottom-up so earlier row numbers stay valid
-        jobs.ws.delete_rows(s, e)
+    _delete_spans(jobs.ws, spans)
     return len(old)
+
+
+def _delete_spans(ws, spans: list[tuple[int, int]]) -> None:
+    """Deletes row spans (1-based, inclusive, sorted bottom-up so earlier row numbers stay valid). A real gspread
+    worksheet gets one batchUpdate per DELETE_BATCH spans (the requests apply in order); fakes use delete_rows."""
+    book = getattr(ws, "spreadsheet", None)
+    sheet_id = getattr(ws, "id", None)
+    if book is None or sheet_id is None or not hasattr(book, "batch_update"):
+        for s, e in spans:
+            ws.delete_rows(s, e)
+        return
+    reqs = [{"deleteDimension": {"range": {"sheetId": sheet_id, "dimension": "ROWS", "startIndex": s - 1,
+                                           "endIndex": e}}} for s, e in spans]
+    for i in range(0, len(reqs), DELETE_BATCH):
+        book.batch_update({"requests": reqs[i : i + DELETE_BATCH]})
 
 
 # ── outreach ─────────────────────────────────────────────────────────────────

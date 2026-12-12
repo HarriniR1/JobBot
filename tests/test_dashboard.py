@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from jobbot import jobqueue as q
 from jobbot.sinks import sheet as sink
 from scripts import dashboard as dash
 
@@ -407,3 +408,103 @@ def test_apply_selected_validates_and_launches(served, monkeypatch, tmp_path):
     assert calls[0][0][0][-1] == f"& '{script}' -N 1 -Job 'ready' -ClaudePath 'C:/bin/claude.exe' -Dry"
     log = [json.loads(x) for x in (tmp_path / "log.jsonl").read_text(encoding="utf-8").splitlines()]
     assert log[-1]["job_keys"] == ["ready"]
+
+
+# ── cache and lighter page ───────────────────────────────────────────────────
+
+class CountingWS(WritableWS):
+    reads = 0
+
+    def get_all_values(self):
+        CountingWS.reads += 1
+        return super().get_all_values()
+
+
+def counting_sheet():
+    sh = WritableSheet()
+    sh.tabs = [CountingWS(t, list(cols)) for t, cols in sink.TABS.items()]
+    CountingWS.reads = 0
+    return sh
+
+
+def test_cache_reads_once_and_writes_through():
+    sh = counting_sheet()
+    sh.add("Jobs", **job("a"))
+    cache = dash.SheetCache(sh)
+    for _ in range(3):
+        assert [r["job_key"] for r in q.need_tab(cache, "Jobs").rows] == ["a"]
+    assert CountingWS.reads == len(dash.CACHE_TABS)  # one load, then memory
+    q.mark_not_interested(cache, "a", False)
+    assert cell(sh, "a", "status") == "skip"  # written to the Sheet
+    assert q.need_tab(cache, "Jobs").rows[0]["status"] == "skip"  # and patched in memory
+    assert CountingWS.reads == len(dash.CACHE_TABS)
+
+
+def test_refresh_row_sees_outside_changes_and_moved_rows():
+    sh = WritableSheet()
+    sh.add("Jobs", **job("a"))
+    sh.add("Jobs", **job("b"))
+    cache = dash.SheetCache(sh)
+    q.need_tab(cache, "Jobs")
+    set_cell(sh, "a", "status", "applied")  # a scheduled run changed it
+    assert cache.refresh_row("Jobs", 2, "a")
+    assert q.need_tab(cache, "Jobs").rows[0]["status"] == "applied"
+    assert not cache.refresh_row("Jobs", 3, "a")  # row 3 holds b
+
+
+def test_write_during_reload_is_kept():
+    sh = WritableSheet()
+    sh.add("Jobs", **job("a"))
+    cache = dash.SheetCache(sh)
+    q.need_tab(cache, "Jobs")
+    stale = [list(r) for r in jobs_ws(sh).rows]
+    col = sink._cell(2, stale[0].index("status") + 1)
+    orig = cache._fetch
+
+    def slow_fetch(wss):
+        cache.patch("Jobs", [{"range": col, "values": [["skip"]]}])  # a click lands mid-reload
+        return {**orig(wss), "Jobs": stale}
+
+    cache._fetch = slow_fetch
+    cache.reload()
+    assert q.need_tab(cache, "Jobs").rows[0]["status"] == "skip"
+
+
+def test_values_batch_get_path():
+    sh = WritableSheet()
+    sh.add("Jobs", **job("a"))
+    calls = []
+
+    def batch(ranges):
+        calls.append(ranges)
+        tabs = {f"'{w.title}'": w.rows for w in sh.tabs}
+        return {"valueRanges": [{"values": tabs[r]} for r in ranges]}
+
+    sh.values_batch_get = batch
+    cache = dash.SheetCache(sh)
+    assert q.need_tab(cache, "Jobs").rows[0]["job_key"] == "a"
+    assert len(calls) == 1 and set(calls[0]) == {f"'{t}'" for t in dash.CACHE_TABS}
+
+
+def test_undo_after_outside_change_is_refused(served):
+    sh, call, _, _ = served
+    call("GET")  # warm the cache
+    assert post(call, {"action": "skip", "job_key": "rated"})[0] == 200
+    set_cell(sh, "rated", "status", "ready")
+    assert post(call, {"action": "undo", "job_key": "rated"})[0] == 409
+
+
+def test_live_page_limits_long_tables_and_serves_sections(served, monkeypatch):
+    sh, call, _, _ = served
+    for i in range(dash.LIVE_ROWS + 5):
+        sh.add("Jobs", **job(f"r{i}"))
+    call("GET", "/?reload=1")
+    page = call("GET")[1].decode()
+    total = dash.LIVE_ROWS + 6  # plus the fixture's ready row
+    assert f'data-section="ready">Show all {total}</button>' in page
+    assert "Reload from the Sheet now" in page and "Sheet data from" in page
+    status, body = call("GET", "/section?name=ready")
+    assert status == 200 and body.decode().count('class="pick"') == total and "showall" not in body.decode()
+    assert call("GET", "/section?name=nope")[0] == 404
+    static = dash.render(dash.collect(sh, TODAY))
+    assert "showall" not in static  # the static file keeps every row

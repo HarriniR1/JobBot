@@ -225,6 +225,11 @@ if (-not $ClaudePath -or -not (Test-Path $ClaudePath)) {
     $note = "exit=$exit cost_usd=$cost turns=$turns denied=$denied"
 }
 
+# Move old skip/expired (3 days) and applied (30 days) rows to the Archive tab: keeps Jobs small for every reader.
+if (-not $Dry -and -not $Fresh) {
+    & python -m scripts.sheet archive 2>&1 | ForEach-Object { Write-Log "archive: $_" }
+    if ($LASTEXITCODE -ne 0) { Write-Log "WARNING: archive failed with exit $LASTEXITCODE" }
+}
 $seconds = [int]((Get-Date) - $started).TotalSeconds
 $logArgs = @('-m', 'scripts.sheet', 'log-run', '--mode', $(if ($Fresh) { 'rating-fresh' } else { 'rating' }), '--status', $status,
              '--note', $note, '--duration', "$seconds")

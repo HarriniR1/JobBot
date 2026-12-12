@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -470,16 +470,37 @@ def test_archive_moves_old_rows():
     sh.add("Jobs", **job("a", status="skip", scraped_at="2026-04-01T00:00:00Z"))
     sh.add("Jobs", **job("b", status="ready", scraped_at="2026-04-01T00:00:00Z"))
     sh.add("Jobs", **job("c", status="expired", scraped_at="2026-04-02T00:00:00Z"))
-    sh.add("Jobs", **job("d", status="skip", scraped_at="2026-06-05T00:00:00Z"))
+    sh.add("Jobs", **job("d", status="skip", scraped_at=q.iso(NOW - timedelta(days=2))))
+    sh.add("Jobs", **job("f", status="applied", applied_at=q.iso(NOW - timedelta(days=10))))
     sh.add("Jobs", **job("e", status="applied", scraped_at="2026-03-01T00:00:00Z", applied_at="2026-06-01T00:00:00Z"))
     assert q.archive(sh, True) == 2
     assert len(sh.ws("Archive").rows) == 1
     assert q.archive(sh, False) == 2
-    assert set(sh.jobs()) == {"b", "d", "e"}
+    assert set(sh.jobs()) == {"b", "d", "e", "f"}
     assert [r[0] for r in sh.ws("Archive").rows[1:]] == ["a", "c"]
     # the per-company cap still sees archived applied rows
     sh.add("Archive", **job("z", status="applied", company="Old", applied_at="2026-06-01T00:00:00Z"))
     assert q.applied_counts(sh, NOW)["old"] == 1
+
+
+def test_delete_spans_batches_on_real_worksheets():
+    class Book:
+        def __init__(self):
+            self.calls = []
+
+        def batch_update(self, body):
+            self.calls.append(body)
+
+    class WS:
+        id = 7
+        spreadsheet = Book()
+
+    spans = [(300 - 2 * i, 300 - 2 * i) for i in range(150)]
+    q._delete_spans(WS, spans)
+    calls = WS.spreadsheet.calls
+    assert [len(c["requests"]) for c in calls] == [100, 50]
+    first = calls[0]["requests"][0]["deleteDimension"]["range"]
+    assert first == {"sheetId": 7, "dimension": "ROWS", "startIndex": 299, "endIndex": 300}
 
 
 # ── outreach ─────────────────────────────────────────────────────────────────

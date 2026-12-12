@@ -38,6 +38,9 @@ MAX_BODY = 64 * 1024
 NOTE_CHARS = 140
 BELOW_LINE_TOP = 50
 BELOW_LINE_MIN_FIT = 5
+LIVE_ROWS = 50  # live page: rows per long table before "Show all" (the rest is fetched on demand)
+CACHE_TABS = ("Jobs", "Questions", "Outreach")
+CACHE_REFRESH_SECONDS = 120
 
 
 def esc(value) -> str:
@@ -208,7 +211,14 @@ def _pick_cell(r: dict) -> str:
 PICKABLE = ("ready",)  # apply sessions claim only ready rows
 
 
-def job_table(rows: list[dict], kind: str = "job", actions: bool = False) -> str:
+def job_table(rows: list[dict], kind: str = "job", actions: bool = False, limit: int | None = None,
+              section: str = "") -> str:
+    """`limit` (live page only): render the first rows and a Show all row that fetches /section?name=<section>."""
+    total = len(rows)
+    if limit is not None and total > limit:
+        rows = rows[:limit]
+    else:
+        limit = None
     if not rows:
         return '<p class="empty">Nothing here.</p>'
     head = ["Company", "Title", "Location", "Fit", "Pri", "Notes", "Posted", "Docs"]
@@ -245,8 +255,19 @@ def job_table(rows: list[dict], kind: str = "job", actions: bool = False) -> str
             cells.append(_action_cell(r))
             key_attr = f' data-key="{esc(r.get("job_key"))}"'
         out.append(f'<tr data-q="{_search_attr(r)}"{key_attr}>' + "".join(cells) + "</tr>")
+    if limit is not None:
+        out.append(f'<tr class="more"><td colspan="{len(head)}"><button class="showall" data-section="{esc(section)}">'
+                   f"Show all {total}</button></td></tr>")
     out.append("</tbody></table>")
     return "".join(out)
+
+
+LIVE_SECTIONS = {"hot": "job", "ready": "job", "manual": "manual", "below": "job"}
+
+
+def section_html(d: dict, name: str) -> str:
+    """One long table in full, for the live page's Show all."""
+    return job_table(d[name], LIVE_SECTIONS[name], True)
 
 
 def applied_table(d: dict) -> str:
@@ -345,14 +366,16 @@ td.act{white-space:nowrap}tr.done{opacity:.5}#msg{color:var(--mut)}.hint{color:v
 
 JS = """
 const f=document.getElementById('filter');
-f.addEventListener('input',()=>{const v=f.value.trim().toLowerCase();
-document.querySelectorAll('tr[data-q]').forEach(r=>r.classList.toggle('hide',v!==''&&!r.dataset.q.includes(v)));});
+function applyFilter(){const v=f.value.trim().toLowerCase();
+document.querySelectorAll('tr[data-q]').forEach(r=>r.classList.toggle('hide',v!==''&&!r.dataset.q.includes(v)));}
+f.addEventListener('input',applyFilter);
 """
 
 
 LIVE_JS = """
 const TOKEN=document.querySelector('meta[name=token]').content;
 const msg=document.getElementById('msg');
+const LABEL={applied:'Marked applied',skip:'Not interested',manual:'Manual only'};
 async function post(body){
   const r=await fetch('/action',{method:'POST',headers:{'Content-Type':'application/json','X-Dashboard-Token':TOKEN},
     body:JSON.stringify(body)});
@@ -360,42 +383,70 @@ async function post(body){
   if(!r.ok)throw new Error(data.error||('HTTP '+r.status));
   return data;
 }
-function done(tr,label,orig){
-  const td=tr.querySelector('td.act');
+function rowsFor(key){return [...document.querySelectorAll('tr[data-key]')].filter(t=>t.dataset.key===key);}
+function setDone(tr,label){
+  const td=tr.querySelector('td.act');if(!td)return;
+  if(!tr._orig)tr._orig=[...td.childNodes].map(n=>n.cloneNode(true));
   tr.classList.add('done');td.replaceChildren(document.createTextNode(label+' '));
   const a=document.createElement('a');a.href='#';a.textContent='Undo';
-  a.addEventListener('click',async e=>{e.preventDefault();
-    try{await post({action:'undo',job_key:tr.dataset.key});
-      tr.classList.remove('done');td.replaceChildren(...orig);bind(td);
-      const cb=tr.querySelector('input.pick');if(cb){cb.disabled=false;}updPick();}
-    catch(err){msg.textContent='Undo failed: '+err.message;}});
+  a.addEventListener('click',e=>{e.preventDefault();undo(tr.dataset.key,label);});
   td.appendChild(a);
+  const cb=tr.querySelector('input.pick');if(cb){cb.checked=false;cb.disabled=true;}
 }
-function bind(td){td.querySelectorAll('button[data-act]').forEach(b=>b.addEventListener('click',async()=>{
-  const tr=td.closest('tr');const act=b.dataset.act;const orig=[...td.childNodes].map(n=>n.cloneNode(true));
-  try{await post({action:act,job_key:tr.dataset.key});msg.textContent='';
-    done(tr,{applied:'Marked applied',skip:'Not interested',manual:'Manual only'}[act],orig);
-    const cb=tr.querySelector('input.pick');if(cb){cb.checked=false;cb.disabled=true;}updPick();}
-  catch(err){msg.textContent='Failed: '+err.message;}}));}
+function setOpen(tr){
+  const td=tr.querySelector('td.act');if(!td||!tr._orig)return;
+  tr.classList.remove('done');td.replaceChildren(...tr._orig.map(n=>n.cloneNode(true)));tr._orig=null;bindAct(td);
+  const cb=tr.querySelector('input.pick');if(cb){cb.disabled=false;}
+}
+async function act(key,a){  // the row changes now; the Sheet write runs in the background
+  rowsFor(key).forEach(tr=>setDone(tr,LABEL[a]+' (saving)'));updPick();
+  try{await post({action:a,job_key:key});rowsFor(key).forEach(tr=>setDone(tr,LABEL[a]));msg.textContent='';}
+  catch(err){rowsFor(key).forEach(setOpen);updPick();msg.textContent='Not saved: '+err.message;}
+}
+async function undo(key,label){
+  rowsFor(key).forEach(setOpen);updPick();
+  try{await post({action:'undo',job_key:key});msg.textContent='';}
+  catch(err){rowsFor(key).forEach(tr=>setDone(tr,label.replace(' (saving)','')));updPick();
+    msg.textContent='Undo failed: '+err.message;}
+}
+function bindAct(td){td.querySelectorAll('button[data-act]').forEach(b=>b.addEventListener('click',()=>{
+  const tr=td.closest('tr');act(tr.dataset.key,b.dataset.act);}));}
 function picked(){return [...new Set([...document.querySelectorAll('input.pick:checked')].map(c=>c.value))];}
 function updPick(){const n=picked().length;const b=document.getElementById('applySel');
   b.textContent='Apply to selected ('+n+')';b.disabled=n===0||n>10;}
-document.querySelectorAll('input.pick').forEach(c=>c.addEventListener('change',()=>{
-  document.querySelectorAll('input.pick').forEach(o=>{if(o.value===c.value)o.checked=c.checked;});updPick();}));
+function bindPick(c){c.addEventListener('change',()=>{
+  document.querySelectorAll('input.pick').forEach(o=>{if(o.value===c.value)o.checked=c.checked;});updPick();});}
+function wire(root){
+  root.querySelectorAll('td.act').forEach(bindAct);
+  root.querySelectorAll('input.pick').forEach(bindPick);
+  root.querySelectorAll('button.showall').forEach(b=>b.addEventListener('click',()=>showAll(b)));
+}
+async function showAll(b){
+  const body=b.closest('div.body');const chosen=new Set(picked());
+  b.disabled=true;b.textContent='Loading...';
+  try{const r=await fetch('/section?name='+encodeURIComponent(b.dataset.section));
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    body.innerHTML=await r.text();wire(body);
+    body.querySelectorAll('input.pick').forEach(c=>{if(chosen.has(c.value))c.checked=true;});
+    applyFilter();updPick();}
+  catch(err){b.disabled=false;b.textContent='Show all';msg.textContent='Could not load: '+err.message;}
+}
+async function loadAll(){for(const b of [...document.querySelectorAll('button.showall')])await showAll(b);}
+f.addEventListener('input',()=>{if(f.value.trim())loadAll();});
 document.getElementById('applySel').addEventListener('click',async()=>{
-  const keys=picked();
+  const keys=picked();msg.textContent='Starting a session for '+keys.length+' job(s)...';
   try{await post({action:'apply',job_keys:keys,dry:document.getElementById('applyDry').checked});
     msg.textContent='Apply session for '+keys.length+' selected job(s) opened in a new terminal window.';}
   catch(err){msg.textContent='Could not start: '+err.message;}});
-document.querySelectorAll('td.act').forEach(bind);
+wire(document);
 document.querySelectorAll('td.wd button').forEach(b=>b.addEventListener('click',async()=>{
-  const tr=b.closest('tr');
-  try{await post({action:'account_created',site:b.dataset.site});msg.textContent='';
-    tr.classList.add('done');b.disabled=true;b.textContent='Recorded';}
-  catch(err){msg.textContent='Failed: '+err.message;}}));
+  const tr=b.closest('tr');tr.classList.add('done');b.disabled=true;b.textContent='Recorded';
+  try{await post({action:'account_created',site:b.dataset.site});msg.textContent='';}
+  catch(err){tr.classList.remove('done');b.disabled=false;b.textContent='Account created';
+    msg.textContent='Not saved: '+err.message;}}));
 document.getElementById('refresh').addEventListener('click',()=>location.reload());
 document.getElementById('applyGo').addEventListener('click',async()=>{
-  const n=parseInt(document.getElementById('applyN').value,10);
+  const n=parseInt(document.getElementById('applyN').value,10);msg.textContent='Starting...';
   try{await post({action:'apply',n:n,dry:document.getElementById('applyDry').checked});
     msg.textContent='Apply session opened in a new terminal window.';}
   catch(err){msg.textContent='Could not start: '+err.message;}});
@@ -408,7 +459,8 @@ document.getElementById('pauseBtn').addEventListener('click',async()=>{
 """
 
 
-def render(d: dict, generated: datetime | None = None, token: str | None = None) -> str:
+def render(d: dict, generated: datetime | None = None, token: str | None = None,
+           data_age: str | None = None) -> str:
     """The page. With a `token` (serve mode) it carries action buttons and the apply control."""
     generated = generated or datetime.now().astimezone()
     live = token is not None
@@ -417,14 +469,15 @@ def render(d: dict, generated: datetime | None = None, token: str | None = None)
              ("Needs you", c["needs_you"]), ("Applied this week", c["applied_this_week"]),
              ("Applied total", c["applied"]), ("Rated backlog (new)", c["rated_backlog_new"])]
     tile_html = "".join(f'<div class="tile"><b>{n}</b><span>{esc(t)}</span></div>' for t, n in tiles)
+    lim = LIVE_ROWS if live else None
     sections = [
-        ("Hot: apply now", c["hot"], job_table(d["hot"], "job", live), True),
-        ("Ready", c["ready"], job_table(d["ready"], "job", live), True),
-        ("Referral &amp; manual", c["referral_manual"], job_table(d["manual"], "manual", live), True),
+        ("Hot: apply now", c["hot"], job_table(d["hot"], "job", live, lim, "hot"), True),
+        ("Ready", c["ready"], job_table(d["ready"], "job", live, lim, "ready"), True),
+        ("Referral &amp; manual", c["referral_manual"], job_table(d["manual"], "manual", live, lim, "manual"), True),
         ("Needs you", c["needs_you"], needs_html(d, live), True),
         ("Applied", c["applied"], applied_table(d), False),
         ("Rated, below the ready line (fit &gt;= 5, top 50)", c["rated_below_line"],
-         job_table(d["below"], "job", live), False),
+         job_table(d["below"], "job", live, lim, "below"), False),
         ("Outreach", c["outreach"], outreach_html(d["outreach"]), False),
     ]
     cards = "".join(
@@ -444,6 +497,9 @@ def render(d: dict, generated: datetime | None = None, token: str | None = None)
                f'<button id="pauseBtn" data-paused="{"1" if paused else "0"}">'
                f'{"Resume scheduled runs" if paused else "Pause scheduled runs (4h)"}</button>'
                f'<span class="sub" id="pauseState">{esc(pause_state)}</span><span id="msg"></span></div>'
+               + (f'<div class="hint">Sheet data from {esc(data_age)} (refreshed every '
+                  f'{CACHE_REFRESH_SECONDS // 60} min) · <a href="/?reload=1">Reload from the Sheet now</a></div>'
+                  if data_age else "") +
                '<div class="hint">Start apply session takes the top N ready jobs; Apply to selected takes the ticked '
                'ones. Both open a terminal where you approve each submit. "Manual only" keeps a job for you to apply '
                'by hand (apply sessions skip it). "Mark applied" is only for applications you did by hand.</div>')
@@ -471,6 +527,135 @@ class ActionError(Exception):
         self.message = message
 
 
+class CachedWorksheet:
+    """A worksheet whose reads come from the SheetCache; writes go to the Sheet and patch the cache."""
+
+    def __init__(self, cache: SheetCache, ws):
+        self._cache = cache
+        self._ws = ws
+        self.title = ws.title
+
+    def get_all_values(self):
+        return self._cache.values(self.title)
+
+    def batch_update(self, updates, **kw):
+        self._ws.batch_update(updates, **kw)
+        self._cache.patch(self.title, updates)
+
+    def __getattr__(self, name):
+        return getattr(self._ws, name)
+
+
+_A1 = re.compile(r"([A-Z]+)(\d+)")
+
+
+class SheetCache:
+    """Jobs/Questions/Outreach values held in memory for the live dashboard. Reads cost nothing; a full reload
+    (one batch read) runs in the background every CACHE_REFRESH_SECONDS and on "Reload from the Sheet now".
+    Before a button changes a row, `refresh_row` re-reads that one row, so a stale cache never decides a write."""
+
+    def __init__(self, sh):
+        self.sh = sh
+        self.lock = threading.RLock()
+        self._wss = None
+        self._vals: dict[str, list[list[str]]] = {}
+        self._reloading = False
+        self._pending: list[tuple[str, list]] = []
+        self.loaded_at: datetime | None = None
+
+    def _fetch(self, wss) -> dict[str, list[list[str]]]:
+        titles = [w.title for w in wss if w.title in CACHE_TABS]
+        batch = getattr(self.sh, "values_batch_get", None)
+        if callable(batch) and titles:
+            resp = batch([f"'{t}'" for t in titles])
+            ranges = resp.get("valueRanges", [])
+            return {t: [list(map(str, r)) for r in vr.get("values", [])] for t, vr in zip(titles, ranges, strict=True)}
+        return {w.title: [list(r) for r in w.get_all_values()] for w in wss if w.title in CACHE_TABS}
+
+    def reload(self) -> None:
+        with self.lock:
+            self._reloading = True
+            self._pending = []
+        try:
+            wss = self.sh.worksheets()
+            vals = self._fetch(wss)
+        finally:
+            with self.lock:
+                self._reloading = False
+        with self.lock:
+            self._wss, self._vals = wss, vals
+            for title, updates in self._pending:  # writes made while the reload was reading
+                self._apply(title, updates)
+            self._pending = []
+            self.loaded_at = datetime.now().astimezone()
+
+    def _ensure(self) -> None:
+        if self._wss is None:
+            self.reload()
+
+    def worksheets(self):
+        self._ensure()
+        return [CachedWorksheet(self, w) if w.title in CACHE_TABS else w for w in self._wss]
+
+    def values(self, title: str) -> list[list[str]]:
+        self._ensure()
+        with self.lock:
+            return [list(r) for r in self._vals.get(title, [])]
+
+    def _apply(self, title: str, updates) -> None:
+        grid = self._vals.setdefault(title, [])
+        for u in updates:
+            m = _A1.fullmatch(str(u.get("range", "")))
+            if not m:
+                continue
+            col = 0
+            for ch in m.group(1):
+                col = col * 26 + ord(ch) - 64
+            r = int(m.group(2))
+            while len(grid) < r:
+                grid.append([])
+            row = grid[r - 1]
+            while len(row) < col:
+                row.append("")
+            row[col - 1] = str(u["values"][0][0])
+
+    def patch(self, title: str, updates) -> None:
+        with self.lock:
+            self._apply(title, updates)
+            if self._reloading:
+                self._pending.append((title, list(updates)))
+
+    def refresh_row(self, title: str, n: int, job_key: str) -> bool:
+        """Re-reads row `n` from the Sheet into the cache. False when that row no longer holds `job_key`."""
+        self._ensure()
+        ws = next((w for w in self._wss if w.title == title), None)
+        if ws is None:
+            return False
+        if hasattr(ws, "row_values"):
+            live = [str(v) for v in ws.row_values(n)]
+        else:  # test fakes
+            allv = ws.get_all_values()
+            live = list(allv[n - 1]) if n <= len(allv) else []
+        with self.lock:
+            grid = self._vals.setdefault(title, [])
+            header = [str(h).strip() for h in (grid[0] if grid else [])]
+            if "job_key" not in header:
+                return False
+            i = header.index("job_key")
+            if (live[i] if i < len(live) else "") != job_key:
+                return False
+            while len(grid) < n:
+                grid.append([])
+            grid[n - 1] = live
+            return True
+
+    def age_label(self) -> str:
+        return self.loaded_at.strftime("%H:%M:%S") if self.loaded_at else "not loaded"
+
+    def stale(self, seconds: float) -> bool:
+        return self.loaded_at is None or (datetime.now().astimezone() - self.loaded_at).total_seconds() > seconds
+
+
 def _is_windows() -> bool:
     return sys.platform == "win32"
 
@@ -483,7 +668,8 @@ class DashboardState:
     """Everything the request handler needs; one per server process."""
 
     def __init__(self, sh, token: str | None = None, log_path: Path = ACTION_LOG, root: Path = ROOT):
-        self.sh = sh
+        self.cache = sh if isinstance(sh, SheetCache) else SheetCache(sh)
+        self.sh = self.cache  # every read below comes from the cache; writes go through to the Sheet
         self.token = token or secrets.token_urlsafe(32)
         self.log_path = Path(log_path)
         self.root = Path(root)
@@ -518,6 +704,7 @@ class DashboardState:
             if not isinstance(key, str) or not key.strip():
                 raise ActionError(400, "job_key is required")
             with self.lock:
+                self._fresh_row(key.strip())
                 return getattr(self, f"_do_{action}")(key.strip())
         if action in ("account_created", "workday_account"):
             with self.lock:
@@ -539,6 +726,12 @@ class DashboardState:
             self.log({"action": "resume", "job_key": None})
             return {"paused": False, "state": pause.describe()}
         raise ActionError(400, f"unknown action {action!r}")
+
+    def _fresh_row(self, key: str) -> None:
+        """Re-reads this job's row from the Sheet before a write; reloads everything if the row moved."""
+        row = next((r for r in q.need_tab(self.sh, "Jobs").rows if r["job_key"] == key), None)
+        if row is None or not self.cache.refresh_row("Jobs", row["_row"], key):
+            self.cache.reload()
 
     def _queue_call(self, fn, *args) -> dict:
         try:
@@ -607,6 +800,9 @@ class DashboardState:
             raise ActionError(400, "select at most 10 jobs")
         if any(not SAFE_KEY.fullmatch(k) for k in keys):
             raise ActionError(400, "job_keys contain unexpected characters")
+        with self.lock:
+            for k in keys:
+                self._fresh_row(k)
         rows = {r["job_key"]: r for r in q.need_tab(self.sh, "Jobs").rows}
         for k in keys:
             if k not in rows:
@@ -680,10 +876,20 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):  # noqa: N802
         if not self._host_ok():
             return self._json(403, {"error": "bad Host header"})
-        if self.path.split("?", 1)[0] not in ("/", "/index.html"):
+        path, _, query = self.path.partition("?")
+        params = dict(p.partition("=")[::2] for p in query.split("&") if p)
+        if path not in ("/", "/index.html", "/section"):
             return self._json(404, {"error": "not found"})
+        st = self.state
         try:
-            page = render(collect(self.state.sh, work=self.state.root / "work"), token=self.state.token)
+            if params.get("reload") == "1" or st.cache.stale(CACHE_REFRESH_SECONDS * 3):
+                st.cache.reload()
+            d = collect(st.sh, work=st.root / "work")
+            if path == "/section":
+                if params.get("name") not in LIVE_SECTIONS:
+                    return self._json(404, {"error": "unknown section"})
+                return self._send(200, section_html(d, params["name"]).encode("utf-8"), "text/html; charset=utf-8")
+            page = render(d, token=st.token, data_age=st.cache.age_label())
         except Exception as exc:  # noqa: BLE001 - show the failure instead of a dropped connection
             return self._send(500, f"Could not read the Sheet: {esc(exc)}".encode(), "text/plain; charset=utf-8")
         self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
@@ -737,8 +943,20 @@ def make_server(sh, port: int = DEFAULT_PORT, token: str | None = None, log_path
     return server
 
 
+def _refresher(cache: SheetCache, stop: threading.Event) -> None:
+    while not stop.wait(CACHE_REFRESH_SECONDS):
+        try:
+            cache.reload()
+        except Exception as exc:  # noqa: BLE001 - keep serving the last good copy
+            print(f"background reload failed: {exc}", flush=True)
+
+
 def serve(sh, port: int = DEFAULT_PORT, open_browser: bool = True) -> int:
     server = make_server(sh, port)
+    state = server.state  # type: ignore[attr-defined]
+    state.cache.reload()  # first page load is instant
+    stop = threading.Event()
+    threading.Thread(target=_refresher, args=(state.cache, stop), daemon=True).start()
     url = f"http://127.0.0.1:{server.server_address[1]}/"
     print(f"dashboard at {url} (Ctrl+C to stop)", flush=True)
     if open_browser:
@@ -748,6 +966,7 @@ def serve(sh, port: int = DEFAULT_PORT, open_browser: bool = True) -> int:
     except KeyboardInterrupt:
         pass
     finally:
+        stop.set()
         server.server_close()
     return 0
 
