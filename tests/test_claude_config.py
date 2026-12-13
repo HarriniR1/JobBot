@@ -57,7 +57,8 @@ def test_applier_tools_are_restricted():
     assert fm["description"]
     assert fm["model"] == "haiku"
     tools = {t.strip() for t in str(fm["tools"]).split(",")}
-    assert {"Read", "Write", "Bash", "PowerShell"} <= tools
+    assert {"Read", "Write", "Bash"} <= tools
+    assert "PowerShell" not in tools  # the guard only needs to police one shell
     assert "mcp__claude-in-chrome__navigate" in tools
     for t in tools:
         low = t.lower()

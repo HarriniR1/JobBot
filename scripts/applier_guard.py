@@ -14,35 +14,32 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from scripts.guard_helpers import (
+    count_action,
+    guard_dir,
+    safe_key,
+    url_allowed,
+    waiting_for_go,
+)
+
 ROOT = Path(__file__).resolve().parent.parent
 CHROME = "mcp__claude-in-chrome__"
 FREE_CHROME = {"tabs_context_mcp", "read_page", "find", "get_page_text"}
 COUNTED_CHROME = {"navigate", "form_input", "file_upload", "computer", "tabs_create_mcp", "tabs_close_mcp"}
-READONLY_COMPUTER = {"screenshot", "zoom"}
-# what could press Submit; after awaiting_go these wait for the user's go (apply_tools approve)
-SUBMIT_CAPABLE = {"left_click", "right_click", "double_click", "triple_click", "middle_click", "click", "key", "type",
-                  "left_click_drag"}
-GO_MARKER = "go.ok"
-
-
-def _waiting_for_go(jdir: Path, cur: dict) -> bool:
-    """True when the applier reported awaiting_go and the user has not approved since (marker older or missing)."""
-    if cur.get("auto_submit") or cur.get("mode") == "dry":
-        return False
-    res = jdir / "result.json"
-    try:
-        status = json.loads(res.read_text(encoding="utf-8")).get("status")
-    except (OSError, ValueError, AttributeError):
-        return False
-    if status != "awaiting_go":
-        return False
-    marker = jdir / GO_MARKER
-    return not marker.is_file() or marker.stat().st_mtime < res.stat().st_mtime
+# Allow-list of computer actions that cannot press Submit or type: never gated by the go wait. Anything else
+# (every click kind, key, type, drag, unknown or missing action) is treated as submit-capable.
+READONLY_COMPUTER = {"screenshot", "zoom"}  # also not counted against the action cap
+HARMLESS_COMPUTER = READONLY_COMPUTER | {"scroll", "scroll_to", "hover", "wait", "mouse_move"}
 APPLY_SUBS = {"check-url", "presubmit", "check", "account-wall"}
 CMD_RE = re.compile(
     r"^python -m scripts\.(apply_tools (?P<sub>[a-z][a-z-]*)|sheet (?P<sheet>add-question))(?P<rest>(?: .*)?)$", re.S)
 BAD_CHARS = set(";&|><`\n\r")
 BAD_SUBSTR = ("${", "$(")
+# Arguments may use only these characters: no ( ) { } [ ] % @ ~ $ ; & | < > # or backtick, which PowerShell or a
+# shell would treat as subexpressions, variables, splatting, redirection or comments. Questions that contain such
+# characters must be reworded by the applier (see applier.md).
+ARG_OK = re.compile(r"^[A-Za-z0-9 _:./\\=,'\"?!+-]*$")
+URL_SUBS = {"check-url", "account-wall"}  # their URL argument may also carry %XX escapes, # and ~
 CD_RE = re.compile(r"(?<![\w.-])cd\s", re.I)  # a cd word, not "...3035cd " at the end of a safe_key
 PATH_LIKE = re.compile(r"^(?:[A-Za-z]:[\\/]|[\\/]|~)|[\\/].*\.\w{1,6}$")
 
@@ -97,8 +94,6 @@ def _strings(obj):
 
 
 def check_command(cmd: str, cur: dict, jdir: Path, root: Path) -> tuple[bool, str]:
-    from scripts.rating_tools import safe_key
-
     cmd = cmd.strip()
     bad = sorted({c for c in cmd if c in BAD_CHARS} - {"\n", "\r"})
     if (bad or "\n" in cmd or "\r" in cmd or any(s in cmd for s in BAD_SUBSTR) or CD_RE.search(cmd)
@@ -111,6 +106,12 @@ def check_command(cmd: str, cur: dict, jdir: Path, root: Path) -> tuple[bool, st
         return False, ("only `python -m scripts.apply_tools <sub> ...` and "
                        "`python -m scripts.sheet add-question ...` are allowed")
     sub = m.group("sub")
+    rest = m.group("rest")
+    probe = re.sub(r"%[0-9A-Fa-f]{2}", "", rest).replace("#", "").replace("~", "") if sub in URL_SUBS else rest
+    odd = sorted({c for c in probe if not ARG_OK.match(c)})
+    if odd:
+        return False, ("argument contains characters that are not allowed (" + " ".join(odd) + "); use only letters, "
+                       "digits, spaces and _ : . / \\ = , ' \" ? ! + -, e.g. reword a question without brackets")
     if sub is not None and sub not in APPLY_SUBS:
         return False, f"apply_tools {sub} is not allowed for the applier"
     try:
@@ -141,18 +142,6 @@ def check_command(cmd: str, cur: dict, jdir: Path, root: Path) -> tuple[bool, st
     return True, "command allowed"
 
 
-def _count_action(jdir: Path, cap: int) -> tuple[bool, str]:
-    f = jdir / "actions.count"
-    try:
-        n = int(f.read_text(encoding="utf-8").strip() or 0)
-    except (OSError, ValueError):
-        n = 0
-    if n + 1 > cap:
-        return False, "action cap reached: stop and return needs_human"
-    f.write_text(str(n + 1), encoding="utf-8")
-    return True, f"action {n + 1}/{cap}"
-
-
 def check_upload(inp: dict, cur: dict) -> tuple[bool, str]:
     allowed = {_norm(cur["resume"])}
     if cur.get("cover"):
@@ -166,9 +155,7 @@ def check_upload(inp: dict, cur: dict) -> tuple[bool, str]:
     return True, "upload of packet file"
 
 
-def check_chrome(tool: str, inp: dict, cur: dict, jdir: Path) -> tuple[bool, str]:
-    from scripts.apply_tools import url_allowed
-
+def check_chrome(tool: str, inp: dict, cur: dict, jdir: Path, work: Path) -> tuple[bool, str]:
     name = tool[len(CHROME):]
     if name in FREE_CHROME:
         return True, "read-only browser tool"
@@ -179,7 +166,8 @@ def check_chrome(tool: str, inp: dict, cur: dict, jdir: Path) -> tuple[bool, str
     action = str(inp.get("action", "")).lower()
     if name == "computer" and action in READONLY_COMPUTER:
         return True, "screenshot"
-    if name == "computer" and action in SUBMIT_CAPABLE and _waiting_for_go(jdir, cur):
+    gdir = guard_dir(work, jdir.name)
+    if name == "computer" and action not in HARMLESS_COMPUTER and waiting_for_go(gdir):
         return False, "waiting for the user's go: no clicks or typing after awaiting_go until the supervisor records it"
     url = inp.get("url")
     if url is not None and not (name == "navigate" and str(url).strip().lower() in ("back", "forward")):
@@ -190,7 +178,7 @@ def check_chrome(tool: str, inp: dict, cur: dict, jdir: Path) -> tuple[bool, str
         ok, why = check_upload(inp, cur)
         if not ok:
             return False, why
-    return _count_action(jdir, int(cur["action_cap"]))
+    return count_action(gdir, int(cur["action_cap"]))
 
 
 def decide(payload: dict, work: Path | None = None) -> tuple[bool, str]:
@@ -209,11 +197,18 @@ def decide(payload: dict, work: Path | None = None) -> tuple[bool, str]:
         raw = inp.get("file_path")
         if not isinstance(raw, str) or not raw:
             return False, f"{tool} without file_path"
-        if _inside(_resolve(raw, root), jdir):
-            return True, f"{tool} inside job dir"
-        return False, f"{tool} outside the current job dir is not allowed"
+        target = _resolve(raw, root)
+        if tool == "Read":
+            if _inside(target, jdir):
+                return True, "Read inside job dir"
+            return False, "Read outside the current job dir is not allowed"
+        # Write/Edit: the applier's only output is result.json. Everything else in the job dir (packet.md,
+        # claim.json, presubmit.md, ...) and everything outside it, including the guard state, is denied.
+        if _norm(target) == _norm(jdir / "result.json"):
+            return True, f"{tool} of result.json"
+        return False, f"{tool} is limited to the job's result.json"
     if tool.startswith(CHROME):
-        return check_chrome(tool, inp, cur, jdir)
+        return check_chrome(tool, inp, cur, jdir, work)
     if tool == "SubagentHandback":  # the final report back to the supervising session
         return True, "report to supervisor"
     return False, f"tool {tool} is not allowed for the applier"

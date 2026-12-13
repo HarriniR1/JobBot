@@ -27,7 +27,6 @@ work/apply/reviews.jsonl holds the user's grading (one JSON line per review); sc
 from __future__ import annotations
 
 import argparse
-import ipaddress
 import json
 import math
 import os
@@ -43,18 +42,24 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from jobbot import jobqueue as q  # noqa: E402
+from scripts.guard_helpers import (  # noqa: E402,F401 - re-exported: other modules and tests import these from here
+    GO_MARKER,
+    HOST_RE,
+    KNOWN_ATS_DOMAINS,
+    MAIL_HOST,
+    SECOND_LEVEL,
+    _host,
+    _norm_host,
+    _under,
+    record_go,
+    registrable,
+    reset_guard,
+    stamp_awaiting,
+    url_allowed,
+)
 from scripts.rating_tools import EXAMPLE_NAME, ToolError, posix_rel, safe_key  # noqa: E402
 
 ROOT = q.ROOT
-KNOWN_ATS_DOMAINS = (
-    "greenhouse.io", "lever.co", "ashbyhq.com", "myworkdayjobs.com", "myworkdaysite.com", "workday.com",
-    "smartrecruiters.com", "workable.com", "icims.com", "taleo.net", "successfactors.com", "successfactors.eu",
-    "jobvite.com", "bamboohr.com", "recruitee.com", "teamtailor.com", "personio.de", "personio.com", "breezy.hr",
-    "jazzhr.com", "applytojob.com", "rippling.com", "dover.com", "wellfound.com", "ycombinator.com",
-    "workatastartup.com",
-)
-MAIL_HOST = "mail.google.com"  # always denied in the browser
-SECOND_LEVEL = {"co", "com", "org", "gov", "ac", "net", "edu"}
 STATUSES = ("applied", "needs_human", "dry_done", "awaiting_go")
 # "rish" is the legacy name of "user" (older result files); both mean a value the user supplied.
 SOURCES = ("profile", "answer_bank", "user", "rish", "resume", "generated")
@@ -76,85 +81,6 @@ EEO_RE = re.compile(r"hispanic|latino|ethnic|race|gender|sex\b|veteran|disab", r
 BLANK_RE = re.compile(r"^\s*(left )?(blank|empty|not answered|unanswered)\b", re.I)
 DECLINE_RE = re.compile(r"decline|prefer not|don.?t wish|do not wish|choose not", re.I)
 ANSWER_CHARS = 300
-
-
-# ── URL allow-list ───────────────────────────────────────────────────────────
-
-def _norm_host(host: str) -> str:
-    """Lowercased, trailing-dot-stripped, IDNA-encoded host; "" when it cannot be encoded."""
-    host = (host or "").strip().lower().rstrip(".")
-    if not host:
-        return ""
-    try:
-        return host.encode("idna").decode("ascii").lower()
-    except UnicodeError:
-        return ""
-
-
-def _host(url: str) -> str:
-    try:
-        return _norm_host(urlparse(url).hostname or "")
-    except ValueError:
-        return ""
-
-
-def registrable(host: str) -> str:
-    """Last two labels of a host; three for co.uk / com.au style suffixes."""
-    labels = [x for x in host.split(".") if x]
-    if len(labels) >= 3 and len(labels[-1]) == 2 and labels[-2] in SECOND_LEVEL:
-        return ".".join(labels[-3:])
-    return ".".join(labels[-2:])
-
-
-def _under(host: str, domain: str) -> bool:
-    return host == domain or host.endswith("." + domain)
-
-
-HOST_RE = re.compile(r"[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*")
-
-
-def url_allowed(url: str, job_url: str, ats: str) -> tuple[bool, str]:
-    """Strict: Chrome treats backslash as slash and ignores tabs/newlines, so anything odd is refused outright."""
-    if not isinstance(url, str) or any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 or ch == "\\" for ch in url):
-        return False, "URL contains a backslash, whitespace or control character"
-    try:
-        parsed = urlparse(url)
-        port = parsed.port
-    except ValueError:
-        return False, "unparseable URL"
-    scheme = parsed.scheme.lower()
-    if scheme not in ("http", "https"):
-        return False, f"scheme {scheme or 'none'!r} not allowed"
-    if "@" in parsed.netloc:
-        return False, "URL with userinfo is not allowed"
-    if port not in (None, 80, 443):
-        return False, f"port {port} is not allowed"
-    raw_host = (parsed.hostname or "").rstrip(".")
-    if not raw_host:
-        return False, "URL has no host"
-    host = _norm_host(raw_host)
-    if not host:
-        return False, "host is not IDNA-encodable"
-    if "[" in parsed.netloc or not HOST_RE.fullmatch(host):
-        return False, "host is not a plain DNS name"
-    try:
-        ipaddress.ip_address(host)
-        return False, "IP-literal hosts are not allowed"
-    except ValueError:
-        pass
-    if host.rsplit(".", 1)[-1].isdigit():
-        return False, "numeric host is not allowed"
-    if _under(host, "linkedin.com"):
-        return False, "linkedin.com is never allowed"
-    if _under(host, MAIL_HOST):
-        return False, "mail is read by the supervisor via the Gmail connector, never in the browser"
-    job_host = _host(job_url)
-    if job_host and registrable(host) == registrable(job_host):
-        return True, "same domain as the job posting"
-    for dom in KNOWN_ATS_DOMAINS:
-        if _under(host, dom):
-            return True, f"known ATS domain {dom}"
-    return False, f"{host} is not the job's domain or a known ATS domain"
 
 
 def allowed_domains(job_url: str, ats: str) -> list[str]:
@@ -667,8 +593,9 @@ def cmd_prepare(claim_path: Path, work: Path, root: Path, dry: bool, allow_examp
         tenant_line = "- Account site: n/a (account: not needed)"
     out = apply_dir(work, claim["job_key"])
     out.mkdir(parents=True, exist_ok=True)
-    for stale in ("actions.count", GO_MARKER, "result.json", "presubmit.md"):  # a new attempt starts from zero
+    for stale in ("actions.count", "go.ok", "result.json", "presubmit.md"):  # a new attempt starts from zero
         (out / stale).unlink(missing_ok=True)
+    reset_guard(work, out.name)  # go gate and action counter live in work/apply/.guard/, out of the applier's reach
     (out / "claim.json").write_text(json.dumps(claim, ensure_ascii=False, indent=2), encoding="utf-8")
     packet = out / "packet.md"
     packet.write_text(build_packet(claim, profile, bank, resume_path, cover, dry, auto, cap, tenant_line, roles),
@@ -829,7 +756,25 @@ def cmd_presubmit(result_path: Path, work: Path, packet: Path | None = None) -> 
     (out / "checks.json").write_text(json.dumps(checks, ensure_ascii=False, indent=2), encoding="utf-8")
     text = render_presubmit(res, checks)
     (out / "presubmit.md").write_text(text, encoding="utf-8")
+    # the stamp follows the folder result.json sits in (the guard only lets the applier name that folder), not the
+    # job_key the applier wrote inside the file
+    stamp_name = Path(result_path).resolve().parent.name
+    if _needs_go(work, stamp_name, res, checks):
+        stamp_awaiting(work, stamp_name)
     return out / "presubmit.md", text
+
+
+def _needs_go(work: Path, dir_name: str, res: dict, checks: dict) -> bool:
+    """The applier is at the end of the form: lock its clicks until approve. Only a live auto-submit job whose
+    checks all passed and that has no generated field is exempt (current.json is written by prepare only)."""
+    cur = _read_opt(work / "apply" / "current.json") or {}
+    if not cur.get("auto_submit") or cur.get("mode") == "dry" or guard_dir_name(cur) != dir_name:
+        return True
+    return not checks.get("pass") or any(f.get("source") == "generated" for f in res.get("fields", []))
+
+
+def guard_dir_name(cur: dict) -> str:
+    return Path(str(cur.get("dir", ""))).name
 
 
 # ── check ────────────────────────────────────────────────────────────────────
@@ -1011,16 +956,16 @@ def cmd_review(work: Path, job_key: str, verdict: str, fixed: str, critical: str
     return rec
 
 
-GO_MARKER = "go.ok"
-
-
 def cmd_approve(work: Path, job_key: str, kind: str) -> str:
-    """The user's go (or fix) for a job waiting at awaiting_go: unlocks the applier's clicks once (applier_guard blocks
-    clicks and typing after awaiting_go until this marker is newer than result.json)."""
+    """The user's go (or fix) for a job waiting at awaiting_go: unlocks the applier's clicks once. `presubmit` stamps
+    the awaiting state in work/apply/.guard/<job>/ (outside the applier's reach) and applier_guard blocks clicks and
+    typing until this approval answers the latest stamp; the next presubmit stamps again. A dry session has no go,
+    only fixes."""
     d = apply_dir(work, job_key)
-    if not (d / "result.json").is_file():
-        raise ToolError(f"no result.json for {job_key}: nothing is waiting for approval")
-    (d / GO_MARKER).write_text(json.dumps({"ts": q.iso(q.now()), "kind": kind}), encoding="utf-8")
+    if kind == "go" and _packet_mode(d) == "dry":
+        raise ToolError("dry session: there is no go and nothing is submitted (--fix lets the applier correct a field)")
+    if not record_go(work, d.name, kind):
+        raise ToolError(f"nothing is waiting for approval for {job_key}: the applier has not run presubmit yet")
     return f"{kind} recorded for {job_key}: the applier may click again"
 
 

@@ -107,7 +107,7 @@ def test_action_cap_and_readonly(work):
         assert ok(work, CH + "computer", action="left_click", coordinate=[1, 2])
     allow, why = g.decide({"tool_name": CH + "form_input", "tool_input": {"value": "x"}}, work)
     assert not allow and "action cap" in why
-    assert (work / "apply" / "acme_1" / "actions.count").read_text() == "3"
+    assert (work / "apply" / ".guard" / "acme_1" / "actions.count").read_text() == "3"
 
 
 def test_other_tools_blocked(work):
@@ -170,35 +170,150 @@ def test_tab_close_is_never_capped(work):
     assert ok(work, CH + "tabs_close_mcp", tabId=1)
 
 
+def _stamp(work, name="acme_1"):
+    from scripts import guard_helpers as gh
+
+    return gh.stamp_awaiting(work, name)
+
+
 def test_clicks_wait_for_go_after_awaiting_go(work):
-    import time
-
     from scripts import apply_tools as at
+    from scripts import guard_helpers as gh
 
-    jd = work / "apply" / "acme_1"
+    cf = work / "apply" / "current.json"
+    cf.write_text(json.dumps({**json.loads(cf.read_text(encoding="utf-8")), "action_cap": 50}), encoding="utf-8")
     assert ok(work, CH + "computer", action="left_click", coordinate=[1, 2])  # filling: clicks fine
-    (jd / "result.json").write_text(json.dumps({"status": "awaiting_go"}), encoding="utf-8")
+    _stamp(work)  # what `apply_tools presubmit` does when the applier reaches the end of the form
     allow, why = g.decide({"tool_name": CH + "computer", "tool_input": {"action": "left_click"}}, work)
     assert not allow and "waiting for the user's go" in why
     assert not ok(work, CH + "computer", action="key", text="Return")
-    assert ok(work, CH + "computer", action="screenshot")  # looking is fine
-    time.sleep(0.02)
-    (jd / g.GO_MARKER).write_text("{}", encoding="utf-8")  # what `apply_tools approve` writes
+    assert not ok(work, CH + "computer", action="left_click_drag")
+    assert not ok(work, CH + "computer", action="some_new_action")  # allow-list: unknown actions are gated
+    assert not ok(work, CH + "computer")
+    for harmless in ("screenshot", "zoom", "scroll", "scroll_to", "hover", "wait", "mouse_move"):
+        assert ok(work, CH + "computer", action=harmless)
+    assert gh.record_go(work, "acme_1", "go")  # what `apply_tools approve` does
     assert ok(work, CH + "computer", action="left_click", coordinate=[1, 2])
-    time.sleep(0.02)
-    (jd / "result.json").write_text(json.dumps({"status": "awaiting_go"}), encoding="utf-8")  # after a fix
+    _stamp(work)  # presubmit again after a fix
     assert not ok(work, CH + "computer", action="left_click", coordinate=[1, 2])
-    assert at.GO_MARKER == g.GO_MARKER
+    assert at.GO_MARKER == gh.GO_MARKER
 
 
-def test_no_go_gate_for_auto_submit_or_dry(work):
+def test_gate_cannot_be_cleared_by_applier_writable_files(work):
+    jd = work / "apply" / "acme_1"
+    _stamp(work)
+    # every file the applier may write (only result.json) leaves the gate shut ...
+    assert ok(work, "Write", file_path=str(jd / "result.json"))
+    (jd / "result.json").write_text(json.dumps({"status": "applied"}), encoding="utf-8")
+    (jd / "go.ok").write_text("{}", encoding="utf-8")  # even if such a file appeared by other means
+    (jd / "actions.count").write_text("0", encoding="utf-8")
+    assert not ok(work, CH + "computer", action="left_click", coordinate=[1, 2])
+    # ... and the guard state is out of reach
+    gd = work / "apply" / ".guard" / "acme_1"
+    for name in ("go.ok", "awaiting.json", "actions.count"):
+        for t in ("Write", "Edit"):
+            assert not ok(work, t, file_path=str(gd / name))
+        assert not ok(work, "Read", file_path=str(gd / name))
+
+
+def test_write_edit_limited_to_result_json(work):
+    jd = work / "apply" / "acme_1"
+    for t in ("Write", "Edit"):
+        assert ok(work, t, file_path=str(jd / "result.json"))
+        for name in ("go.ok", "actions.count", "packet.md", "claim.json", "presubmit.md", "checks.json", "guard.log"):
+            assert not ok(work, t, file_path=str(jd / name))
+        assert not ok(work, t, file_path=str(work / "apply" / "current.json"))
+        assert not ok(work, t, file_path=str(jd / ".." / ".guard" / "acme_1" / "go.ok"))
+        assert not ok(work, t, file_path=str(jd / "sub" / ".." / "packet.md"))
+
+
+def test_dry_mode_blocks_clicks_after_the_stamp(work):
     cur_f = work / "apply" / "current.json"
-    (work / "apply" / "acme_1" / "result.json").write_text(json.dumps({"status": "awaiting_go"}), encoding="utf-8")
-    for extra in ({"auto_submit": True}, {"mode": "dry"}):
-        cur = json.loads(cur_f.read_text(encoding="utf-8"))
-        cur.update(extra)
-        cur_f.write_text(json.dumps(cur), encoding="utf-8")
-        assert ok(work, CH + "computer", action="left_click", coordinate=[1, 2])
+    cur = json.loads(cur_f.read_text(encoding="utf-8"))
+    cur["mode"] = "dry"
+    cur_f.write_text(json.dumps(cur), encoding="utf-8")
+    assert ok(work, CH + "computer", action="left_click", coordinate=[1, 2])  # filling
+    _stamp(work)
+    assert not ok(work, CH + "computer", action="left_click", coordinate=[1, 2])
+    assert not ok(work, CH + "computer", action="key", text="Return")
+    assert ok(work, CH + "tabs_close_mcp", tabId=1)
+
+
+def test_unreadable_stamp_fails_closed(work):
+    gd = work / "apply" / ".guard" / "acme_1"
+    gd.mkdir(parents=True)
+    (gd / "awaiting.json").write_text("garbage", encoding="utf-8")
+    assert not ok(work, CH + "computer", action="left_click", coordinate=[1, 2])
+
+
+def test_presubmit_stamps_and_approve_unlocks(tmp_path):
+    from scripts import apply_tools as at
+    from scripts import guard_helpers as gh
+
+    w = tmp_path / "work"
+    d = w / "apply" / at.safe_key("acme_1")
+    d.mkdir(parents=True)
+    res = {"job_key": "acme_1", "status": "awaiting_go", "company": "A", "title": "T", "url": "u", "ats": "x",
+           "resume": "r.pdf", "cover_letter": "", "fields": [], "free_text": [], "questions_added": [],
+           "confirmation": "", "reason": "", "actions": 1, "submitted_at": "", "auto_submitted": False}
+    (d / "result.json").write_text(json.dumps(res), encoding="utf-8")
+    (d / "packet.md").write_text("# Packet\nMode: live\n- Resume: r.pdf\n", encoding="utf-8")
+    gd = gh.guard_dir(w, d.name)
+    with pytest.raises(at.ToolError):
+        at.cmd_approve(w, "acme_1", "go")  # nothing stamped yet
+    at.cmd_presubmit(d / "result.json", w)
+    assert gh.waiting_for_go(gd)
+    at.cmd_approve(w, "acme_1", "go")
+    assert not gh.waiting_for_go(gd)
+    at.cmd_presubmit(d / "result.json", w)  # a second presubmit locks again
+    assert gh.waiting_for_go(gd)
+    # a result.json that names another job_key still stamps the folder it sits in
+    (d / "result.json").write_text(json.dumps({**res, "job_key": "other"}), encoding="utf-8")
+    gh.reset_guard(w, d.name)
+    at.cmd_presubmit(d / "result.json", w)
+    assert gh.waiting_for_go(gd)
+    # dry sessions have no go
+    (d / "packet.md").write_text("# Packet\nMode: dry\n", encoding="utf-8")
+    with pytest.raises(at.ToolError):
+        at.cmd_approve(w, "acme_1", "go")
+    at.cmd_approve(w, "acme_1", "fix")
+    assert not gh.waiting_for_go(gd)
+
+
+def test_auto_submit_exempt_only_when_checks_pass(tmp_path):
+    from scripts import apply_tools as at
+
+    w = tmp_path / "work"
+    (w / "apply" / "acme_1").mkdir(parents=True)
+    cur = {"dir": "work/apply/acme_1", "auto_submit": True, "mode": "live"}
+    (w / "apply" / "current.json").write_text(json.dumps(cur), encoding="utf-8")
+    assert not at._needs_go(w, "acme_1", {"fields": []}, {"pass": True})
+    assert at._needs_go(w, "acme_1", {"fields": []}, {"pass": False})
+    assert at._needs_go(w, "acme_1", {"fields": [{"source": "generated"}]}, {"pass": True})
+    assert at._needs_go(w, "other", {"fields": []}, {"pass": True})
+
+
+@pytest.mark.parametrize("c", [
+    "python -m scripts.sheet add-question --job-key acme_1 --question (Get-Content .env)",
+    'python -m scripts.sheet add-question --job-key acme_1 --question "(Get-Content .env)"',
+    "python -m scripts.sheet add-question --job-key acme_1 --question @(1)",
+    "python -m scripts.sheet add-question --job-key acme_1 --question %USERPROFILE%",
+    "python -m scripts.sheet add-question --job-key acme_1 --question {1}",
+    "python -m scripts.sheet add-question --job-key acme_1 --question [x]",
+    "python -m scripts.sheet add-question --job-key acme_1 --question ~/x",
+    "python -m scripts.sheet add-question --job-key acme_1 --question a#b",
+    "python -m scripts.apply_tools check-url acme_1 https://x.com/(1)",
+    "python -m scripts.apply_tools check-url acme_1 https://x.com/%USERPROFILE%",
+])
+def test_argument_character_class(work, c):
+    assert not cmd(work, c)
+    assert not cmd(work, c, "PowerShell")
+
+
+def test_argument_character_class_allows_normal_questions(work):
+    assert cmd(work, "python -m scripts.sheet add-question --job-key acme_1 --question \"What's your salary? Yes/No!\"")
+    assert cmd(work, "python -m scripts.apply_tools check-url acme_1 https://boards.greenhouse.io/a/b%20c#frag")
+    assert cmd(work, "python -m scripts.apply_tools presubmit work\\apply\\acme_1\\result.json")
 
 
 def test_safe_key_ending_in_cd_is_not_a_cd_command(tmp_path):
@@ -211,3 +326,17 @@ def test_safe_key_ending_in_cd_is_not_a_cd_command(tmp_path):
     assert cmd(w, 'python -m scripts.apply_tools check-url wdhd_0e3035cd "https://x.myworkdayjobs.com/j"', "PowerShell")
     assert not cmd(w, "python -m scripts.apply_tools check-url wdhd_0e3035cd x cd ..")
     assert not cmd(w, "python -m scripts.apply_tools check-url wdhd_0e3035cd CD\t..")
+
+
+def test_guard_helpers_are_light_and_match_old_names():
+    import subprocess as sp
+    code = ("import sys, scripts.guard_helpers as h; "
+            "bad=[m for m in ('jobbot.jobqueue','jobbot.config','gspread') if m in sys.modules]; "
+            "print(bad); assert not bad")
+    r = sp.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    from scripts import apply_tools as at
+    from scripts import rating_tools as rt
+    assert at.url_allowed is __import__("scripts.guard_helpers", fromlist=["x"]).url_allowed
+    for k in ("a:b", "workday:acme:R_1", "", None, "x" * 80):
+        assert rt.safe_key(k) == __import__("scripts.guard_helpers", fromlist=["x"]).safe_key(k)

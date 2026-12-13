@@ -823,9 +823,6 @@ class DashboardState:
             raise ActionError(409, f"JobBot is {pause.describe()}; resume it before starting an apply session")
         if runlock.lock_is_live():
             raise ActionError(409, "a rating or contacts run is active right now; try again when it has finished")
-        proc = self.apply_proc
-        if proc is not None and getattr(proc, "poll", None) and proc.poll() is None:
-            raise ActionError(409, "an apply session started from this dashboard is still running; finish it first")
         claude = shutil.which("claude")
         if not claude:
             raise ActionError(500, "claude was not found on PATH")
@@ -837,7 +834,11 @@ class DashboardState:
         args = [shutil.which("powershell") or "powershell.exe", "-NoExit", "-ExecutionPolicy", "Bypass",
                 "-Command", command]
         flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0x10)
-        self.apply_proc = subprocess.Popen(args, cwd=str(self.root), creationflags=flags)  # noqa: S603 - fixed list
+        with self.lock:  # check and start together: a double click must not start two sessions
+            proc = self.apply_proc
+            if proc is not None and getattr(proc, "poll", None) and proc.poll() is None:
+                raise ActionError(409, "an apply session started from this dashboard is still running; finish it first")
+            self.apply_proc = subprocess.Popen(args, cwd=str(self.root), creationflags=flags)  # noqa: S603 - fixed list
         self.log({"action": "apply", "job_key": None, "n": n, "dry": dry, **({"job_keys": keys} if keys else {})})
         return {"started": True}
 
