@@ -188,8 +188,11 @@ Everything field-specific is in files you can edit. None of it requires code.
 - `big_tech`: your dream employers (hospital systems), `services`: staffing agencies you rank lower.
 - `local_tz`: your time zone, e.g. `America/Chicago`.
 
-**Regions.** The scraper keeps US jobs by default. To add Europe, set `TARGET_REGIONS = ("us", "europe")` in
-`jobbot/config.py` and `regions: [us, europe]` in `candidate/targets.yaml` (keep both the same).
+**Regions.** In `config/search.yaml`, `target_regions` is `[us]` by default; use `[us, europe]` or `[europe]` as you
+like. For any other country add `countries: ["canada", "toronto"]` (country or city names; they are matched as whole
+words and become a third region called `countries`). Then list the same names in `regions` in
+`candidate/targets.yaml` (for example `regions: [us, countries]`); a name that is not enabled in `config/search.yaml` is
+rejected with a clear message. Jobs that only say "Remote" are always kept.
 
 After changing `config/search.yaml` run `python -m pytest -q` (it checks the file loads) and push to GitHub. Run
 `python job_bot.py --mode ats --dry-run` to preview. Tip: if too much junk appears, add words to

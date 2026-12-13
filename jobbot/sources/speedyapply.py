@@ -10,7 +10,8 @@ from . import common
 
 BASE = "https://raw.githubusercontent.com/speedyapply/2027-SWE-College-Jobs/{branch}/{name}"
 BRANCHES = ("main", "master")
-FILES = ("NEW_GRAD_USA.md", "NEW_GRAD_INTL.md")  # the INTL list is skipped unless "europe" is in config.TARGET_REGIONS
+FILES = ("NEW_GRAD_USA.md", "NEW_GRAD_INTL.md")
+# INTL is skipped unless europe or countries are configured, USA unless us is
 
 _AGE_RE = re.compile(r"^\s*(\d+)\s*(mo|m|h|d|w|y)\b", re.IGNORECASE)
 _AGE_DAYS = {"m": 0, "h": 0, "d": 1, "w": 7, "mo": 30, "y": 365}
@@ -81,7 +82,9 @@ def _get(name: str) -> str | None:
 def fetch(log) -> list[dict]:
     jobs, seen = [], set()
     for name in FILES:
-        if name == "NEW_GRAD_INTL.md" and "europe" not in config.TARGET_REGIONS:
+        if name == "NEW_GRAD_INTL.md" and "europe" not in config.TARGET_REGIONS and not config.COUNTRIES:
+            continue
+        if name == "NEW_GRAD_USA.md" and "us" not in config.TARGET_REGIONS:
             continue
         try:
             text = _get(name)

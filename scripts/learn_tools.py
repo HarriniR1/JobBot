@@ -141,11 +141,11 @@ def bank_path() -> Path:
 
 
 def cmd_facts() -> str:
-    from jobbot import candidate
+    from jobbot import candidate, config
     from scripts import apply_tools
 
     profile = candidate.load_profile()
-    facts = apply_tools.form_facts(profile, ["us", "europe"])
+    facts = apply_tools.form_facts(profile, [r for r in config.TARGET_REGIONS if r in ("us", "europe")] or ["us"])
     skills = profile.get("form_skills") or []
     bank = candidate.load_text("answer_bank.md")
     return "\n".join(["## Form facts", *[f"- {f}" for f in facts],

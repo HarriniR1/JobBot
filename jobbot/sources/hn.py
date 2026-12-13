@@ -44,7 +44,7 @@ def pick_title(segments: list[str]) -> str:
 
 def pick_location(segments: list[str]) -> str:
     found = [s for s in segments
-             if len(s) < 80 and (REMOTE_RE.search(s) or filters._segment_region(s) in ("us", "europe"))]
+             if len(s) < 80 and (REMOTE_RE.search(s) or filters._segment_region(s) in ("us", "europe", "countries"))]
     return " | ".join(found)
 
 

@@ -91,6 +91,17 @@ def df_to_jobs(df) -> list[dict]:
     return [row_to_job(rec) for rec in df.to_dict("records")]
 
 
+def search_places() -> list[str]:
+    """Where to search: "United States" (target_regions has us), the Europe location (has europe), then every
+    configured extra country (search.yaml `countries`, title-cased)."""
+    places = []
+    if "us" in config.TARGET_REGIONS:
+        places.append("United States")
+    if "europe" in config.TARGET_REGIONS and config.JOBSPY_EUROPE_LOCATION:
+        places.append(config.JOBSPY_EUROPE_LOCATION)
+    return places + [c.title() for c in config.COUNTRIES]
+
+
 def plan_queries(slot: str, today: date | None = None) -> list[dict]:
     """
     The jobspy calls for one boards run, one keyword per call:
@@ -101,16 +112,18 @@ def plan_queries(slot: str, today: date | None = None) -> list[dict]:
     """
     keywords = keywords_for_slot(slot)
     board_sites = ["indeed"] + (["google"] if config.JOBSPY_GOOGLE else [])
-    plan = [{"kw": kw, "where": "United States", "sites": board_sites,
+    places = search_places()
+    # Indeed searches one country: the US when targeted, else the first configured country (Europe has no Indeed site).
+    indeed_where = next((p for p in places if p != config.JOBSPY_EUROPE_LOCATION), None)
+    plan = [{"kw": kw, "where": indeed_where, "sites": board_sites,
              "results": config.RESULTS_WANTED, "sleep": config.SLEEP_BETWEEN_QUERIES}
-            for kw in keywords]
+            for kw in keywords] if indeed_where else []
 
     if config.LINKEDIN_MAX_QUERIES > 0 and keywords:
         day = (today or date.today()).toordinal()
         shift = day % len(keywords)
         rotated = keywords[shift:] + keywords[:shift]
-        regions = ["United States"] + ([config.JOBSPY_EUROPE_LOCATION]
-                                       if config.JOBSPY_EUROPE_LOCATION and "europe" in config.TARGET_REGIONS else [])
+        regions = places
         for i, kw in enumerate(rotated[:config.LINKEDIN_MAX_QUERIES]):
             plan.append({"kw": kw, "where": regions[(i + day) % len(regions)], "sites": ["linkedin"],
                          "results": config.LINKEDIN_RESULTS_WANTED,
@@ -141,6 +154,7 @@ def scrape(slot: str, log, today: date | None = None) -> list[dict]:
                 site_name=q["sites"],
                 search_term=q["kw"],
                 location=q["where"],
+                country_indeed=q["where"] if q["where"] != "United States" else "USA",
                 results_wanted=q["results"],
                 hours_old=config.HOURS_OLD,
                 job_type="fulltime",

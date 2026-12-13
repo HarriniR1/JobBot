@@ -160,6 +160,8 @@ NON_US_CITY_RE    = _word_regex(NON_US_CITIES)
 EUROPE_COUNTRY_RE = _word_regex(EUROPE_COUNTRIES)
 EUROPE_CITY_RE    = _word_regex(EUROPE_CITIES)
 US_NAME_RE        = _word_regex(US_NAMES)
+# Extra countries/cities from config/search.yaml `countries`: checked first, so they win over the lists above.
+COUNTRIES_RE      = _word_regex(list(config.COUNTRIES)) if config.COUNTRIES else None
 LOCATION_SPLIT_RE = re.compile(r"\s*(?:\||;|•|/| or )\s*")
 
 # Unlisted employers of these kinds are dropped: they are large but mostly
@@ -209,8 +211,9 @@ def _strip_accents(text: str) -> str:
 
 def _segment_region(segment: str) -> str:
     """
-    "us", "europe", "unknown" (kept, e.g. "Remote" or a bare US city) or
+    "us", "europe", "countries", "unknown" (kept, e.g. "Remote" or a bare US city) or
     "other" (dropped). Order:
+      0. names a configured extra country     → countries (search.yaml `countries`)
       1. names a European country/region      → europe
       2. names another non-US country         → other
       3. has a US indicator (state, "USA"…)   → us
@@ -219,6 +222,8 @@ def _segment_region(segment: str) -> str:
       6. otherwise                            → unknown
     """
     seg = _strip_accents(segment)
+    if COUNTRIES_RE and COUNTRIES_RE.search(seg):
+        return "countries"
     if EUROPE_COUNTRY_RE.search(seg):
         return "europe"
     if NON_US_COUNTRY_RE.search(re.sub(r"(?i)new mexico", "", seg)):
@@ -239,19 +244,19 @@ def _location_segments(location: str) -> list[str]:
 
 
 def _is_target_location(location: str) -> bool:
-    """True if any listed location is in the US, unrecognized, or (when config.TARGET_REGIONS has it) Europe."""
+    """True if any listed location is unrecognized ("Remote") or in a target region: us / europe per
+    config.TARGET_REGIONS, plus the configured extra countries."""
     segments = _location_segments(location)
     if not segments:
         return True
-    europe_ok = "europe" in config.TARGET_REGIONS
-    return any(r != "other" and (europe_ok or r != "europe")
-               for r in (_segment_region(seg) for seg in segments))
+    ok = {"unknown", "countries", *config.TARGET_REGIONS}
+    return any(_segment_region(seg) in ok for seg in segments)
 
 
 def location_region(location: str) -> str:
-    """For the Sheet's region column: "us", "europe", "us, europe", or "" if unknown."""
+    """For the Sheet's region column: "us", "europe", "countries", e.g. "us, europe", or "" if unknown."""
     found = {_segment_region(seg) for seg in _location_segments(location)}
-    return ", ".join(r for r in ("us", "europe") if r in found)
+    return ", ".join(r for r in ("us", "europe", "countries") if r in found)
 
 
 def location_unidentified(location: str) -> bool:

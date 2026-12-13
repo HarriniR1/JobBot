@@ -327,6 +327,13 @@ def load_variants() -> dict:
     return variants
 
 
+def configured_regions() -> tuple[str, ...]:
+    """Region names targets.yaml `regions` may use: the search.yaml target_regions, plus "countries" if any are set."""
+    from jobbot import config
+
+    return (*config.TARGET_REGIONS, *(("countries",) if config.COUNTRIES else ()))
+
+
 def load_targets() -> dict:
     """targets.yaml over TARGET_DEFAULTS (nested dicts merged one level), validated."""
     data = _load_yaml("targets.yaml", optional=True)
@@ -353,9 +360,15 @@ def load_targets() -> dict:
             raise CandidateError(f"targets.yaml: {key} must be a mapping")
     if not isinstance(out["reword_enabled"], bool):
         raise CandidateError("targets.yaml: reword_enabled must be true or false")
-    bad = [r for r in out["regions"] if r not in ("us", "europe")]
+    configured = configured_regions()
+    if "regions" not in data:
+        out["regions"] = list(configured)
+    out["regions"] = [str(r).strip().lower() for r in out["regions"]]
+    bad = [r for r in out["regions"] if r not in configured]
     if bad:
-        raise CandidateError(f"targets.yaml: unknown regions {bad} (use us, europe)")
+        raise CandidateError(
+            f"targets.yaml: regions {bad} are not enabled in config/search.yaml (enabled: {', '.join(configured)}). "
+            "Change target_regions / countries there, or remove them here")
     if out["pay_stretch_usd"] < out["pay_floor_usd"]:
         raise CandidateError("targets.yaml: pay_stretch_usd must be >= pay_floor_usd")
     try:

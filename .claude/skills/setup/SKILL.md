@@ -36,7 +36,9 @@ and let the user correct them before moving on.
 4. **Search settings.** Read `config/search.yaml`. Propose, for the user's field: `keywords`, `workday_search_terms`,
    `domain_prefix` / `domain_words`, `role_nouns_*` (empty lists turn the check off), `exclude_title_terms` (remove
    words that are normal in their field, such as `nurse` for a nurse), `big_tech` (their dream employers),
-   `services`, `local_tz`. Show the proposed changes as a diff (old to new per list) and write only after approval.
+   `services`, `local_tz`, and the regions: `target_regions` (us / europe) and `countries` (any other country or
+   city names, e.g. ["canada"]; ask where the user wants to work). Keep `regions` in `targets.yaml` consistent with
+   them (add `countries` there when countries are set). Show the proposed changes as a diff (old to new per list) and write only after approval.
    Also set `prescore_terms` in `targets.yaml` to field terms when the field is not tech.
 5. **Validate.** Run
    `python -c "from jobbot import candidate; candidate.load_master(); candidate.load_profile(); candidate.load_variants(); candidate.load_targets()"`

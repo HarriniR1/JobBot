@@ -26,7 +26,7 @@ consulting_penalty: 0.15       # subtracted from priority for small consulting/s
 pay_floor_usd: 110000
 pay_stretch_usd: 200000
 pay_floor_by_currency: {}      # e.g. {EUR: 70000, GBP: 60000}; empty means non-USD pay never skips
-regions: [us]                   # add europe only after re-enabling it in jobbot/config.py TARGET_REGIONS
+regions: [us]                   # must be enabled in config/search.yaml (target_regions: us, europe; "countries" if you list countries there)
 auto_submit_ats: []            # e.g. [greenhouse, lever]
 blocklist: []                  # company names to never apply to
 company_tiers: {}              # per-company tier overrides, e.g. {"Example Corp": 1.0}
