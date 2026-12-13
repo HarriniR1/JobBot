@@ -59,6 +59,9 @@ def _inside(p: Path | str, base: Path) -> bool:
 
 
 def _resolve(raw: str, root: Path) -> Path:
+    # the applier writes Windows paths; treat "\\" as a separator on every OS (a POSIX file name with a literal
+    # backslash is not something the applier ever needs)
+    raw = raw.replace("\\", "/") if os.sep == "/" else raw
     p = Path(os.path.expanduser(raw))
     if not p.is_absolute():
         p = root / p
