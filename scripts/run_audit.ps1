@@ -16,7 +16,8 @@ param(
 
 # ---- Tools pre-approved for the unattended run (keep in sync with allowed-tools in .claude/skills/weekly-audit) ----
 $AllowedTools = @(
-    'Read',
+    'Read(/work/**)',
+    'Read(/.claude/agents/**)',
     'Write(/logs/**)',
     # On Windows Claude Code runs shell commands with its PowerShell tool, so each command is pre-approved for both tools.
     'Bash(python -m scripts.apply_tools efficiency*)',

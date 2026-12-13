@@ -2,7 +2,7 @@
 name: rate-jobs
 description: Rate newly scraped jobs, tailor resumes for the top rows, and write results back to the Sheet. Scheduled daily; pass "dry" for a no-write rehearsal.
 argument-hint: "[fresh] [dry]"
-allowed-tools: Bash(python -m scripts.sheet *) Bash(python -m scripts.rating_tools *) Bash(python -m scripts.coverage *) Bash(python -m scripts.render_resume *) Bash(python -m scripts.notify hot*) Read Edit(/work/**) Edit(/resumes/**) Agent Skill PowerShell(python -m scripts.sheet *) PowerShell(python -m scripts.rating_tools *) PowerShell(python -m scripts.coverage *) PowerShell(python -m scripts.render_resume *) PowerShell(python -m scripts.notify hot*)
+allowed-tools: Bash(python -m scripts.sheet *) Bash(python -m scripts.rating_tools *) Bash(python -m scripts.coverage *) Bash(python -m scripts.render_resume *) Bash(python -m scripts.notify hot*) Read(/work/**) Edit(/work/**) Edit(/resumes/**) Agent Skill PowerShell(python -m scripts.sheet *) PowerShell(python -m scripts.rating_tools *) PowerShell(python -m scripts.coverage *) PowerShell(python -m scripts.render_resume *) PowerShell(python -m scripts.notify hot*)
 model: sonnet
 ---
 

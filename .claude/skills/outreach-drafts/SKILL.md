@@ -2,7 +2,7 @@
 name: outreach-drafts
 description: Create Gmail drafts for Outreach rows that have an email but no draft yet (initial and follow-up), and record the draft IDs. Interactive fallback for /find-contacts; never sends.
 argument-hint: ""
-allowed-tools: Bash(python -m scripts.sheet *) Bash(python -m scripts.outreach_tools *) PowerShell(python -m scripts.sheet *) PowerShell(python -m scripts.outreach_tools *) Read mcp__claude_ai_Gmail__create_draft
+allowed-tools: Bash(python -m scripts.sheet *) Bash(python -m scripts.outreach_tools *) PowerShell(python -m scripts.sheet *) PowerShell(python -m scripts.outreach_tools *) Read(/work/**) mcp__claude_ai_Gmail__create_draft
 model: haiku
 ---
 

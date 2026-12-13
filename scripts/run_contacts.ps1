@@ -16,9 +16,9 @@ param(
 
 # ---- Tools pre-approved for the unattended run (keep in sync with the allowed-tools in .claude/skills) ----
 $AllowedTools = @(
-    'Read',
-    'Glob',
-    'Grep',
+    'Read(/work/**)',
+    'Glob(/work/**)',
+    'Grep(/work/**)',
     'Edit(/work/**)',
     'WebSearch',
     'mcp__claude_ai_Gmail__create_draft',
