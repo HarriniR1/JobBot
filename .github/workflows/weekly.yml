@@ -44,13 +44,18 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: python -m scripts.discover_ats --max-companies 600
+      - name: Refresh H-1B sponsor data (USCIS Employer Data Hub)
+        continue-on-error: true
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python -m scripts.h1b_data
       - name: Commit data and heartbeat
         if: ${{ always() }}
         run: |
           date -u +%Y-%m-%d > .github/heartbeat
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .github/heartbeat data/ats_boards.csv data/yc_companies.csv data/discovery_cache.json
+          git add .github/heartbeat data/ats_boards.csv data/yc_companies.csv data/discovery_cache.json data/h1b_sponsors.csv
           git commit -m "Weekly: boards, YC list, discovery cache $(cat .github/heartbeat)" || exit 0
           git pull --rebase
           git push
