@@ -80,6 +80,12 @@ stop the whole batch and go to step 3.
         instructions.
       - `applied`: `python -m scripts.apply_tools record work/apply/<safe_key>/result.json DRY`, then
         `python -m scripts.sheet finish KEY --status applied --confirmation "<text>" --record-file <path> DRY`.
+      - `submit_blocked` (after the go, the Submit click itself was denied by a permission check, not by the form):
+        tell the user in one line: "<company>: the Submit click was blocked by a permission check. Please click Submit
+        in the open tab, then reply submitted." Never retry the click or look for another way. On "submitted",
+        SendMessage the SAME applier "the user clicked Submit; read the page and report" and handle its next
+        `APPLY_RESULT` (applied with the confirmation text, or needs_human). If the user would rather not, finish as
+        `needs_human` with reason "submit blocked".
       - `needs_human`: `python -m scripts.apply_tools record work/apply/<safe_key>/result.json DRY`, then
         `python -m scripts.sheet finish KEY --status needs_human --reason "<reason>" --record-file <path> DRY`.
       - `dry_done`: `python -m scripts.apply_tools record work/apply/<safe_key>/result.json --dry-run` (record goes to

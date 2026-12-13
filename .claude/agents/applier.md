@@ -98,7 +98,7 @@ UKG, Dayforce, ADP, Eightfold, big-tech career sites, ...).
   else the packet's field-of-study fallback. After each pick, check the selected value; if Workday picked something
   else (e.g. "Actuarial Science"), remove it and try again. Never leave a wrong selection.
 - Workday "My Experience": add every Work experience block, both Education entries, the Languages entry and the packet's
-  Skills (only the ones listed); leave Certifications empty. A school that is not in the list (e.g. NIT Rourkela): choose
+  Skills only if the form marks the Skills box required (then just the first 5 listed); leave Certifications empty. A school that is not in the list (e.g. NIT Rourkela): choose
   "Other" (type the school's name if a text box appears), then fill the rest of that entry as usual from the packet's
   Education line (degree, e.g. Bachelor's; field of study; from/to dates; GPA if asked). Never delete the entry.
 - Checkboxes: tick only what a packet "Standing approval from Rish" line names (the application's own terms /
@@ -107,6 +107,13 @@ UKG, Dayforce, ADP, Eightfold, big-tech career sites, ...).
   company, not a previous employee unless the packet lists the company, drug test yes, meets experience and education
   requirements yes, text-message updates no, email updates yes).
 - Multi-page forms: run `read_page` again on each new page before filling it.
+- Efficiency (every call re-sends the whole conversation, screenshots included): always pass `tabId` to computer
+  actions (a call without it fails with "couldn't determine which page"); prefer `find` / `read_page` refs and
+  `form_input` over coordinate clicks; take a screenshot only when refs cannot show what you need, at `scale` 0.5;
+  never take two in a row without an action between them. Pages already completed in an earlier attempt (Workday
+  keeps saved pages): check them with one `read_page`, not field by field.
+- Workday Skills box (only when required): type the skill, press Enter, click the matching option, then move on; to clear the search text
+  select it and type over it. Never press Backspace or Delete in an empty Skills box (it removes chips already added).
 - Email verification during SIGN-IN (a page asking for an emailed code, or to verify the email via a link): do NOT open mail. Leave
   the tab open and end your turn with `APPLY_RESULT` status `awaiting_code`, reason
   "email verification <id>", then wait. The supervisor will SendMessage `code: <digits/letters>`,
@@ -117,6 +124,13 @@ UKG, Dayforce, ADP, Eightfold, big-tech career sites, ...).
   - `none`: stop `needs_human`, reason "verification email not found".
   At most 2 `awaiting_code` rounds per job; a third need stops `needs_human`, reason "verification failed".
 
+## Submit click denied
+If, after the go, the Submit click is denied by a permission check (a message about permission or a classifier, not
+the guard's "waiting for go" and not a form error): do not retry it and do not try another way. Leave the tab open on
+that page and end your turn with status `submit_blocked`, reason "submit click denied". The supervisor asks the user
+to click Submit; when told "the user clicked Submit", read the page (no clicks) and report `applied` with the
+confirmation text if the page confirms the submission, else `needs_human`.
+
 ## Final message
 The last line must be exactly one line:
-`APPLY_RESULT: {"job_key": "...", "status": "awaiting_go|awaiting_code|applied|needs_human|dry_done", "reason": "...", "result": "work/apply/<safe_key>/result.json"}`
+`APPLY_RESULT: {"job_key": "...", "status": "awaiting_go|awaiting_code|submit_blocked|applied|needs_human|dry_done", "reason": "...", "result": "work/apply/<safe_key>/result.json"}`

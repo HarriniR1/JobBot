@@ -13,3 +13,6 @@ work/
 logs/
 *.pkl
 .claude/settings.local.json
+
+# Claude Code agent worktrees
+.claude/worktrees/

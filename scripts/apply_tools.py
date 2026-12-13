@@ -611,7 +611,8 @@ def build_packet(claim: dict, profile: dict, bank: str, resume: Path, cover: Pat
     skills = pick_form_skills([one_line(x) for x in profile.get("form_skills") or [] if str(x).strip()], claim)
     if skills:
         L += ["", "## Skills (a \"Skills\" field: add these, in this order, picking the exact or closest same-meaning "
-              "option; skip any with no match; add no others)", "", ", ".join(skills)]
+              "option; skip any with no match; add no others. Workday: only when its Skills box is required, then "
+              "the first 5)", "", ", ".join(skills)]
     history = work_history(roles or [], profile.get("role_descriptions") or {})
     if history:
         L += ["", "## Work experience (a \"My Experience\" page: add one entry per block, fields in this order)", ""]
@@ -1315,9 +1316,9 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("review")
     sp.add_argument("job_key")
     sp.add_argument("--verdict", required=True, choices=["go", "fix", "skip"])
-    sp.add_argument("--fixed", default="", help='field labels Rish corrected, "a;b"')
-    sp.add_argument("--critical", default="", help='critical labels that were wrong, "a;b"')
-    sp.add_argument("--note", default="")
+    sp.add_argument("--fixed", nargs="?", const="", default="", help='field labels Rish corrected, "a;b"')
+    sp.add_argument("--critical", nargs="?", const="", default="", help='critical labels that were wrong, "a;b"')
+    sp.add_argument("--note", nargs="?", const="", default="")  # PowerShell drops "" arguments
     sp.add_argument("--dry-run-session", action="store_true", help="the review belongs to a dry rehearsal")
     sp.add_argument("--post-submit", action="store_true", help="audit of an auto-submitted application")
     sp = sub.add_parser("approve", help="record Rish's go (or fix) so the applier may click past awaiting_go")
