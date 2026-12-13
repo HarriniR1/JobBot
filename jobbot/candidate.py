@@ -53,7 +53,7 @@ TARGET_DEFAULTS: dict[str, Any] = {
     "hunter": {"min_confidence": 80, "max_lookups_per_day": 25},
     "action_cap": {"default": 40, "workday": 70},
     "audit_rate": 0.1,
-    "timezone": "America/New_York",
+    "timezone": "",   # "" = the search.yaml local_tz
 }
 _NUMERIC = (
     "rate_max_per_day", "tailor_top_n", "apply_max_per_day", "per_company_per_30d", "max_age_days",
@@ -258,14 +258,20 @@ def load_master() -> dict:
 
 
 def variant_keys() -> tuple[str, ...]:
-    """The user's variant names in file order (first = default). Falls back to VARIANT_KEYS if the file is unusable."""
-    try:
-        variants = _load_yaml("variants.yaml").get("variants")
-    except CandidateError:
+    """The user's variant names in file order (first = default). The legacy VARIANT_KEYS apply only when
+    variants.yaml does not exist (GitHub Actions, scraper); an unreadable or malformed file raises CandidateError
+    so rating and tailoring never run against the wrong variant set."""
+    if not _path("variants.yaml").is_file():
         return VARIANT_KEYS
-    if isinstance(variants, dict) and variants:
-        return tuple(str(k).strip().lower() for k in variants)
-    return VARIANT_KEYS
+    variants = _load_yaml("variants.yaml").get("variants")
+    if not isinstance(variants, dict) or not variants:
+        raise CandidateError("variants.yaml: needs a 'variants' mapping")
+    bad = [k for k in variants if not isinstance(k, str)]
+    if bad:
+        raise CandidateError(
+            f"variants.yaml: variant name {bad[0]!r} is not text (YAML reads no/yes/on/off/true/false as booleans; "
+            "quote the name or pick another)")
+    return tuple(k.strip().lower() for k in variants)
 
 
 def default_variant() -> str:
@@ -336,12 +342,16 @@ def load_targets() -> dict:
         raise CandidateError(f"targets.yaml: unknown regions {bad} (use us, europe)")
     if out["pay_stretch_usd"] < out["pay_floor_usd"]:
         raise CandidateError("targets.yaml: pay_stretch_usd must be >= pay_floor_usd")
-    try:
-        from zoneinfo import ZoneInfo
+    if out["timezone"] is None:
+        out["timezone"] = ""
+    if out["timezone"]:
+        try:
+            from zoneinfo import ZoneInfo
 
-        ZoneInfo(str(out["timezone"]))
-    except Exception as exc:  # noqa: BLE001 - unknown name, or no tz database installed
-        raise CandidateError(f"targets.yaml: timezone {out['timezone']!r} is not a valid IANA zone ({exc})") from exc
+            ZoneInfo(str(out["timezone"]))
+        except Exception as exc:  # noqa: BLE001 - unknown name, or no tz database installed
+            raise CandidateError(
+                f"targets.yaml: timezone {out['timezone']!r} is not a valid IANA zone ({exc})") from exc
     if not 0 <= out["min_fit_ready"] <= 10:
         raise CandidateError("targets.yaml: min_fit_ready must be between 0 and 10")
     if not 0 <= out["prescore_min"] <= 1:

@@ -8,6 +8,7 @@ companies as match_type="unlisted" instead of dropping them.
 
 from __future__ import annotations
 
+import functools
 import re
 import unicodedata
 from collections import Counter
@@ -25,20 +26,40 @@ from .text import word_regex as _word_regex
 # role_nouns_*), so each user tunes them for their own field. A title must contain one of the domain terms to be
 # kept. domain_prefix matches the start of a word ("data engineer" also catches "Data Engineering"); domain_words
 # are short tokens matched as whole words ("ai" must not hit "aircraft").
-DOMAIN_PREFIX_KEYWORDS = config.DOMAIN_PREFIX
-DOMAIN_WORD_KEYWORDS = config.DOMAIN_WORDS
-# Titles that disqualify a role from any source: academic, non-full-time (internships, student programs,
-# contract/part-time), non-entry-level seniority, and roles outside the user's field.
-EXCLUDE_TITLE_TERMS = config.EXCLUDE_TITLE_TERMS
+# The lists and regexes are built on first use (module __getattr__ below), so importing this module never reads
+# config/search.yaml; a malformed file raises config.SearchConfigError when the scraper first filters a title.
+_TITLE_ATTRS = (
+    "DOMAIN_PREFIX_KEYWORDS", "DOMAIN_WORD_KEYWORDS", "EXCLUDE_TITLE_TERMS", "ROLE_NOUN_PREFIX_KEYWORDS",
+    "ROLE_NOUN_WORD_KEYWORDS", "DOMAIN_PREFIX_RE", "DOMAIN_WORD_RE", "ROLE_NOUN_PREFIX_RE", "ROLE_NOUN_WORD_RE",
+    "EXCLUDE_RE",
+)
 
-DOMAIN_PREFIX_RE = _word_regex(DOMAIN_PREFIX_KEYWORDS, suffix_boundary=False)
-DOMAIN_WORD_RE   = _word_regex(DOMAIN_WORD_KEYWORDS)
-# The title must also name a kind of job (engineer, nurse, analyst...). Both lists empty turns the check off.
-ROLE_NOUN_PREFIX_KEYWORDS = config.ROLE_NOUNS_PREFIX
-ROLE_NOUN_WORD_KEYWORDS = config.ROLE_NOUNS_WORDS
-ROLE_NOUN_PREFIX_RE = _word_regex(ROLE_NOUN_PREFIX_KEYWORDS, suffix_boundary=False)
-ROLE_NOUN_WORD_RE   = _word_regex(ROLE_NOUN_WORD_KEYWORDS)
-EXCLUDE_RE       = _word_regex(EXCLUDE_TITLE_TERMS)
+
+@functools.cache
+def _title_terms() -> dict:
+    # Titles that disqualify a role from any source: academic, non-full-time, non-entry-level seniority and roles
+    # outside the user's field. The title must also name a kind of job; both role-noun lists empty turns that off.
+    c = config.search()
+    return {
+        "DOMAIN_PREFIX_KEYWORDS": c["domain_prefix"],
+        "DOMAIN_WORD_KEYWORDS": c["domain_words"],
+        "EXCLUDE_TITLE_TERMS": c["exclude_title_terms"],
+        "ROLE_NOUN_PREFIX_KEYWORDS": c["role_nouns_prefix"],
+        "ROLE_NOUN_WORD_KEYWORDS": c["role_nouns_words"],
+        "DOMAIN_PREFIX_RE": _word_regex(c["domain_prefix"], suffix_boundary=False),
+        "DOMAIN_WORD_RE": _word_regex(c["domain_words"]),
+        "ROLE_NOUN_PREFIX_RE": _word_regex(c["role_nouns_prefix"], suffix_boundary=False),
+        "ROLE_NOUN_WORD_RE": _word_regex(c["role_nouns_words"]),
+        "EXCLUDE_RE": _word_regex(c["exclude_title_terms"]),
+    }
+
+
+def __getattr__(name: str):
+    if name in _TITLE_ATTRS:
+        return _title_terms()[name]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 # Standalone level numbers 3–9 ("ML Engineer 4", "AI Engineer 5", "Level 5").
 # Ignores "3D", "5G", years like "2027", and levels 1–2 (entry levels).
 LEVEL_RE = re.compile(r"(?<![\w.$#/-])[3-9](?![\w.%+/-])")
@@ -178,17 +199,19 @@ _MONEY_UNITS = {"K": 1e3, "M": 1e6, "B": 1e9, "T": 1e12}
 
 
 def _title_in_domain(title: str) -> bool:
-    return bool(DOMAIN_PREFIX_RE.search(title) or DOMAIN_WORD_RE.search(title))
+    d = _title_terms()
+    return bool(d["DOMAIN_PREFIX_RE"].search(title) or d["DOMAIN_WORD_RE"].search(title))
 
 
 def _title_has_role_noun(title: str) -> bool:
-    if not (ROLE_NOUN_PREFIX_KEYWORDS or ROLE_NOUN_WORD_KEYWORDS):
+    d = _title_terms()
+    if not (d["ROLE_NOUN_PREFIX_KEYWORDS"] or d["ROLE_NOUN_WORD_KEYWORDS"]):
         return True
-    return bool(ROLE_NOUN_PREFIX_RE.search(title) or ROLE_NOUN_WORD_RE.search(title))
+    return bool(d["ROLE_NOUN_PREFIX_RE"].search(title) or d["ROLE_NOUN_WORD_RE"].search(title))
 
 
 def _title_excluded(title: str) -> bool:
-    return bool(EXCLUDE_RE.search(title) or LEVEL_RE.search(title))
+    return bool(_title_terms()["EXCLUDE_RE"].search(title) or LEVEL_RE.search(title))
 
 
 def title_reject_reason(title: str) -> str | None:

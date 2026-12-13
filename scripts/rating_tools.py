@@ -469,12 +469,15 @@ def _is_today(path: Path, today: datetime | None = None) -> bool:
     return path.is_file() and datetime.fromtimestamp(path.stat().st_mtime).date() == day
 
 
-def ensure_base_pdfs(variants_needed: set[str], base_dir: Path, work: Path, renderer=None) -> dict[str, Path]:
+def ensure_base_pdfs(variants_needed: set[str], base_dir: Path, work: Path, renderer=None,
+                     sources_mtime: float | None = None) -> dict[str, Path]:
+    """Base PDFs are re-rendered once a day, and at once when resume_master / supplement / variants changed since."""
     renderer = renderer or _render_base
+    mtime = q.resume_sources_mtime() if sources_mtime is None else sources_mtime
     out = {}
     for v in sorted(variants_needed):
         pdf = base_dir / f"{v}.pdf"
-        if not _is_today(pdf):
+        if not _is_today(pdf) or (mtime > 0 and pdf.stat().st_mtime < mtime):
             pdf = renderer(v, base_dir, work / "base_render")
         out[v] = Path(pdf)
     return out

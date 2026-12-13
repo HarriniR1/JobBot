@@ -8,6 +8,7 @@ by header name, so a stage never rewrites cells it doesn't own.
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import secrets
@@ -32,7 +33,7 @@ DEFAULTS = {
     "min_fit_ready": 6, "prescore_min": 0.15, "prescore_terms": [],
     "fresh_max_per_run": 10, "hot_min_fit": 7, "hot_max_age_hours": 48, "notify_max_per_run": 5,
     "action_cap": {"default": 40, "workday": 70},
-    "audit_rate": 0.1, "timezone": "America/New_York",
+    "audit_rate": 0.1, "timezone": "",   # "" = config.LOCAL_TZ (config/search.yaml)
     "weights": {"fit": 0.50, "tier": 0.25, "pay": 0.15, "recency": 0.10},
 }
 TIER_NAMES = {"big_tech": 1.0, "priority": 0.8, "yc": 0.7, "services": 0.3, "listed": 0.6, "list": 0.6,
@@ -90,15 +91,37 @@ def parse_ts(value) -> datetime | None:
             date_only = True
         except ValueError:
             return None
-    return dt if dt.tzinfo else dt.replace(tzinfo=local_tz() if date_only else UTC)
+    return dt if dt.tzinfo else dt.replace(tzinfo=search_tz() if date_only else UTC)
 
 
-def local_tz(targets: dict | None = None):
-    name = str((targets or {}).get("timezone") or DEFAULTS["timezone"])
+def _zone(name: str):
     try:
         return ZoneInfo(name)
     except (ZoneInfoNotFoundError, ValueError):
         return UTC  # no tz database installed: fall back rather than crash a run
+
+
+def search_tz():
+    """The zone the scraper stores date-only posted_at values in (config/search.yaml local_tz)."""
+    return _zone(config.LOCAL_TZ)
+
+
+@functools.cache
+def _targets_tz_name() -> str:
+    """targets.yaml `timezone` when set, else "" (candidate files may be absent, e.g. in GitHub Actions)."""
+    try:
+        from jobbot import candidate
+
+        return str((candidate.load_targets() or {}).get("timezone") or "")
+    except Exception:  # noqa: BLE001 - absent or invalid candidate files must not break date handling
+        return ""
+
+
+def local_tz(targets: dict | None = None):
+    """Zone for daily boundaries: targets.yaml timezone if set (explicit `targets`, else the loaded file), otherwise
+    the search.yaml local_tz that the scraper uses, so both agree unless the user overrides on purpose."""
+    name = str((targets or {}).get("timezone") or "") or _targets_tz_name() or config.LOCAL_TZ
+    return _zone(name)
 
 
 def local_date(dt: datetime, targets: dict | None = None) -> date:
@@ -147,6 +170,11 @@ def join_list(value) -> str:
     return "" if value is None else str(value)
 
 
+class SheetChangedError(RuntimeError):
+    """Rows moved or were deleted between reading a tab and writing to it (a concurrent claim, finish or archive).
+    Nothing was written; rerun the command."""
+
+
 class Tab:
     """Header-addressed view of a worksheet with batched, cell-exact writes."""
 
@@ -163,6 +191,22 @@ class Tab:
             rec["_row"] = n
             self.rows.append(rec)
         self.updates: list[dict] = []
+        self._keys = {r["_row"]: str(r.get("job_key", "")) for r in self.rows} if "job_key" in self.index else {}
+        self._touched: set[int] = set()
+
+    def _verify_rows(self) -> None:
+        """Re-reads the job_key column (one call) and refuses to write when a touched row now holds another key."""
+        col_values = getattr(self.ws, "col_values", None)
+        rows = sorted(n for n in self._touched if n in self._keys)
+        if not rows or col_values is None:
+            return
+        current = col_values(self.index["job_key"] + 1)
+        for n in rows:
+            now_key = str(current[n - 1]) if n - 1 < len(current) else ""
+            if now_key != self._keys[n]:
+                raise SheetChangedError(
+                    f"tab {self.ws.title!r} row {n} changed since it was read (was {self._keys[n]!r}, now "
+                    f"{now_key!r}); nothing written. Rerun the command.")
 
     def set(self, row: dict | int, col: str, value) -> None:
         if col not in self.index:
@@ -170,11 +214,13 @@ class Tab:
         n = row["_row"] if isinstance(row, dict) else row
         if isinstance(row, dict):
             row[col] = value
+        self._touched.add(n)
         self.updates.append({"range": sink._cell(n, self.index[col] + 1), "values": [[value]]})
 
     def flush(self, dry_run: bool = False) -> int:
         count = len(self.updates)
         if count and not dry_run:
+            self._verify_rows()
             for i in range(0, count, BATCH):
                 self.ws.batch_update(self.updates[i : i + BATCH], value_input_option="RAW")
         self.updates = []
@@ -258,21 +304,25 @@ def _norm_words(text) -> str:
     return " " + " ".join(re.sub(r"[^a-z0-9]+", " ", t).split()) + " "
 
 
-_STRICT = {_norm_words(n).strip() for n in config.STRICT_TIER_NAMES}
-_SUFFIX = {_norm_words(n).strip() for n in config.CORPORATE_SUFFIXES}
+@functools.cache
+def _tier_words() -> tuple[set, set]:
+    """(strict names, corporate suffixes), normalized; read from config/search.yaml on first use."""
+    return ({_norm_words(n).strip() for n in config.STRICT_TIER_NAMES},
+            {_norm_words(n).strip() for n in config.CORPORATE_SUFFIXES})
 
 
 def _company_in(company: str, names) -> bool:
     """Whole-word match of any of `names` on the normalized `company` (padded, from _norm_words). Names listed in
     STRICT_TIER_NAMES must be the whole company name, optionally followed only by corporate-suffix words."""
     tokens = company.split()
+    strict, suffixes = _tier_words()
     for name in names:
         n = _norm_words(name)
         word = n.strip()
         if not word:
             continue
-        if word in _STRICT:
-            if tokens[:1] == [word] and all(t in _SUFFIX for t in tokens[1:]):
+        if word in strict:
+            if tokens[:1] == [word] and all(t in suffixes for t in tokens[1:]):
                 return True
         elif n in company:
             return True
@@ -1431,6 +1481,8 @@ def archive(sh, dry_run: bool) -> int:
             old.append(r)
     if not old or dry_run:
         return len(old)
+    jobs._touched = {r["_row"] for r in old}
+    jobs._verify_rows()  # a claim or finish may have moved rows since the read: copy and delete nothing if so
     append_rows(sh, "Archive", old, sink.JOBS_COLUMNS, False)  # copy first, delete only after
     nums = sorted((r["_row"] for r in old), reverse=True)
     start = end = nums[0]

@@ -162,20 +162,42 @@ def load_search(path: Path | None = None) -> dict:
     return out
 
 
-_SEARCH = load_search()
-LOCAL_TZ = _SEARCH["local_tz"]
-KEYWORDS = _SEARCH["keywords"]
-WORKDAY_SEARCH_TERMS = _SEARCH["workday_search_terms"]
+_SEARCH: dict | None = None
+# Module attribute -> search.yaml key. Resolved on first use (PEP 562), so a typo in config/search.yaml breaks only
+# what reads those names (the scraper, filters, company tiers), not every script that imports `config`.
+_SEARCH_ATTRS = {
+    "LOCAL_TZ": "local_tz",
+    "KEYWORDS": "keywords",
+    "WORKDAY_SEARCH_TERMS": "workday_search_terms",
+    "BIG_TECH": "big_tech",
+    "SERVICES": "services",
+    "STRICT_TIER_NAMES": "strict_tier_names",
+    "CORPORATE_SUFFIXES": "corporate_suffixes",
+    "DOMAIN_PREFIX": "domain_prefix",
+    "DOMAIN_WORDS": "domain_words",
+    "ROLE_NOUNS_PREFIX": "role_nouns_prefix",
+    "ROLE_NOUNS_WORDS": "role_nouns_words",
+    "EXCLUDE_TITLE_TERMS": "exclude_title_terms",
+}
+
+
+def search() -> dict:
+    """The validated search settings, loaded once (raises SearchConfigError)."""
+    global _SEARCH
+    if _SEARCH is None:
+        _SEARCH = load_search()
+    return _SEARCH
+
+
+def __getattr__(name: str):
+    key = _SEARCH_ATTRS.get(name)
+    if key is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    return search()[key]
+
+
 # Company tiers (priority ranking). Matched as whole words on the normalized company name (jobqueue.builtin_tier).
 # BIG_TECH scores 1.0, SERVICES 0.3. STRICT_TIER_NAMES are common English words (or names other firms share): the
 # company must be exactly the word, optionally followed only by corporate-suffix words, so "Block Financial" or
 # "Apple Hospitality" do not match.
-BIG_TECH = _SEARCH["big_tech"]
-SERVICES = _SEARCH["services"]
-STRICT_TIER_NAMES = _SEARCH["strict_tier_names"]
-CORPORATE_SUFFIXES = _SEARCH["corporate_suffixes"]
-DOMAIN_PREFIX = _SEARCH["domain_prefix"]
-DOMAIN_WORDS = _SEARCH["domain_words"]
-ROLE_NOUNS_PREFIX = _SEARCH["role_nouns_prefix"]
-ROLE_NOUNS_WORDS = _SEARCH["role_nouns_words"]
-EXCLUDE_TITLE_TERMS = _SEARCH["exclude_title_terms"]
+# BIG_TECH, SERVICES, STRICT_TIER_NAMES, CORPORATE_SUFFIXES and the title-filter lists load lazily (see above).

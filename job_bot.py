@@ -24,6 +24,11 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
     config.load_env()
     try:
+        config.search()   # fail loudly on a bad config/search.yaml before any scraping
+    except config.SearchConfigError as e:
+        print(f"config error: {e}", file=sys.stderr)
+        return 2
+    try:
         modes = pipeline.parse_modes(args.mode)
         ats = pipeline.parse_ats_filter(args.ats)
     except ValueError as e:

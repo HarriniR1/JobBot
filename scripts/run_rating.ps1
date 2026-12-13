@@ -27,9 +27,9 @@ param(
 
 # ---- Tools pre-approved for the unattended run (keep in sync with the allowed-tools in .claude/skills) ----
 $AllowedTools = @(
-    'Read',
-    'Glob',
-    'Grep',
+    'Read(/work/**)',
+    'Glob(/work/**)',
+    'Grep(/work/**)',
     'Edit(/work/**)',
     'Edit(/resumes/**)',
     # On Windows Claude Code runs shell commands with its PowerShell tool, so each

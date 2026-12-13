@@ -2,7 +2,7 @@
 name: find-contacts
 description: Find alumni contacts at top-priority companies, look up their emails, draft outreach (email, LinkedIn message, connection note, follow-up), write them to the Sheet's Outreach tab and create Gmail drafts. Scheduled daily; pass "dry" for a no-write rehearsal.
 argument-hint: "[dry]"
-allowed-tools: Bash(python -m scripts.sheet *) Bash(python -m scripts.outreach_tools *) Bash(python -m scripts.find_emails *) PowerShell(python -m scripts.sheet *) PowerShell(python -m scripts.outreach_tools *) PowerShell(python -m scripts.find_emails *) WebSearch Read Edit(/work/**) mcp__claude_ai_Gmail__create_draft
+allowed-tools: Bash(python -m scripts.sheet *) Bash(python -m scripts.outreach_tools *) Bash(python -m scripts.find_emails *) PowerShell(python -m scripts.sheet *) PowerShell(python -m scripts.outreach_tools *) PowerShell(python -m scripts.find_emails *) WebSearch Read(/work/**) Edit(/work/**) mcp__claude_ai_Gmail__create_draft
 model: sonnet
 ---
 
