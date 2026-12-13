@@ -258,14 +258,20 @@ def load_master() -> dict:
 
 
 def variant_keys() -> tuple[str, ...]:
-    """The user's variant names in file order (first = default). Falls back to VARIANT_KEYS if the file is unusable."""
-    try:
-        variants = _load_yaml("variants.yaml").get("variants")
-    except CandidateError:
+    """The user's variant names in file order (first = default). The legacy VARIANT_KEYS apply only when
+    variants.yaml does not exist (GitHub Actions, scraper); an unreadable or malformed file raises CandidateError
+    so rating and tailoring never run against the wrong variant set."""
+    if not _path("variants.yaml").is_file():
         return VARIANT_KEYS
-    if isinstance(variants, dict) and variants:
-        return tuple(str(k).strip().lower() for k in variants)
-    return VARIANT_KEYS
+    variants = _load_yaml("variants.yaml").get("variants")
+    if not isinstance(variants, dict) or not variants:
+        raise CandidateError("variants.yaml: needs a 'variants' mapping")
+    bad = [k for k in variants if not isinstance(k, str)]
+    if bad:
+        raise CandidateError(
+            f"variants.yaml: variant name {bad[0]!r} is not text (YAML reads no/yes/on/off/true/false as booleans; "
+            "quote the name or pick another)")
+    return tuple(k.strip().lower() for k in variants)
 
 
 def default_variant() -> str:

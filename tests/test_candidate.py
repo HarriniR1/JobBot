@@ -144,7 +144,16 @@ def test_variant_bad_name_and_empty(cdir):
     _edit(cdir / "variants.yaml", lambda d: d.update(variants={}))
     with pytest.raises(CandidateError, match="needs a 'variants' mapping"):
         candidate.load_variants()
-    assert candidate.variant_keys() == candidate.VARIANT_KEYS  # unusable file: legacy fallback
+    with pytest.raises(CandidateError):  # a file that exists but is unusable is an error, not a silent fallback
+        candidate.variant_keys()
+    (cdir / "variants.yaml").unlink()
+    assert candidate.variant_keys() == candidate.VARIANT_KEYS  # file legitimately absent
+
+
+def test_variant_keys_reject_boolean_names(cdir):
+    (cdir / "variants.yaml").write_text("variants:\n  no:\n    title: x\n", encoding="utf-8")
+    with pytest.raises(CandidateError, match="not text"):
+        candidate.variant_keys()
 
 
 def test_invalid_yaml(cdir):
