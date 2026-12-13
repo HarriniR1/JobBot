@@ -11,7 +11,7 @@ reword_enabled: false
 manual_top_n: 5
 min_fit_ready: 6               # fit below this stays `rated`: never ready, manual top-N, tailored or referral-tagged
 prescore_min: 0.15             # keyword pre-score (0..1) below this skips a row with a description ("low keyword match")
-prescore_terms: []             # empty = your skill names and aliases from resume_master/supplement (else built-in list)
+prescore_terms: []             # empty = your skill names and aliases from resume_master/supplement plus a built-in AI/ML list; outside tech list your own, e.g. ["telemetry", "patient"]
 fresh_max_per_run: 10          # cap for a `/rate-jobs fresh` run (rows posted in the last 24h)
 hot_min_fit: 7                 # fit at or above this, posted within hot_max_age_hours: marked hot (claimed first, phone push)
 hot_max_age_hours: 48

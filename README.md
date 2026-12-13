@@ -1,6 +1,9 @@
 # JobBot
 
-Finds new entry-level, full-time AI/ML/data/software roles in the **US and Europe** and appends them to a Google Sheet (the `Jobs` tab). Supabase remembers what was already scraped so nothing is added twice.
+Finds new entry-level, full-time jobs in **your field** (set in `config/search.yaml`; it ships tuned for AI/ML/data/software) and appends them to a Google Sheet (the `Jobs` tab). Supabase remembers what was already scraped so nothing is added twice. Claude Code then rates each posting against your resume, tailors a one-page resume, and fills in applications in Chrome, stopping for your approval before every submit.
+
+- **New here?** Read [docs/USER_GUIDE.md](docs/USER_GUIDE.md) (no coding background needed), or open Claude Code in this folder and type `/setup`.
+- **Operating or changing the repo:** [docs/OPERATOR.md](docs/OPERATOR.md) and `CLAUDE.md`.
 
 ## What runs where (GitHub Actions)
 
@@ -56,5 +59,7 @@ Tests and lint: `python -m pytest -q` and `ruff check .`
 - `data/ats_boards.csv`: ATS boards to poll (`active`, `fail_count`). Maintained by the weekly scripts (a board goes inactive after 3 failed weekly checks); Workday rows use `slug_or_tenant` = `<tenant>.wd<N>` plus `site`. Run the scripts locally with `python -m scripts.harvest_boards [--dry-run] [--limit N]` and `python -m scripts.discover_ats [--only yc|companies] [--max-companies N] [--dry-run]` (never run both at once; both write the CSV).
 - `data/yc_companies.csv`: YC companies hiring (refreshed weekly); matched by exact name only, giving `match_type=yc`, `yc_batch` and `yc_team:<n>` flags. Work at a Startup rows have `apply_channel=waas`.
 - `data/discovery_cache.json`: outcome of each discovery attempt, so weekly runs only recheck companies after 30 days.
-- `jobbot/config.py`: `DETAIL_FETCH_MAX`, `WORKDAY_SEARCH_TERMS`, `WORKDAY_MAX_PAGES_PER_TERM`, keywords and slots, `HOURS_OLD`, `RESULTS_WANTED`, sleeps, size thresholds, Europe query.
-- `jobbot/filters.py`: title, seniority, location and experience rules.
+- `config/search.yaml` (committed, because GitHub Actions cannot see `candidate/`): search keywords, Workday search terms, time zone, company tiers and the title filters (`domain_prefix`, `domain_words`, `role_nouns_*`, `exclude_title_terms`). Loaded and validated by `jobbot/config.py` (`config.load_search()`); a bad file stops the run with a message naming the list to fix. Env `JOBBOT_SEARCH_FILE` points at another file.
+- `jobbot/config.py`: `DETAIL_FETCH_MAX`, `WORKDAY_MAX_PAGES_PER_TERM`, keyword slots, `HOURS_OLD`, `RESULTS_WANTED`, sleeps, size thresholds, Europe query, and `TARGET_REGIONS` (US only by default; add `"europe"` here and in `candidate/targets.yaml` `regions`).
+- `jobbot/filters.py`: the matching code plus the location, seniority and experience rules (country lists live here).
+- `candidate/variants.yaml`: resume variant names are yours; the first is the default.
