@@ -305,7 +305,7 @@ def test_apply_validates_and_launches(served, monkeypatch, tmp_path):
     assert (status, res) == (200, {"started": True})
     ((args, kw),) = calls
     script = str(tmp_path / "scripts" / "apply_session.ps1")
-    assert args[0] == ["C:/bin/powershell.exe", "-NoExit", "-ExecutionPolicy", "Bypass", "-Command",
+    assert args[0] == ["C:/bin/powershell.exe", "-ExecutionPolicy", "Bypass", "-Command",
                        f"& '{script}' -N 3 -ClaudePath 'C:/bin/claude.exe' -Dry"]
     assert kw["cwd"] == str(tmp_path) and kw["creationflags"] == getattr(dash.subprocess, "CREATE_NEW_CONSOLE", 0x10)
     post(call, {"action": "apply", "n": "10"})

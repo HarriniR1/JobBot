@@ -26,10 +26,13 @@ param(
     [string]$Job = "",
     [switch]$Dry,
     [switch]$Unattended,
-    [string]$ClaudePath = ""
+    [string]$ClaudePath = "",
+    [switch]$KeepOpen    # do not close the window when the batch is over
 )
 
 $ErrorActionPreference = 'Stop'
+# The window has no -NoExit (it closes when the session ends), so show a startup error before closing.
+trap { Write-Host $_ -ForegroundColor Red; Read-Host 'Press Enter to close'; exit 1 }
 $Repo = Split-Path -Parent $PSScriptRoot
 Set-Location $Repo
 $env:PYTHONUTF8 = '1'
@@ -105,4 +108,15 @@ $entry = @{ ts = (Get-Date).ToUniversalTime().ToString('s') + 'Z'; action = 'app
 # Remote Control is on from the start, so the session shows up in the Claude app on your phone (answer `go` there).
 $rcName = "JobBot apply " + (Get-Date -Format 'MMM d HH:mm')
 # The supervisor model is pinned: otherwise it follows whatever default model was last picked with /model.
+# When the batch is over (the skill runs `apply_tools session-done`), a hidden watcher stops claude about 90 seconds
+# later and this window closes. -KeepOpen, or /exit yourself, to keep control of it.
+if (-not $KeepOpen) {
+    Start-Process powershell -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+        ('"{0}"' -f (Join-Path $PSScriptRoot 'apply_session_watch.ps1')), '-ParentPid', $PID, '-Session',
+        $env:JOBBOT_APPLY_SESSION) | Out-Null
+}
 & $ClaudePath $prompt --model sonnet --chrome --remote-control $rcName --permission-mode default --allowedTools ($Allowed -join ',')
+$code = $LASTEXITCODE
+$done = Join-Path $Repo "work\apply\session-$($env:JOBBOT_APPLY_SESSION).done"
+if (Test-Path $done) { Remove-Item $done -Force }   # closed by the watcher after the batch: nothing to show
+elseif ($code) { Write-Host "claude exited with code $code." -ForegroundColor Yellow; Read-Host 'Press Enter to close' }

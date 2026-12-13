@@ -216,3 +216,17 @@ While paused, a rating run stops before its next chunk and the contacts run skip
 ## Reclaim and dry runs
 
 Only `/apply-batch` runs `sheet reclaim` (scheduled rating runs never do). An `applying` row is handed back after 12 hours (`RECLAIM_HOURS`); a row with no claim stamp, or with any file under `work/apply/<key>/` (the applier may have submitted), goes to `needs_human` ("possible submit before crash; check") instead of back to `ready`. `finish --status applied` clears a stale `needs_human_reason`. A dry `claim` changes nothing, so pass `--exclude KEY ...` with the keys already handled to move on to the next row. The dashboard "Start apply session" button refuses while JobBot is paused, while a rating/contacts run holds `work/rating.lock`, or while an apply session it launched is still open.
+
+## Submit approval (supervised runs)
+The applier stops at the end of the form and reports the Submit button (`submit_tab_id`, `submit_ref` in result.json).
+On the user's go the supervisor runs `python -m scripts.apply_tools approve KEY --submit`, which records the go and arms
+exactly one click (tab, ref, action; used once, 15 minutes). The supervisor makes that click; the skill hook
+`scripts/submit_gate.py` returns permissionDecision "ask", so Claude Code shows a permission prompt in the terminal and
+the Remote Control app, and the click runs only when the user allows it. Any other browser call by the supervisor is
+denied; calls from subagents are left to `applier_guard`. Dry: `approve KEY --probe` arms a harmless hover instead.
+If arming fails or the prompt is declined, the user clicks Submit in the tab and replies `submitted`.
+
+## Window closes itself
+The skill's last step runs `apply_tools session-done` (writes `work/apply/session-<id>.done`). A hidden
+`scripts/apply_session_watch.ps1`, started by `apply_session.ps1`, stops that window's claude about 90 seconds later, and
+the window closes. Pass `-KeepOpen` to keep it.

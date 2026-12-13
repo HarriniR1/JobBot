@@ -71,9 +71,17 @@ cannot be syntax-checked without Node, so keep edits small) + `tests/test_dashbo
 Control): `powershell -ExecutionPolicy Bypass -File scripts\apply_session.ps1 -N 3 [-Ats ashby] [-Job KEY[,KEY]] [-Dry]
 [-Unattended]`. It opens a new terminal running `claude "/apply-batch ..." --model sonnet --chrome --remote-control
 "JobBot apply <date>" --permission-mode default --allowedTools <list>`. From an auto-mode chat, start it with
-`Start-Process powershell -ArgumentList '-NoExit -ExecutionPolicy Bypass -File "<repo>\scripts\apply_session.ps1" ...'`
+`Start-Process powershell -ArgumentList '-ExecutionPolicy Bypass -File "<repo>\scripts\apply_session.ps1" ...'`
 (quote the path: it has a space). Sessions can run in parallel: each sets `JOBBOT_APPLY_SESSION`, so its `work/apply/current-<id>.json`
-and `claim-<id>.json` are its own (start them a minute or two apart; they share the Sheet). Why a separate window: the auto-mode classifier blocks Submit clicks in a chat, and
+and `claim-<id>.json` are its own (start them a minute or two apart; they share the Sheet). The window closes
+by itself about 90 s after the batch ends (the skill runs `apply_tools session-done`; `scripts/apply_session_watch.ps1`
+stops that window's claude); `-KeepOpen` keeps it. Startup errors stay on screen until Enter.
+Submit: on the user's go the supervisor runs `apply_tools approve KEY --submit` (arms one click on the Submit button the
+applier reported in result.json `submit_tab_id`/`submit_ref`) and clicks it itself; the apply-batch skill hook
+`scripts/submit_gate.py` answers that click with "ask", so a real permission prompt appears (terminal and Remote Control
+app) and the click runs only when the user taps Allow. The hook denies every other browser call by the supervisor.
+Why: the applier is a background subagent, so the classifier judges its clicks and refuses a relayed go. Dry runs use
+`--probe` (a harmless hover) to show the same prompt; verified 2026-12-13. Why a separate window: the auto-mode classifier blocks Submit clicks in a chat, and
 the guard hook, not the classifier, is the submit gate there.
 - Flow per job: `sheet claim` → `sheet alive` (closed posting → expired, skip) → `sheet resume-check` (outdated resume →
   release, `/retailor`, claim again) → `apply_tools prepare` (packet) → applier fills → stops `awaiting_go` with

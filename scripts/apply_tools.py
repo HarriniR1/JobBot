@@ -34,7 +34,7 @@ import random
 import re
 import sys
 import urllib.parse
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -57,6 +57,7 @@ from scripts.guard_helpers import (  # noqa: E402,F401 - re-exported: other modu
     registrable,
     reset_guard,
     session_file,
+    session_id,
     session_path,
     stamp_awaiting,
     url_allowed,
@@ -1015,6 +1016,18 @@ def cmd_approve(work: Path, job_key: str, kind: str) -> str:
     return f"{kind} recorded for {job_key}: the applier may click again"
 
 
+def cmd_session_done(work: Path) -> str:
+    """Marks this apply session's batch as finished (work/apply/session-<id>.done); scripts/apply_session_watch.ps1
+    then closes the session window after a short grace period. No session id: nothing to close."""
+    sid = session_id()
+    if not sid:
+        return "no apply session id: nothing to close"
+    f = work / "apply" / f"session-{sid}.done"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(datetime.now(UTC).isoformat(timespec="seconds"), encoding="utf-8")
+    return "session marked done: the window closes in about 90 seconds"
+
+
 def cmd_arm_submit(work: Path, job_key: str, probe: bool) -> dict:
     """The user said go (live) or "looks right" (dry probe): record it and arm the ONE click the supervisor may make
     on the Submit button the applier reported (result.json submit_tab_id / submit_ref). scripts/submit_gate.py (the
@@ -1345,6 +1358,7 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--fix", action="store_true", help="a fix instruction, not the final go")
     g.add_argument("--submit", action="store_true", help="live go: arm the supervisor's one Submit click")
     g.add_argument("--probe", action="store_true", help="dry: arm a harmless hover to test the permission prompt")
+    sub.add_parser("session-done", help="the batch is over: apply_session.ps1 closes its window shortly after")
     sp = sub.add_parser("scorecard")
     sp.add_argument("--min-n", type=int, default=10)
     sp.add_argument("--min-accuracy", type=float, default=0.95)
@@ -1409,6 +1423,8 @@ def run(args) -> int:
     elif cmd == "review":
         print(json.dumps(cmd_review(work, args.job_key, args.verdict, args.fixed, args.critical, args.note,
                                     args.dry_run_session, args.post_submit), ensure_ascii=False))
+    elif cmd == "session-done":
+        print(cmd_session_done(work))
     elif cmd == "approve":
         if args.submit or args.probe:
             print(json.dumps(cmd_arm_submit(work, args.job_key, args.probe)))

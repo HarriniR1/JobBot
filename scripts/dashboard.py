@@ -842,7 +842,7 @@ class DashboardState:
         command = (f"& {_ps_quote(str(script))} -N {n}"
                    + (f" -Job {_ps_quote(','.join(keys))}" if keys else "")
                    + f" -ClaudePath {_ps_quote(claude)}" + (" -Dry" if dry else ""))
-        args = [shutil.which("powershell") or "powershell.exe", "-NoExit", "-ExecutionPolicy", "Bypass",
+        args = [shutil.which("powershell") or "powershell.exe", "-ExecutionPolicy", "Bypass",
                 "-Command", command]
         flags = getattr(subprocess, "CREATE_NEW_CONSOLE", 0x10)
         with self.lock:  # check and start together: a double click must not start two sessions

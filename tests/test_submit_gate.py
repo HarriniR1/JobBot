@@ -133,3 +133,19 @@ def test_skill_registers_the_hook():
     assert "python -m scripts.submit_gate" in head and 'matcher: "mcp__claude-in-chrome__.*"' in head
     assert "mcp__claude-in-chrome__computer" in head
     assert "approve KEY --submit" in text and "--probe" in text
+
+
+def test_session_done_marker(tmp_path, monkeypatch):
+    work = tmp_path / "work"
+    assert "nothing to close" in at.cmd_session_done(work)
+    monkeypatch.setenv("JOBBOT_APPLY_SESSION", "s9-1")
+    at.cmd_session_done(work)
+    assert (work / "apply" / "session-s9-1.done").is_file()
+
+
+def test_launcher_closes_window_and_skill_marks_done():
+    ps1 = (ROOT / "scripts" / "apply_session.ps1").read_text(encoding="utf-8")
+    assert "apply_session_watch.ps1" in ps1 and "KeepOpen" in ps1 and "Read-Host" in ps1
+    skill = (ROOT / ".claude" / "skills" / "apply-batch" / "SKILL.md").read_text(encoding="utf-8")
+    assert "apply_tools session-done" in skill
+    assert (ROOT / "scripts" / "apply_session_watch.ps1").is_file()
