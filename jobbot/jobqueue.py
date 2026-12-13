@@ -19,7 +19,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from jobbot import config, filters
+from jobbot import config, filters, flags, visa
 from jobbot.sinks import sheet as sink
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -35,6 +35,7 @@ DEFAULTS = {
     "action_cap": {"default": 40, "workday": 70},
     "audit_rate": 0.1, "timezone": "",   # "" = config.LOCAL_TZ (config/search.yaml)
     "weights": {"fit": 0.50, "tier": 0.25, "pay": 0.15, "recency": 0.10},
+    "visa_filter": "auto", "sponsor_boost": 0.1,
 }
 TIER_NAMES = {"big_tech": 1.0, "priority": 0.8, "yc": 0.7, "services": 0.3, "listed": 0.6, "list": 0.6,
               "size": 0.5, "unlisted": 0.4}
@@ -410,7 +411,77 @@ def priority(fit10: float, row: dict, targets: dict, at: datetime | None = None)
     )
     if looks_consulting(row, targets):
         total -= float(targets.get("consulting_penalty", DEFAULTS["consulting_penalty"]) or 0)
+    total += sponsor_boost(row, targets)
     return round(max(total, 0.0), 4)
+
+
+# ── visa sponsorship (international students) ────────────────────────────────
+MAX_SPONSOR_BOOST = 0.3
+
+
+@functools.cache
+def _visa_profile() -> dict:
+    """The candidate profile for the visa checks; {} when it cannot be loaded (the filter then stays off)."""
+    from jobbot import candidate
+
+    try:
+        return candidate.load_profile()
+    except candidate.CandidateError:
+        return {}
+
+
+def _row_regions(row: dict) -> list[str]:
+    region = str(row.get("region", "")).strip().lower() or filters.location_region(str(row.get("location", "")))
+    return [r.strip() for r in region.split(",") if r.strip()] or ["us"]
+
+
+def visa_filter_on(row: dict, targets: dict) -> bool:
+    """targets `visa_filter`: on / off, or auto = on when the candidate needs sponsorship in the job's region."""
+    mode = targets.get("visa_filter", "auto")
+    mode = {True: "on", False: "off"}.get(mode, str(mode).strip().lower())
+    if mode == "off":
+        return False
+    if mode == "on":
+        return True
+    from jobbot import candidate
+
+    profile = _visa_profile()
+    return bool(profile) and any(candidate.needs_sponsorship(profile, r) for r in _row_regions(row))
+
+
+def row_visa(row: dict) -> tuple[str, int | None]:
+    """(visa status from the flags and the posting text, H-1B approvals last year when the job is in the US)."""
+    parts = [str(row.get("flags", "")), *flags.tag(str(row.get("description", "")))]
+    status = flags.visa_status(",".join(parts))
+    record = visa.h1b_record(row.get("company")) if "us" in _row_regions(row) else None
+    return status, record
+
+
+def visa_label(status: str, record: int | None) -> str:
+    """Short text for the scorer and the dashboard: sponsors / H-1B: N / no visa, "" when nothing is known."""
+    if status == "no":
+        return "no visa"
+    if status == "sponsors":
+        return "sponsors"
+    return f"H-1B: {record}" if record else ""
+
+
+def sponsor_boost(row: dict, targets: dict) -> float:
+    if not visa_filter_on(row, targets):
+        return 0.0
+    status, record = row_visa(row)
+    if status == "no" or not (status == "sponsors" or record):
+        return 0.0
+    boost = float(targets.get("sponsor_boost", DEFAULTS["sponsor_boost"]) or 0)
+    return max(0.0, min(boost, MAX_SPONSOR_BOOST))
+
+
+def visa_pill(row: dict, targets: dict | None = None) -> str:
+    """Dashboard pill text for a row; "" when the visa filter is off for it or nothing is known."""
+    targets = targets or DEFAULTS
+    if not visa_filter_on(row, targets):
+        return ""
+    return visa_label(*row_visa(row))
 
 
 # Skill names/aliases that are too generic to count as keyword hits. Override with targets.yaml `prescore_ignore_terms`.
@@ -632,6 +703,13 @@ def export_new(sh, max_n: int, out: Path, dry_run: bool, targets: dict | None = 
             reason = f"scorer failed {MAX_RATE_ATTEMPTS}x"
         if not reason and done.get(str(r.get("company", "")).strip().lower(), 0) >= cap:
             reason = f"company cap {cap}/30d reached"
+        visa_note = ""
+        if not reason and visa_filter_on(r, targets):
+            status, record = row_visa(r)
+            if status == "no":
+                reason = "filter:visa (no sponsorship)"
+            else:
+                visa_note = visa_label(status, record)
         verdict = {}
         if not reason:
             verdict = guard(r.get("description", ""), "text")
@@ -656,6 +734,7 @@ def export_new(sh, max_n: int, out: Path, dry_run: bool, targets: dict | None = 
         r["_rank"] = (0.45 * r["_kw"] + 0.25 * tier_score(r, targets) + 0.20 * recency_score(r, at)
                       + 0.10 * pay_score(r, targets))
         r["_guard"] = verdict
+        r["_visa"] = visa_note
         cands.append(r)
     cands.sort(key=lambda r: r["_rank"], reverse=True)
     chosen, per_co = [], {}
@@ -680,6 +759,7 @@ def export_new(sh, max_n: int, out: Path, dry_run: bool, targets: dict | None = 
             "salary_max": num(r["salary_max"]), "salary_currency": r["salary_currency"], "flags": r["flags"],
             "guard": g.get("verdict_line", ""), "keyword_score": round(r["_kw"], 3),
             "description": trim_jd(g.get("clean_text", ""), JD_CAP),
+            **({"visa": r["_visa"]} if r.get("_visa") else {}),
         })
     # The file is local scratch, so a dry run writes it too; only Sheet writes are suppressed.
     out.parent.mkdir(parents=True, exist_ok=True)

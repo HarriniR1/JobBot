@@ -55,12 +55,14 @@ TARGET_DEFAULTS: dict[str, Any] = {
     "action_cap": {"default": 40, "workday": 70},
     "audit_rate": 0.1,
     "timezone": "",   # "" = the search.yaml local_tz
+    "visa_filter": "auto",   # auto = on when the profile needs sponsorship in the job's region; on; off
+    "sponsor_boost": 0.1,    # added to priority for postings that sponsor or employers with H-1B filings
 }
 _NUMERIC = (
     "rate_max_per_day", "tailor_top_n", "apply_max_per_day", "per_company_per_30d", "max_age_days",
     "coverage_nice_threshold", "reword_min_priority", "outreach_min_priority", "pay_floor_usd",
     "pay_stretch_usd", "manual_top_n", "audit_rate", "consulting_penalty", "min_fit_ready",
-    "prescore_min", "fresh_max_per_run", "hot_min_fit", "hot_max_age_hours",
+    "prescore_min", "fresh_max_per_run", "hot_min_fit", "hot_max_age_hours", "sponsor_boost",
 )
 _LISTS = ("regions", "auto_submit_ats", "blocklist", "manual_companies", "prescore_terms")
 _OPTIONAL_TERM_LISTS = ("consulting_name_terms", "consulting_desc_terms", "prescore_ignore_terms")
@@ -406,6 +408,13 @@ def load_targets() -> dict:
         except Exception as exc:  # noqa: BLE001 - unknown name, or no tz database installed
             raise CandidateError(
                 f"targets.yaml: timezone {out['timezone']!r} is not a valid IANA zone ({exc})") from exc
+    mode = out["visa_filter"]
+    mode = {True: "on", False: "off"}.get(mode, str(mode).strip().lower())  # YAML reads bare on/off as booleans
+    if mode not in ("auto", "on", "off"):
+        raise CandidateError("targets.yaml: visa_filter must be auto, on or off")
+    out["visa_filter"] = mode
+    if not 0 <= out["sponsor_boost"] <= 0.3:
+        raise CandidateError("targets.yaml: sponsor_boost must be between 0 and 0.3")
     if not 0 <= out["min_fit_ready"] <= 10:
         raise CandidateError("targets.yaml: min_fit_ready must be between 0 and 10")
     if not 0 <= out["prescore_min"] <= 1:

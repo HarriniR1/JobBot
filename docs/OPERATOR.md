@@ -41,7 +41,8 @@ dedup reads Jobs and Archive, so archived jobs never come back.
 | `work/` (git-ignored) | Scratch: rating stage files, `work/apply/<safe_key>/` per application, `work/PAUSE`, `work/rating.lock` |
 | `resumes/`, `applications/`, `logs/` (git-ignored) | Tailored PDFs, application records, run logs and `logs/dashboard_actions.jsonl` |
 | `templates/resume.tex.j2` | The resume layout (LaTeX via tectonic) |
-| `data/` | `companies.csv`, `ats_boards.csv` (boards polled), `yc_companies.csv` |
+| `data/` | `companies.csv`, `ats_boards.csv` (boards polled), `yc_companies.csv`, `h1b_sponsors.csv` (H-1B approvals per employer, rebuilt weekly by `weekly.yml` via `scripts/h1b_data.py` from the USCIS H-1B Employer Data Hub; `jobbot/visa.py` `h1b_record`) |
+| Visa filter | `jobbot/flags.py` (`sponsors` tag, `visa_status`), `jobqueue.py` (`visa_filter_on`, `row_visa`, `sponsor_boost`; skip reason `filter:visa (no sponsorship)` in `export_new`), `targets.yaml` `visa_filter: auto\|on\|off` and `sponsor_boost`; scorer brief has "Needs visa sponsorship"; dashboard `visa` pill. Auto = on only when `profile.yaml` work_authorization needs sponsorship in the job's region (unknown region = us); off for everyone else, so their pipeline is unchanged |
 | `scripts/README_apply.md`, `README_outreach.md`, `README_scheduling.md` | Deeper docs per area |
 
 ## Running things

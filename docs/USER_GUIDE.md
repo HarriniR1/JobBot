@@ -154,6 +154,26 @@ apply session.
   automatically; `/retailor KEY` does one on demand.
 - **Pause everything:** `python -m scripts.pause on` (and `off`), or the dashboard button.
 
+### International students (visa sponsorship)
+
+If you need a company to sponsor your work visa (F-1 OPT/CPT, H-1B later):
+
+1. In `candidate/profile.yaml`, under `work_authorization`, set `needs_sponsorship_now: true` and/or
+   `needs_sponsorship_later: true` for each country you apply in (e.g. `us`).
+2. Leave `visa_filter: auto` in `candidate/targets.yaml` (the default). It turns the filter on for jobs in regions where
+   you need sponsorship; `on` and `off` force it. Citizens and green card holders are not affected at all.
+3. What the filter does, before rating: postings that say "no sponsorship", "will not sponsor", "US citizens only" or
+   need an active clearance are skipped (`filter:visa (no sponsorship)`). Postings that say sponsorship is available
+   (or welcome OPT/CPT/STEM OPT), and employers with past H-1B approvals, get `sponsor_boost` (default 0.1, max 0.3)
+   added to their priority. Postings that say nothing about visas are kept and not penalized. The rater also treats a
+   refusal to sponsor as a disqualifier. The dashboard shows a small tag: "sponsors", "H-1B: N" or "no visa".
+
+The H-1B numbers come from the public USCIS H-1B Employer Data Hub (`data/h1b_sponsors.csv`, refreshed weekly). They
+count approvals in the employer's latest published fiscal year (USCIS publishes with a delay, so it is not this year).
+Past filings are a signal, not a promise: a company can have sponsored before and stop, or sponsor only some roles.
+Names are matched whole, so a subsidiary filed under another legal name may not show. Always check the posting and ask
+the recruiter.
+
 ## 6. Safety model
 
 - **You approve every submit.** The applier stops at "awaiting go". A guard program blocks its clicks until you say go.
