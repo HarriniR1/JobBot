@@ -10,7 +10,12 @@ from jobbot.sinks import sheet as sink
 from scripts import sheet as cli
 
 NOW = datetime(2026, 6, 10, 12, 0, tzinfo=UTC)
-TARGETS = {**q.DEFAULTS, "blocklist": ["Evilcorp"], "prescore_terms": q.DEFAULT_PRESCORE_TERMS}
+AI_TERMS = [
+    "llm", "large language model", "agent", "agentic", "rag", "retrieval", "python", "machine learning", "ml",
+    "nlp", "evaluation", "evals", "pytorch", "langchain", "data pipeline", "sql", "generative ai", "genai",
+    "transformer", "fine-tuning", "prompt",
+]
+TARGETS = {**q.DEFAULTS, "blocklist": ["Evilcorp"], "prescore_terms": AI_TERMS}
 
 
 @pytest.fixture(autouse=True)
@@ -804,3 +809,13 @@ def test_claim_skip_workday_without_account(tmp_path):
     assert got["job_key"] == "acct"
     assert q.claim(sh, "workday", False, skip_workday_without_account=True, **kw) is None
     assert sh.jobs()["noacct"]["status"] == "ready"
+
+
+def test_read_only_command_on_fresh_sheet_is_friendly(capsys):
+    class Bare:
+        def worksheets(self):
+            return []
+
+    assert cli.main(["hot"], sh=Bare()) == 2
+    err = capsys.readouterr().err
+    assert "Sheet not set up yet" in err and "run the scraper once" in err

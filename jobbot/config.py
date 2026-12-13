@@ -34,9 +34,8 @@ def env(name: str, default: str = "") -> str:
     return os.environ.get(name, default).strip()
 
 
-# Regions the scraper keeps. US only for now; add "europe" to re-enable all Europe handling
-# (location filter, jobspy Europe queries, speedyapply INTL list). Keep targets.yaml `regions` consistent.
-TARGET_REGIONS = ("us",)
+# Regions the scraper keeps (target_regions / countries in config/search.yaml, loaded below as TARGET_REGIONS and
+# COUNTRIES): the location filter, jobspy Europe queries and the speedyapply INTL list follow them.
 
 
 # ── jobspy (LinkedIn / Indeed / Google) ──────────────────────────────────────
@@ -159,6 +158,33 @@ def load_search(path: Path | None = None) -> dict:
         if key in _NONEMPTY and not value:
             raise SearchConfigError(f"{path}: {key} must not be empty")
         out[key] = [v.strip() for v in value]
+    out.update(_load_regions(data, path))
+    return out
+
+
+BUILTIN_REGIONS = ("us", "europe")
+
+
+def _load_regions(data: dict, path: Path) -> dict:
+    """Optional target_regions (us / europe, default [us]) and countries (extra country or city names to keep)."""
+    out: dict = {}
+    for key, default in (("target_regions", ["us"]), ("countries", [])):
+        value = data.get(key, default)
+        if value is None:
+            value = []
+        if not isinstance(value, list):
+            raise SearchConfigError(f"{path}: {key} must be a list (use [] for none)")
+        bad = [v for v in value if not isinstance(v, str) or not v.strip()]
+        if bad:
+            raise SearchConfigError(f"{path}: {key} must contain only non-empty text, found {bad[0]!r}")
+        out[key] = list(dict.fromkeys(v.strip().lower() for v in value))
+    unknown = [r for r in out["target_regions"] if r not in BUILTIN_REGIONS]
+    if unknown:
+        raise SearchConfigError(
+            f"{path}: target_regions {unknown} not recognized "
+            "(use us and/or europe; for other countries list them under countries)")
+    if not out["target_regions"] and not out["countries"]:
+        raise SearchConfigError(f"{path}: set target_regions (us, europe) or countries so some location is kept")
     return out
 
 
@@ -167,6 +193,8 @@ _SEARCH: dict | None = None
 # what reads those names (the scraper, filters, company tiers), not every script that imports `config`.
 _SEARCH_ATTRS = {
     "LOCAL_TZ": "local_tz",
+    "TARGET_REGIONS": "target_regions",
+    "COUNTRIES": "countries",
     "KEYWORDS": "keywords",
     "WORKDAY_SEARCH_TERMS": "workday_search_terms",
     "BIG_TECH": "big_tech",
@@ -193,7 +221,8 @@ def __getattr__(name: str):
     key = _SEARCH_ATTRS.get(name)
     if key is None:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    return search()[key]
+    value = search()[key]
+    return tuple(value) if name in ("TARGET_REGIONS", "COUNTRIES") else value
 
 
 # Company tiers (priority ranking). Matched as whole words on the normalized company name (jobqueue.builtin_tier).

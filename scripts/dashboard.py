@@ -891,6 +891,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(404, {"error": "unknown section"})
                 return self._send(200, section_html(d, params["name"]).encode("utf-8"), "text/html; charset=utf-8")
             page = render(d, token=st.token, data_age=st.cache.age_label())
+        except q.SheetNotSetUp:
+            return self._send(200, not_set_up_page().encode("utf-8"), "text/html; charset=utf-8")
         except Exception as exc:  # noqa: BLE001 - show the failure instead of a dropped connection
             return self._send(500, f"Could not read the Sheet: {esc(exc)}".encode(), "text/plain; charset=utf-8")
         self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
@@ -987,8 +989,21 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def not_set_up_page() -> str:
+    return ("<!doctype html><meta charset=utf-8><title>JobBot dashboard</title>"
+            "<body style='font-family:sans-serif;max-width:40em;margin:3em auto'><h1>Sheet not set up yet</h1>"
+            f"<p>{esc(q.NOT_SET_UP_MESSAGE)}</p></body>")
+
+
 def run(args, sh) -> int:
-    data = collect(sh)
+    try:
+        data = collect(sh)
+    except q.SheetNotSetUp as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        if not args.dry_run:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(not_set_up_page(), encoding="utf-8")
+        return 2
     counts = section_counts(data)
     if args.dry_run:
         print("[dry-run] " + ", ".join(f"{k}={v}" for k, v in counts.items()))

@@ -24,7 +24,7 @@ line, and return failure for this job (do not retry more than once).
    `have` term whose skill id is not on the variant's skills line, add it with `skills_add` (ids from the report's
    `skills` list, which come from `resume_master.yaml` / `supplement.yaml`; never a name you made up, a `gap` term, or
    a skill you only think the candidate has), optionally drop a low-relevance skill with `skills_drop` (never empty a
-   category; the line keeps its 5 categories), and put the posting's skills first within their category with
+   category; the line keeps all its categories), and put the posting's skills first within their category with
    `skills_order`; and (b) rewording only a bullet whose `tags` contain the term (the report lists those bullet
    ids), keeping its numbers and facts. Never add a `gap` term anywhere; they are reported, not fixed.
 3b. Write the plan JSON to the row's `plan_path` (never build the name yourself):

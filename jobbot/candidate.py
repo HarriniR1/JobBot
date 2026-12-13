@@ -20,7 +20,8 @@ ENV_VAR = "JOBBOT_CANDIDATE_DIR"
 # the fallback when variants.yaml cannot be read (the shipped example uses them).
 VARIANT_KEYS = ("ml", "as", "swe", "ds")
 _VARIANT_KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
-# Display labels of the skills lines, in resume order. A skill's `category` must be one of these (or empty).
+# Default display labels of the skills lines, in resume order. resume_master.yaml may set its own list under
+# `skill_categories:` (any non-empty strings); a skill's `category` must be one of the configured labels (or empty).
 SKILL_CATEGORIES = ("Languages", "GenAI & Agents", "Machine Learning", "Data & Systems", "Cloud & Tools")
 
 TARGET_DEFAULTS: dict[str, Any] = {
@@ -62,6 +63,7 @@ _NUMERIC = (
     "prescore_min", "fresh_max_per_run", "hot_min_fit", "hot_max_age_hours",
 )
 _LISTS = ("regions", "auto_submit_ats", "blocklist", "manual_companies", "prescore_terms")
+_OPTIONAL_TERM_LISTS = ("consulting_name_terms", "consulting_desc_terms", "prescore_ignore_terms")
 _DICTS = ("pay_floor_by_currency", "company_tiers", "weights", "hunter", "action_cap")
 
 
@@ -203,7 +205,24 @@ def _check_extras(data: dict, name: str) -> list[dict]:
     return extras
 
 
-def _validate_resume_file(data: dict, name: str, prefix: str, index: dict) -> dict:
+def skill_categories_of(data: dict, name: str = "resume_master.yaml") -> tuple[str, ...]:
+    """The skill-line labels in resume order: `skill_categories:` of the master file, else SKILL_CATEGORIES."""
+    raw = data.get("skill_categories")
+    if raw is None:
+        return SKILL_CATEGORIES
+    if not isinstance(raw, list) or not raw:
+        raise CandidateError(f"{name}: skill_categories must be a non-empty list of names")
+    bad = [c for c in raw if not isinstance(c, str) or not c.strip()]
+    if bad:
+        raise CandidateError(f"{name}: skill_categories must contain only non-empty text, found {bad[0]!r}")
+    cats = tuple(c.strip() for c in raw)
+    if len(set(cats)) != len(cats):
+        raise CandidateError(f"{name}: skill_categories has a duplicate name")
+    return cats
+
+
+def _validate_resume_file(data: dict, name: str, prefix: str, index: dict,
+                          categories: tuple[str, ...] = SKILL_CATEGORIES) -> dict:
     source = "supplement" if prefix else "master"
     out = {"roles": [], "projects": [], "skills": [], "education": data.get("education", []),
            "extras": _check_extras(data, name)}
@@ -225,9 +244,10 @@ def _validate_resume_file(data: dict, name: str, prefix: str, index: dict) -> di
         _require(sk, ("id", "name"), f"{name} skills")
         sk.setdefault("aliases", [])
         sk["category"] = sk.get("category") or ""
-        if sk["category"] and sk["category"] not in SKILL_CATEGORIES:
+        if sk["category"] and sk["category"] not in categories:
             raise CandidateError(
-                f"{name} skill {sk['id']}: category {sk['category']!r} must be one of {', '.join(SKILL_CATEGORIES)}"
+                f"{name} skill {sk['id']}: category {sk['category']!r} must be one of {', '.join(categories)} "
+                "(the skill_categories list in resume_master.yaml)"
             )
         _register(index, sk["id"], {"kind": "skill", "source": source, **sk}, prefix)
         out["skills"].append(sk)
@@ -241,17 +261,20 @@ def load_master() -> dict:
     kind="bullet", parent, source ("master"|"supplement"). Supplement ids must start with "sup-".
     """
     index: dict[str, dict] = {}
-    master = _validate_resume_file(_load_yaml("resume_master.yaml"), "resume_master.yaml", "", index)
+    master_data = _load_yaml("resume_master.yaml")
+    categories = skill_categories_of(master_data)
+    master = _validate_resume_file(master_data, "resume_master.yaml", "", index, categories)
     if not (master["roles"] or master["projects"]):
         raise CandidateError("resume_master.yaml: needs at least one role or project")
     sup_data = _load_yaml("supplement.yaml", optional=True)
-    sup = _validate_resume_file(sup_data, "supplement.yaml", "sup-", index)
+    sup = _validate_resume_file(sup_data, "supplement.yaml", "sup-", index, categories)
     merged = {
         "roles": master["roles"] + sup["roles"],
         "projects": master["projects"] + sup["projects"],
         "skills": master["skills"] + sup["skills"],
         "education": master["education"],
         "extras": master["extras"],
+        "skill_categories": list(categories),
         "index": index,
     }
     return copy.deepcopy(merged)
@@ -311,6 +334,13 @@ def load_variants() -> dict:
     return variants
 
 
+def configured_regions() -> tuple[str, ...]:
+    """Region names targets.yaml `regions` may use: the search.yaml target_regions, plus "countries" if any are set."""
+    from jobbot import config
+
+    return (*config.TARGET_REGIONS, *(("countries",) if config.COUNTRIES else ()))
+
+
 def load_targets() -> dict:
     """targets.yaml over TARGET_DEFAULTS (nested dicts merged one level), validated."""
     data = _load_yaml("targets.yaml", optional=True)
@@ -337,9 +367,19 @@ def load_targets() -> dict:
             raise CandidateError(f"targets.yaml: {key} must be a mapping")
     if not isinstance(out["reword_enabled"], bool):
         raise CandidateError("targets.yaml: reword_enabled must be true or false")
-    bad = [r for r in out["regions"] if r not in ("us", "europe")]
+    for key in _OPTIONAL_TERM_LISTS:  # optional: absent means the built-in default, [] switches the feature part off
+        value = out.get(key)
+        if value is not None and (not isinstance(value, list) or any(not isinstance(v, str) for v in value)):
+            raise CandidateError(f"targets.yaml: {key} must be a list of text")
+    configured = configured_regions()
+    if "regions" not in data:
+        out["regions"] = list(configured)
+    out["regions"] = [str(r).strip().lower() for r in out["regions"]]
+    bad = [r for r in out["regions"] if r not in configured]
     if bad:
-        raise CandidateError(f"targets.yaml: unknown regions {bad} (use us, europe)")
+        raise CandidateError(
+            f"targets.yaml: regions {bad} are not enabled in config/search.yaml (enabled: {', '.join(configured)}). "
+            "Change target_regions / countries there, or remove them here")
     if out["pay_stretch_usd"] < out["pay_floor_usd"]:
         raise CandidateError("targets.yaml: pay_stretch_usd must be >= pay_floor_usd")
     if out["timezone"] is None:

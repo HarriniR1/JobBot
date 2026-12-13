@@ -298,6 +298,9 @@ def main(argv: list[str] | None = None, sh=None, ensure=None) -> int:
     except SheetChangedError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
+    except q.SheetNotSetUp as exc:  # a read-only command on a Sheet that has no tabs yet
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

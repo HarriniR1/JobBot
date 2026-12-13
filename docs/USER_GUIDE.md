@@ -108,13 +108,19 @@ git push
 ```
 Test locally first: `python job_bot.py --mode ats --dry-run` prints what it would add.
 
-### Step 8. Check your files (CLAUDE CAN HELP)
+### Step 8. Run the scraper once (YOU)
+A brand-new Sheet has no tabs. The first scraper run creates them (Jobs, Archive, Runs and the rest). On GitHub open
+**Actions > the scraper workflow > Run workflow**, or run `python job_bot.py --mode ats` on your computer. Then open
+your Google Sheet and check that a **Jobs** tab exists (it fills with rows as jobs are found). Until then the
+dashboard and `python -m scripts.sheet ...` commands say "Sheet not set up yet: run the scraper once".
+
+### Step 9. Check your files (CLAUDE CAN HELP)
 ```
 python -c "from jobbot import candidate; candidate.load_master(); candidate.load_profile()"
 ```
 No output means the files are valid. A message names the exact problem to fix.
 
-### Step 9. Schedule the daily rating (YOU run it; it asks Windows for permission)
+### Step 10. Schedule the daily rating (YOU run it; it asks Windows for permission)
 ```
 powershell -ExecutionPolicy Bypass -File scripts\install_tasks.ps1
 ```
@@ -122,7 +128,7 @@ This registers Windows tasks that run the rating (daily 06:30), contacts, and we
 Try one rehearsal that writes nothing: `powershell -ExecutionPolicy Bypass -File scripts\run_rating.ps1 -Dry`.
 To remove the tasks later add `-Uninstall`. Details: `scripts\README_scheduling.md`.
 
-### Step 10. Start the dashboard
+### Step 11. Start the dashboard
 ```
 python -m scripts.dashboard serve
 ```
@@ -170,12 +176,12 @@ Everything field-specific is in files you can edit. None of it requires code.
 | What | File | Notes |
 |---|---|---|
 | Job titles to search, filters, company tiers | `config/search.yaml` (committed, push after editing) | See below |
-| Your facts, resume content | `candidate/resume_master.yaml`, `supplement.yaml` | Every bullet has an id and tags; use only true statements |
+| Your facts, resume content | `candidate/resume_master.yaml`, `supplement.yaml` | Every bullet has an id and tags; use only true statements. The skills lines of the resume come from `skill_categories:` at the top of `resume_master.yaml` (your own labels, in order, e.g. `["Clinical Skills", "Certifications", "Equipment"]`); each skill's `category` must be one of them |
 | Resume versions | `candidate/variants.yaml` | One or more base resumes with names you choose, the first is the default. A nurse might have `icu`, `med_surg`; a finance grad `analyst`, `risk` |
 | Resume layout | `templates/resume.tex.j2` | LaTeX template; change section order, fonts, header. Keep to one page |
 | Facts the scorer must respect | `scoring_facts` in `candidate/profile.yaml` | e.g. experience level, certifications held or missing, what is coursework only |
 | Form answers | `candidate/answer_bank.md`, `candidate/profile.yaml` | Work authorization, salary answer, how you heard, why this company |
-| Caps and thresholds | `candidate/targets.yaml` | Daily limits, pay floor, regions, `prescore_terms` (keywords your field uses) |
+| Caps and thresholds | `candidate/targets.yaml` | Daily limits, pay floor, regions, `prescore_terms` (keywords your field uses; empty = your own skill names), optional `consulting_name_terms` / `consulting_desc_terms` |
 
 **Search terms by example (registered nurse).** In `config/search.yaml`:
 - `keywords`: `["Registered Nurse", "RN", "Staff Nurse", "Clinical Nurse"]`
@@ -188,8 +194,11 @@ Everything field-specific is in files you can edit. None of it requires code.
 - `big_tech`: your dream employers (hospital systems), `services`: staffing agencies you rank lower.
 - `local_tz`: your time zone, e.g. `America/Chicago`.
 
-**Regions.** The scraper keeps US jobs by default. To add Europe, set `TARGET_REGIONS = ("us", "europe")` in
-`jobbot/config.py` and `regions: [us, europe]` in `candidate/targets.yaml` (keep both the same).
+**Regions.** In `config/search.yaml`, `target_regions` is `[us]` by default; use `[us, europe]` or `[europe]` as you
+like. For any other country add `countries: ["canada", "toronto"]` (country or city names; they are matched as whole
+words and become a third region called `countries`). Then list the same names in `regions` in
+`candidate/targets.yaml` (for example `regions: [us, countries]`); a name that is not enabled in `config/search.yaml` is
+rejected with a clear message. Jobs that only say "Remote" are always kept.
 
 After changing `config/search.yaml` run `python -m pytest -q` (it checks the file loads) and push to GitHub. Run
 `python job_bot.py --mode ats --dry-run` to preview. Tip: if too much junk appears, add words to
@@ -200,7 +209,8 @@ After changing `config/search.yaml` run `python -m pytest -q` (it checks the fil
 | Symptom | What to do |
 |---|---|
 | `config/search.yaml: ... must be a list` | A list is missing or indented wrongly; the message names it. Restore from git: `git checkout config/search.yaml` |
-| `candidate/...: missing ...` | Run the Step 8 check; fix the file it names |
+| `candidate/...: missing ...` | Run the Step 9 check; fix the file it names |
+| "Sheet not set up yet" | The Sheet has no tabs: do Step 8 (run the scraper once) and check the Jobs tab appears |
 | Sheet stays empty | Confirm the Sheet is shared with the service account as Editor, the secrets exist, and Actions are enabled; open the Actions tab for the red run's log |
 | Scraper adds nothing | Your titles or filters are too strict: run `python job_bot.py --mode ats --dry-run`, loosen `domain_prefix` / `exclude_title_terms` |
 | Rating did nothing | Check `logs\rating-<date>.log`; make sure no other Claude Code window was open; a usage-limit error resumes next run |

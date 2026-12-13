@@ -168,3 +168,20 @@ def test_min_fit_ready_validated(cdir):
         candidate.load_targets()
     (cdir / "targets.yaml").write_text("min_fit_ready: 4\n", encoding="utf-8")
     assert candidate.load_targets()["min_fit_ready"] == 4
+
+
+def test_regions_must_be_enabled_in_search_yaml(cdir, monkeypatch):
+    load_targets = candidate.load_targets
+    from jobbot import config
+
+    (cdir / "targets.yaml").write_text("regions: [us, europe]\n", encoding="utf-8")
+    with pytest.raises(CandidateError, match="search.yaml"):
+        load_targets()
+    monkeypatch.setattr(config, "TARGET_REGIONS", ("us", "europe"))
+    assert load_targets()["regions"] == ["us", "europe"]
+    monkeypatch.setattr(config, "TARGET_REGIONS", ())
+    monkeypatch.setattr(config, "COUNTRIES", ("canada",))
+    (cdir / "targets.yaml").write_text("regions: [countries]\n", encoding="utf-8")
+    assert load_targets()["regions"] == ["countries"]
+    (cdir / "targets.yaml").write_text("{}\n", encoding="utf-8")
+    assert load_targets()["regions"] == ["countries"]  # default follows the configured regions

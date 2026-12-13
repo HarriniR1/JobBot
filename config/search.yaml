@@ -18,10 +18,16 @@
 #                     nurse, analyst, accountant). Leave both empty ([]) to turn this check off.
 # exclude_title_terms: any title containing one of these is dropped (seniority, internships, wrong fields).
 #                     Remove words that are normal in your field; add the roles you do not want.
-# regions: US-only vs Europe is NOT set here: see TARGET_REGIONS in jobbot/config.py and `regions` in
-#                     candidate/targets.yaml (keep both consistent). The US/Europe country lists live in filters.py.
+# target_regions:     which built-in regions to keep: [us], [europe] or [us, europe]. Jobs elsewhere are dropped.
+#                     ("us" also needs candidate/targets.yaml `regions` to list the same names.)
+# countries:          optional extra country or city names to keep, e.g. ["canada", "toronto"] or ["india"]. They form a
+#                     third region called "countries"; add `countries` to `regions` in candidate/targets.yaml too.
+#                     Put [] (or leave it out) for none. Remote-only jobs with no country are always kept.
 
 local_tz: "America/New_York"
+
+target_regions: [us]
+countries: []
 
 keywords: [
   "Machine Learning Engineer", "ML Engineer", "AI Engineer", "Artificial Intelligence Engineer", "Applied Scientist",

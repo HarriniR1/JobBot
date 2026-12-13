@@ -60,6 +60,6 @@ Tests and lint: `python -m pytest -q` and `ruff check .`
 - `data/yc_companies.csv`: YC companies hiring (refreshed weekly); matched by exact name only, giving `match_type=yc`, `yc_batch` and `yc_team:<n>` flags. Work at a Startup rows have `apply_channel=waas`.
 - `data/discovery_cache.json`: outcome of each discovery attempt, so weekly runs only recheck companies after 30 days.
 - `config/search.yaml` (committed, because GitHub Actions cannot see `candidate/`): search keywords, Workday search terms, time zone, company tiers and the title filters (`domain_prefix`, `domain_words`, `role_nouns_*`, `exclude_title_terms`). Loaded and validated by `jobbot/config.py` (`config.load_search()`); a bad file stops the run with a message naming the list to fix. Env `JOBBOT_SEARCH_FILE` points at another file.
-- `jobbot/config.py`: `DETAIL_FETCH_MAX`, `WORKDAY_MAX_PAGES_PER_TERM`, keyword slots, `HOURS_OLD`, `RESULTS_WANTED`, sleeps, size thresholds, Europe query, and `TARGET_REGIONS` (US only by default; add `"europe"` here and in `candidate/targets.yaml` `regions`).
+- `jobbot/config.py`: `DETAIL_FETCH_MAX`, `WORKDAY_MAX_PAGES_PER_TERM`, keyword slots, `HOURS_OLD`, `RESULTS_WANTED`, sleeps, size thresholds, Europe query (regions now live in `config/search.yaml`: `target_regions`, `countries`).
 - `jobbot/filters.py`: the matching code plus the location, seniority and experience rules (country lists live here).
 - `candidate/variants.yaml`: resume variant names are yours; the first is the default.

@@ -102,11 +102,11 @@ UKG, Dayforce, ADP, Eightfold, big-tech career sites, ...).
 - Workday: prefer "Apply Manually" over "Autofill with Resume"; use autofill only if it is the only path.
 - Workday search-and-select fields (School, Degree, Field of Study, Skills, Language, "How did you hear"): type the
   value, press Enter, wait, then take a screenshot or `find` the options and click the matching one. If typing does not
-  filter the list, clear the box and type a shorter word ("Computer"). Field of Study: "Computer Science" if offered,
-  else the packet's field-of-study fallback. After each pick, check the selected value; if Workday picked something
+  filter the list, clear the box and type a shorter word (the first word of the value). Field of Study: the packet's field of study if offered,
+  else the packet's field-of-study fallbacks. After each pick, check the selected value; if Workday picked something
   else (e.g. "Actuarial Science"), remove it and try again. Never leave a wrong selection.
 - Workday "My Experience": add every Work experience block, both Education entries, the Languages entry and the packet's
-  Skills only if the form marks the Skills box required (then just the first 5 listed); leave Certifications empty. A school that is not in the list (e.g. NIT Rourkela): choose
+  Skills only if the form marks the Skills box required (then just the first 5 listed); leave Certifications empty. A school that is not in the list: choose
   "Other" (type the school's name if a text box appears), then fill the rest of that entry as usual from the packet's
   Education line (degree, e.g. Bachelor's; field of study; from/to dates; GPA if asked). Never delete the entry.
 - Checkboxes: tick only what a packet "Standing approval from the user" line names (the application's own terms /

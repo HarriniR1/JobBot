@@ -64,3 +64,36 @@ def test_nursing_style_config_loads(tmp_path):
 
 def test_empty_term_list_never_matches():
     assert word_regex([]).search("anything at all") is None
+
+
+def test_regions_default_and_validation(tmp_path):
+    data = _good()
+    assert config.load_search(_write(tmp_path, data))["target_regions"] == ["us"]
+    data.pop("target_regions", None)
+    data.pop("countries", None)
+    out = config.load_search(_write(tmp_path, data))
+    assert out["target_regions"] == ["us"] and out["countries"] == []
+    data.update(target_regions=["Europe", "US"], countries=["Canada"])
+    out = config.load_search(_write(tmp_path, data))
+    assert out["target_regions"] == ["europe", "us"] and out["countries"] == ["canada"]
+    data.update(target_regions=["mars"])
+    with pytest.raises(config.SearchConfigError, match="target_regions"):
+        config.load_search(_write(tmp_path, data))
+    data.update(target_regions=[], countries=[])
+    with pytest.raises(config.SearchConfigError, match="some location"):
+        config.load_search(_write(tmp_path, data))
+
+
+def test_countries_allow_list_in_location_filter(monkeypatch):
+    monkeypatch.setattr(config, "TARGET_REGIONS", ())
+    monkeypatch.setattr(config, "COUNTRIES", ("canada", "toronto"))
+    monkeypatch.setattr(filters, "COUNTRIES_RE", word_regex(["canada", "toronto"]))
+    assert filters._is_target_location("Toronto, ON")
+    assert filters._is_target_location("Remote - Canada")
+    assert filters._is_target_location("Remote")
+    assert not filters._is_target_location("San Francisco, CA")
+    assert not filters._is_target_location("London, United Kingdom")
+    assert filters.location_region("Toronto, Canada") == "countries"
+    monkeypatch.setattr(config, "TARGET_REGIONS", ("us",))
+    assert filters._is_target_location("San Francisco, CA")
+    assert filters.location_region("Toronto | Austin, TX") == "us, countries"

@@ -536,3 +536,35 @@ def test_live_page_limits_long_tables_and_serves_sections(served, monkeypatch):
     assert call("GET", "/section?name=nope")[0] == 404
     static = dash.render(dash.collect(sh, TODAY))
     assert "showall" not in static  # the static file keeps every row
+
+
+# ── a Sheet with no tabs yet ─────────────────────────────────────────────────
+
+class BareSheet:
+    def worksheets(self):
+        return []
+
+
+def test_dashboard_static_on_fresh_sheet_is_friendly(tmp_path, capsys):
+    out = tmp_path / "d.html"
+    assert dash.main(["--out", str(out)], sh=BareSheet()) == 2
+    assert "Sheet not set up yet" in out.read_text(encoding="utf-8")
+    assert "run the scraper once" in capsys.readouterr().err
+
+
+def test_dashboard_serve_on_fresh_sheet_is_friendly(tmp_path):
+    server = dash.make_server(BareSheet(), port=0, token="tok", log_path=tmp_path / "log.jsonl", root=tmp_path)
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    port = server.server_address[1]
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", port)
+        conn.putrequest("GET", "/", skip_host=True)
+        conn.putheader("Host", f"127.0.0.1:{port}")
+        conn.endheaders()
+        resp = conn.getresponse()
+        body = resp.read().decode()
+        assert resp.status == 200 and "Sheet not set up yet" in body and "run the scraper once" in body
+    finally:
+        server.shutdown()
+        server.server_close()
