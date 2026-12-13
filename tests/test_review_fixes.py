@@ -158,8 +158,8 @@ def test_import_ratings_stamps_rated_at(tmp_path):
 def test_targets_timezone_default_and_validation(tmp_path, monkeypatch):
     from jobbot import candidate
 
-    assert candidate.TARGET_DEFAULTS["timezone"] == "America/New_York"
-    assert candidate.load_targets()["timezone"] == "America/New_York"
+    assert candidate.TARGET_DEFAULTS["timezone"] == ""   # unset: the search.yaml local_tz applies
+    assert candidate.load_targets()["timezone"] == ""
     (tmp_path / "targets.yaml").write_text("timezone: Mars/Base\n", encoding="utf-8")
     monkeypatch.setenv("JOBBOT_CANDIDATE_DIR", str(tmp_path))
     with pytest.raises(candidate.CandidateError):

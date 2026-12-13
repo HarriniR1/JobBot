@@ -53,7 +53,7 @@ TARGET_DEFAULTS: dict[str, Any] = {
     "hunter": {"min_confidence": 80, "max_lookups_per_day": 25},
     "action_cap": {"default": 40, "workday": 70},
     "audit_rate": 0.1,
-    "timezone": "America/New_York",
+    "timezone": "",   # "" = the search.yaml local_tz
 }
 _NUMERIC = (
     "rate_max_per_day", "tailor_top_n", "apply_max_per_day", "per_company_per_30d", "max_age_days",
@@ -336,12 +336,15 @@ def load_targets() -> dict:
         raise CandidateError(f"targets.yaml: unknown regions {bad} (use us, europe)")
     if out["pay_stretch_usd"] < out["pay_floor_usd"]:
         raise CandidateError("targets.yaml: pay_stretch_usd must be >= pay_floor_usd")
-    try:
-        from zoneinfo import ZoneInfo
+    if out["timezone"] is None:
+        out["timezone"] = ""
+    if out["timezone"]:
+        try:
+            from zoneinfo import ZoneInfo
 
-        ZoneInfo(str(out["timezone"]))
-    except Exception as exc:  # noqa: BLE001 - unknown name, or no tz database installed
-        raise CandidateError(f"targets.yaml: timezone {out['timezone']!r} is not a valid IANA zone ({exc})") from exc
+            ZoneInfo(str(out["timezone"]))
+        except Exception as exc:  # noqa: BLE001 - unknown name, or no tz database installed
+            raise CandidateError(f"targets.yaml: timezone {out['timezone']!r} is not a valid IANA zone ({exc})") from exc
     if not 0 <= out["min_fit_ready"] <= 10:
         raise CandidateError("targets.yaml: min_fit_ready must be between 0 and 10")
     if not 0 <= out["prescore_min"] <= 1:
