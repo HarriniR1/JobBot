@@ -34,6 +34,12 @@ $Repo = Split-Path -Parent $PSScriptRoot
 Set-Location $Repo
 $env:PYTHONUTF8 = '1'
 
+# prepare compiles resumes with tectonic, which the user guide installs in ~/.jobbot/bin (same as run_rating.ps1)
+$tectonicDir = Join-Path $HOME '.jobbot\bin'
+if (Test-Path $tectonicDir) { $env:PATH = "$tectonicDir;$env:PATH" }
+
+if ($Ats -and $Ats -notmatch '^[a-z0-9_,]+$') { throw "bad -Ats: $Ats (lowercase ATS names separated by commas)" }
+
 if (-not $ClaudePath) { $ClaudePath = (Get-Command claude -ErrorAction Stop).Source }
 
 # Supervisor (apply-batch skill) tools; keep in sync with .claude/skills/apply-batch allowed-tools.
@@ -51,7 +57,7 @@ $Supervisor = @(
 )
 # Applier tools that fill but never submit (keep in sync with .claude/agents/applier.md tools).
 $Fill = @(
-    'Write(/work/apply/**)',
+    'Write(/work/apply/*/result.json)',
     'mcp__claude-in-chrome__tabs_context_mcp', 'mcp__claude-in-chrome__tabs_create_mcp',
     'mcp__claude-in-chrome__tabs_close_mcp', 'mcp__claude-in-chrome__navigate', 'mcp__claude-in-chrome__read_page',
     'mcp__claude-in-chrome__find', 'mcp__claude-in-chrome__form_input', 'mcp__claude-in-chrome__file_upload',

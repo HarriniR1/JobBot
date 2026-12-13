@@ -43,6 +43,7 @@ if __package__ in (None, ""):
 
 from jobbot import jobqueue as q  # noqa: E402
 from scripts.guard_helpers import (  # noqa: E402,F401 - re-exported: other modules and tests import these from here
+    GO_MARKER,
     HOST_RE,
     KNOWN_ATS_DOMAINS,
     MAIL_HOST,
@@ -50,7 +51,10 @@ from scripts.guard_helpers import (  # noqa: E402,F401 - re-exported: other modu
     _host,
     _norm_host,
     _under,
+    record_go,
     registrable,
+    reset_guard,
+    stamp_awaiting,
     url_allowed,
 )
 from scripts.rating_tools import EXAMPLE_NAME, ToolError, posix_rel, safe_key  # noqa: E402
@@ -589,8 +593,9 @@ def cmd_prepare(claim_path: Path, work: Path, root: Path, dry: bool, allow_examp
         tenant_line = "- Account site: n/a (account: not needed)"
     out = apply_dir(work, claim["job_key"])
     out.mkdir(parents=True, exist_ok=True)
-    for stale in ("actions.count", GO_MARKER, "result.json", "presubmit.md"):  # a new attempt starts from zero
+    for stale in ("actions.count", "go.ok", "result.json", "presubmit.md"):  # a new attempt starts from zero
         (out / stale).unlink(missing_ok=True)
+    reset_guard(work, out.name)  # go gate and action counter live in work/apply/.guard/, out of the applier's reach
     (out / "claim.json").write_text(json.dumps(claim, ensure_ascii=False, indent=2), encoding="utf-8")
     packet = out / "packet.md"
     packet.write_text(build_packet(claim, profile, bank, resume_path, cover, dry, auto, cap, tenant_line, roles),
@@ -751,7 +756,25 @@ def cmd_presubmit(result_path: Path, work: Path, packet: Path | None = None) -> 
     (out / "checks.json").write_text(json.dumps(checks, ensure_ascii=False, indent=2), encoding="utf-8")
     text = render_presubmit(res, checks)
     (out / "presubmit.md").write_text(text, encoding="utf-8")
+    # the stamp follows the folder result.json sits in (the guard only lets the applier name that folder), not the
+    # job_key the applier wrote inside the file
+    stamp_name = Path(result_path).resolve().parent.name
+    if _needs_go(work, stamp_name, res, checks):
+        stamp_awaiting(work, stamp_name)
     return out / "presubmit.md", text
+
+
+def _needs_go(work: Path, dir_name: str, res: dict, checks: dict) -> bool:
+    """The applier is at the end of the form: lock its clicks until approve. Only a live auto-submit job whose
+    checks all passed and that has no generated field is exempt (current.json is written by prepare only)."""
+    cur = _read_opt(work / "apply" / "current.json") or {}
+    if not cur.get("auto_submit") or cur.get("mode") == "dry" or guard_dir_name(cur) != dir_name:
+        return True
+    return not checks.get("pass") or any(f.get("source") == "generated" for f in res.get("fields", []))
+
+
+def guard_dir_name(cur: dict) -> str:
+    return Path(str(cur.get("dir", ""))).name
 
 
 # ── check ────────────────────────────────────────────────────────────────────
@@ -933,16 +956,16 @@ def cmd_review(work: Path, job_key: str, verdict: str, fixed: str, critical: str
     return rec
 
 
-GO_MARKER = "go.ok"
-
-
 def cmd_approve(work: Path, job_key: str, kind: str) -> str:
-    """The user's go (or fix) for a job waiting at awaiting_go: unlocks the applier's clicks once (applier_guard blocks
-    clicks and typing after awaiting_go until this marker is newer than result.json)."""
+    """The user's go (or fix) for a job waiting at awaiting_go: unlocks the applier's clicks once. `presubmit` stamps
+    the awaiting state in work/apply/.guard/<job>/ (outside the applier's reach) and applier_guard blocks clicks and
+    typing until this approval answers the latest stamp; the next presubmit stamps again. A dry session has no go,
+    only fixes."""
     d = apply_dir(work, job_key)
-    if not (d / "result.json").is_file():
-        raise ToolError(f"no result.json for {job_key}: nothing is waiting for approval")
-    (d / GO_MARKER).write_text(json.dumps({"ts": q.iso(q.now()), "kind": kind}), encoding="utf-8")
+    if kind == "go" and _packet_mode(d) == "dry":
+        raise ToolError("dry session: there is no go and nothing is submitted (--fix lets the applier correct a field)")
+    if not record_go(work, d.name, kind):
+        raise ToolError(f"nothing is waiting for approval for {job_key}: the applier has not run presubmit yet")
     return f"{kind} recorded for {job_key}: the applier may click again"
 
 

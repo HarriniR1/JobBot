@@ -124,6 +124,10 @@ def test_prepare_unknown_region_lists_both_and_auto_submit(tmp_path):
     for stale in ("actions.count", "go.ok", "result.json", "presubmit.md"):
         (jd / stale).write_text("x", encoding="utf-8")
     import os
+
+    from scripts import guard_helpers as gh
+    gh.stamp_awaiting(tmp_path / "work", jd.name)
+    (gh.guard_dir(tmp_path / "work", jd.name) / "actions.count").write_text("9", encoding="utf-8")
     os.environ["JOBBOT_APPLY_SUPERVISED"] = "1"
     try:
         rep = at.cmd_prepare(cf, tmp_path / "work", tmp_path, False, False,
@@ -132,6 +136,8 @@ def test_prepare_unknown_region_lists_both_and_auto_submit(tmp_path):
         del os.environ["JOBBOT_APPLY_SUPERVISED"]
     assert rep["auto_submit"] is False
     assert not any((jd / s).exists() for s in ("actions.count", "go.ok", "result.json", "presubmit.md"))
+    assert not gh.waiting_for_go(gh.guard_dir(tmp_path / "work", jd.name))
+    assert not (gh.guard_dir(tmp_path / "work", jd.name) / "actions.count").exists()
     text = (tmp_path / "work" / "apply" / GH / "packet.md").read_text(encoding="utf-8")
     assert "Work authorization (us)" in text and "Work authorization (europe)" in text
     # dry never auto-submits

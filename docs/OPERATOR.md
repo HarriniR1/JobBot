@@ -75,7 +75,7 @@ Control): `powershell -ExecutionPolicy Bypass -File scripts\apply_session.ps1 -N
 the guard hook, not the classifier, is the submit gate there.
 - Flow per job: `sheet claim` → `sheet alive` (closed posting → expired, skip) → `sheet resume-check` (outdated resume →
   release, `/retailor`, claim again) → `apply_tools prepare` (packet) → applier fills → stops `awaiting_go` with
-  `presubmit.md` → the user says `go` / `fix <label>: <value>` / `skip` → `apply_tools approve` writes `go.ok` → submit.
+  `presubmit.md` → the user says `go` / `fix <label>: <value>` / `skip` → `apply_tools approve` records the go in `work/apply/.guard/<job>/go.ok` → submit.
 - Guard (`scripts/applier_guard.py`, PreToolUse hook): URL allow-list, no LinkedIn/mail, command shapes (no `; & | < > `
   ` $` even in quotes), per-job action cap (state-changing actions only; `targets.yaml action_cap`), and the go gate.
 - Supervised by default (every submit waits). `-Unattended`: ATSs in `targets.yaml auto_submit_ats` that passed the
@@ -98,7 +98,7 @@ approves (`scripts/learn_tools.py`).
 |---|---|
 | Sheet state for one row | `python -m scripts.sheet <subcommand>`; restore a row: `jobqueue.restore_row(open_sheet(), KEY, {"status": "ready"}, False)` (call `config.load_env()` first in ad-hoc Python) |
 | Reset an application to retry | Delete the row's unanswered Questions-tab entries if now covered, set status `ready`, relaunch the session (`prepare` resets the action counter and stale result files) |
-| Why did an apply session stop? | Transcripts: `~/.claude/projects/<project-slug>/<session>.jsonl`, the applier under `<session>/subagents/`. Also `work/apply/<safe_key>/result.json`, `presubmit.md`, `work/apply/guard.log`, `actions.count` |
+| Why did an apply session stop? | Transcripts: `~/.claude/projects/<project-slug>/<session>.jsonl`, the applier under `<session>/subagents/`. Also `work/apply/<safe_key>/result.json`, `presubmit.md`, `work/apply/guard.log`, `work/apply/.guard/<job>/actions.count` |
 | A form asked something new | Add it to `candidate/answer_bank.md` (screening answers) or `profile.yaml` (facts the packet renders), or run `/learn-form` on a hand-filled form. Form-handling habits go in `.claude/agents/applier.md` |
 | Resume content changed | Edit `candidate/resume_master.yaml` / `supplement.yaml` (ids stay stable; metrics must be exact substrings), re-render bases; outdated resumes re-tailor automatically |
 | Packet content | `scripts/apply_tools.py` `form_facts`, `work_history`, `pick_form_skills`, `build_packet` (+ tests) |

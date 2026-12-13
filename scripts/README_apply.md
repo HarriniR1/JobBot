@@ -150,9 +150,12 @@ duration proxy). The "JobBot Weekly Audit" task (Sunday 10:00, `scripts/run_audi
 `.claude/agents/applier.md` runs `python -m scripts.applier_guard` as a PreToolUse hook while the applier is active.
 `apply_tools prepare` writes `work/apply/current.json` (job dir, resume/cover paths, job URL, ATS, action cap). The guard
 fails closed (exit 2) and enforces: only single `apply_tools` (check-url, presubmit, check, account-wall) or
-`sheet add-question` commands with no chaining or redirection; Read/Write/Edit only inside the current job dir;
-browser URLs through `url_allowed`; `file_upload` only of the packet's resume/cover; the action cap (counted in
-`<job dir>/actions.count`); every other tool (Gmail, WebFetch, ...) blocked, and `mail.google.com` URLs denied. Decisions are logged to `guard.log`.
+`sheet add-question` commands with no chaining or redirection; Read only inside the current job dir, Write/Edit only that dir's `result.json`;
+browser URLs through `url_allowed`; `file_upload` only of the packet's resume/cover; the action cap. The go gate (`awaiting.json`/`go.ok`) and the action counter (`actions.count`) live in
+`work/apply/.guard/<job dir>/`, which the applier cannot write: `apply_tools presubmit` stamps the awaiting state,
+`approve` answers it, `prepare` resets both. After a stamp every computer action except screenshot, zoom, scroll,
+scroll_to, hover, wait and mouse_move is blocked (dry sessions too; there `approve` accepts only `--fix`);
+arguments may use only letters, digits, spaces and `_ : . / \ = , ' " ? ! + -`; every other tool (Gmail, WebFetch, ...) blocked, and `mail.google.com` URLs denied. Decisions are logged to `guard.log`.
 It cannot see what a click does: clicking a link to another site, or clicking Submit early, is not caught. Also restrict
 the Claude in Chrome extension's site permissions to the job and ATS domains. Run from the repo root so `-m` resolves
 (a failed import exits 1, which does not block).

@@ -7,7 +7,11 @@ from __future__ import annotations
 
 import hashlib
 import ipaddress
+import json
 import re
+import shutil
+from datetime import UTC, datetime
+from pathlib import Path
 from urllib.parse import urlparse
 
 KNOWN_ATS_DOMAINS = (
@@ -107,3 +111,76 @@ def url_allowed(url: str, job_url: str, ats: str) -> tuple[bool, str]:
         if _under(host, dom):
             return True, f"known ATS domain {dom}"
     return False, f"{host} is not the job's domain or a known ATS domain"
+
+
+# ── guard state: the go gate and the action counter ──────────────────────────
+# Lives in work/apply/.guard/<job dir name>/, outside the job dir. The applier may write only <job dir>/result.json
+# (applier_guard denies every other Write/Edit and the allowed commands never touch this folder), so it can neither
+# clear the go gate nor reset the cap. Only apply_tools (prepare, presubmit, approve) and the guard itself write here.
+GUARD_SUBDIR = ".guard"
+AWAITING_FILE = "awaiting.json"   # stamped by `apply_tools presubmit`: {"seq": n, "ts": ...}; n grows on every stamp
+GO_MARKER = "go.ok"                # written by `apply_tools approve`: {"seq": <awaiting seq it answers>, "kind": ...}
+COUNT_FILE = "actions.count"
+
+
+def guard_dir(work: Path, job_dir_name: str) -> Path:
+    return Path(work) / "apply" / GUARD_SUBDIR / job_dir_name
+
+
+def _read_seq(path: Path) -> int | None:
+    try:
+        v = json.loads(path.read_text(encoding="utf-8")).get("seq")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return v if isinstance(v, int) and not isinstance(v, bool) else None
+
+
+def waiting_for_go(gdir: Path) -> bool:
+    """True once presubmit stamped the job and no approval answers the latest stamp. Fail closed: a stamp that
+    cannot be read counts as waiting."""
+    aw = gdir / AWAITING_FILE
+    if not aw.exists():
+        return False
+    seq = _read_seq(aw)
+    return seq is None or _read_seq(gdir / GO_MARKER) != seq
+
+
+def stamp_awaiting(work: Path, job_dir_name: str) -> int:
+    gdir = guard_dir(work, job_dir_name)
+    gdir.mkdir(parents=True, exist_ok=True)
+    seq = (_read_seq(gdir / AWAITING_FILE) or 0) + 1
+    (gdir / AWAITING_FILE).write_text(
+        json.dumps({"seq": seq, "ts": datetime.now(UTC).isoformat(timespec="seconds")}), encoding="utf-8")
+    return seq
+
+
+def record_go(work: Path, job_dir_name: str, kind: str) -> bool:
+    """Answer the latest awaiting stamp. False when nothing is waiting."""
+    gdir = guard_dir(work, job_dir_name)
+    seq = _read_seq(gdir / AWAITING_FILE)
+    if seq is None:
+        return False
+    (gdir / GO_MARKER).write_text(
+        json.dumps({"seq": seq, "kind": kind, "ts": datetime.now(UTC).isoformat(timespec="seconds")}),
+        encoding="utf-8")
+    return True
+
+
+def reset_guard(work: Path, job_dir_name: str) -> None:
+    """A new attempt starts from zero: no stamp, no approval, counter 0."""
+    gdir = guard_dir(work, job_dir_name)
+    shutil.rmtree(gdir, ignore_errors=True)
+    gdir.mkdir(parents=True, exist_ok=True)
+
+
+def count_action(gdir: Path, cap: int) -> tuple[bool, str]:
+    f = gdir / COUNT_FILE
+    try:
+        n = int(f.read_text(encoding="utf-8").strip() or 0)
+    except (OSError, ValueError):
+        n = 0
+    if n + 1 > cap:
+        return False, "action cap reached: stop and return needs_human"
+    gdir.mkdir(parents=True, exist_ok=True)
+    f.write_text(str(n + 1), encoding="utf-8")
+    return True, f"action {n + 1}/{cap}"
