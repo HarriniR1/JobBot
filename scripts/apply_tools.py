@@ -538,10 +538,19 @@ def form_facts(profile: dict, regions: list[str]) -> list[str]:
         if str(addr.get(key) or "").strip():
             facts.append(f"{label}: {addr[key]}")
     facts += [f"{k.capitalize()}: {v}" for k, v in (profile.get("links") or {}).items() if v]
+    fallbacks = [str(f) for f in profile.get("field_of_study_fallbacks") or [] if str(f).strip()]
     for e in profile.get("education", []):
         facts.append("Education: " + _kv({"school": e.get("school"), "degree": e.get("degree"),
                                           "field": e.get("field"), "start": e.get("start"), "end": e.get("end"),
                                           "gpa": e.get("gpa")}))
+    if fallbacks:
+        facts.append("Field of study when the list has no exact match: pick the first that exists of "
+                     + "; ".join(fallbacks))
+    if profile.get("preferred_contact"):
+        facts.append(f"Preferred contact method: {profile['preferred_contact']}")
+    for lang in profile.get("languages") or []:
+        facts.append(f"Language: {lang.get('language', '')}, proficiency {lang.get('proficiency', '')} "
+                     "(choose it for every proficiency box: reading, writing, speaking, listening, comprehension)")
     facts.append(f"Start date: {profile.get('start_date', '')}")
     reloc = profile.get("relocation") or {}
     facts.append(f"Relocation: {'willing' if reloc.get('willing') else 'not stated'}. {reloc.get('note', '')}".strip())
@@ -579,6 +588,10 @@ def build_packet(claim: dict, profile: dict, bank: str, resume: Path, cover: Pat
          "## Allowed domains (check-url enforces this)"]
     L += [f"- {d}" for d in allowed_domains(str(claim.get("url", "")), str(claim.get("ats", "")))]
     L += ["", "## Form facts"] + [f"- {f}" for f in form_facts(profile, regions)]
+    skills = [one_line(x) for x in profile.get("form_skills") or [] if str(x).strip()]
+    if skills:
+        L += ["", "## Skills (a \"Skills\" field: type each, pick the exact or closest same-meaning option, skip any "
+              "with no match)", "", ", ".join(skills)]
     history = work_history(roles or [], profile.get("role_descriptions") or {})
     if history:
         L += ["", "## Work experience (a \"My Experience\" page: add one entry per block, fields in this order)", ""]

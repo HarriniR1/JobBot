@@ -628,3 +628,15 @@ def test_work_history_blocks_in_form_order():
                            "- I currently work here: leave unticked", "- From: 05/2024", "- To: 07/2024",
                            "- Role Description: Built things. Well."]
     assert len([x for x in lines if x.startswith("Work experience")]) == 2  # master + supplement copy: once
+
+
+def test_packet_languages_skills_and_field_fallback(tmp_path):
+    profile = {"name": "Jo Doe", "education": [{"school": "UNC", "degree": "M.S.", "field": "Computer Science"}],
+               "field_of_study_fallbacks": ["Computer and Information Science"], "preferred_contact": "Mobile phone",
+               "languages": [{"language": "English", "proficiency": "Native / Fluent"}],
+               "form_skills": ["Python", "Machine Learning"]}
+    text = at.build_packet({"job_key": "k", "url": "https://x"}, profile, "", tmp_path / "r.pdf", None, False, False)
+    assert "Field of study when the list has no exact match: pick the first that exists of Computer and Information" \
+           " Science" in text
+    assert "Language: English, proficiency Native / Fluent" in text and "Preferred contact method: Mobile phone" in text
+    assert "## Skills" in text and "Python, Machine Learning" in text

@@ -89,6 +89,15 @@ UKG, Dayforce, ADP, Eightfold, big-tech career sites, ...).
 - A CAPTCHA or "verify you're human" is never an account wall: stop `needs_human` as for any CAPTCHA.
 - Workday sessions are always supervised: never submit without "go", whatever `auto_submit` says.
 - Workday: prefer "Apply Manually" over "Autofill with Resume"; use autofill only if it is the only path.
+- Workday search-and-select fields (School, Degree, Field of Study, Skills, Language, "How did you hear"): type the
+  value, press Enter, wait, then take a screenshot or `find` the options and click the matching one. If typing does not
+  filter the list, clear the box and type a shorter word ("Computer"). Field of Study: "Computer Science" if offered,
+  else the packet's field-of-study fallback. After each pick, check the selected value; if Workday picked something
+  else (e.g. "Actuarial Science"), remove it and try again. Never leave a wrong selection.
+- Workday "My Experience": add every Work experience block, both Education entries, the Languages entry and the packet's
+  Skills; leave Certifications empty. "Application Questions" are answered from the answer bank (no relatives at the
+  company, not a previous employee unless the packet lists the company, drug test yes, meets experience and education
+  requirements yes, text-message updates no, email updates yes).
 - Multi-page forms: run `read_page` again on each new page before filling it.
 - Email verification during SIGN-IN (a page asking for an emailed code, or to verify the email via a link): do NOT open mail. Leave
   the tab open and end your turn with `APPLY_RESULT` status `awaiting_code`, reason
