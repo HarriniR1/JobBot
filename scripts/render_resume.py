@@ -110,6 +110,8 @@ class Master:
                     self.bullet_entry[b["id"]] = eid
         self.skills = {s["id"]: s for s in data.get("skills") or []}
         self.extras: list[dict] = list(data.get("extras") or [])
+        self.skill_categories: tuple[str, ...] | None = (
+            tuple(data["skill_categories"]) if data.get("skill_categories") else None)
 
     def skill_terms(self) -> set[str]:
         out: set[str] = set()
@@ -387,14 +389,17 @@ def education_rows(profile: dict) -> list[dict]:
 
 
 def skill_lines(master: Master, skill_ids: list[str]) -> list[dict]:
-    """Skills grouped by category in the fixed display order; names keep their order within a category."""
+    """Skills grouped by category in the configured display order (resume_master.yaml `skill_categories`, else the
+    default five); names keep their order within a category."""
     from jobbot.candidate import SKILL_CATEGORIES
+
+    configured = master.skill_categories or SKILL_CATEGORIES
 
     cats: dict[str, list[str]] = {}
     for sid in skill_ids:
         s = master.skills[sid]
         cats.setdefault(s.get("category") or "Skills", []).append(s["name"])
-    order = [c for c in SKILL_CATEGORIES if c in cats] + [c for c in cats if c not in SKILL_CATEGORIES]
+    order = [c for c in configured if c in cats] + [c for c in cats if c not in configured]
     return [{"category": c, "names": ", ".join(cats[c])} for c in order]
 
 

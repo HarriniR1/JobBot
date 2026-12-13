@@ -51,6 +51,30 @@ def test_bad_category_and_header_rejected(cdir):
         candidate.load_profile()
 
 
+def test_custom_skill_categories_load_and_render_in_order(cdir):
+    def custom(d):
+        d["skill_categories"] = ["Clinical", "Equipment"]
+        for i, sk in enumerate(d["skills"]):
+            sk["category"] = "Equipment" if i % 2 else "Clinical"
+
+    _edit(cdir / "resume_master.yaml", custom)
+    _edit(cdir / "supplement.yaml", lambda d: [sk.update(category="Clinical") for sk in d["skills"]])
+    m = candidate.load_master()
+    assert m["skill_categories"] == ["Clinical", "Equipment"]
+    master = rr.Master(m)
+    ids = [s["id"] for s in m["skills"]]
+    lines = rr.skill_lines(master, list(reversed(ids)))
+    assert [ln["category"] for ln in lines] == ["Clinical", "Equipment"]
+
+
+def test_default_skill_categories_and_bad_lists(cdir):
+    assert candidate.load_master()["skill_categories"] == list(candidate.SKILL_CATEGORIES)
+    for bad in ([], "Clinical", ["Clinical", ""], ["A", "A"]):
+        _edit(cdir / "resume_master.yaml", lambda d, bad=bad: d.update(skill_categories=bad))
+        with pytest.raises(CandidateError, match="skill_categories"):
+            candidate.load_master()
+
+
 def test_old_shape_still_loads(cdir):
     def strip(d):
         for k in ("address", "resume_header", "notice_period", "how_heard", "over_18", "background_check"):

@@ -170,7 +170,7 @@ Everything field-specific is in files you can edit. None of it requires code.
 | What | File | Notes |
 |---|---|---|
 | Job titles to search, filters, company tiers | `config/search.yaml` (committed, push after editing) | See below |
-| Your facts, resume content | `candidate/resume_master.yaml`, `supplement.yaml` | Every bullet has an id and tags; use only true statements |
+| Your facts, resume content | `candidate/resume_master.yaml`, `supplement.yaml` | Every bullet has an id and tags; use only true statements. The skills lines of the resume come from `skill_categories:` at the top of `resume_master.yaml` (your own labels, in order, e.g. `["Clinical Skills", "Certifications", "Equipment"]`); each skill's `category` must be one of them |
 | Resume versions | `candidate/variants.yaml` | One or more base resumes with names you choose, the first is the default. A nurse might have `icu`, `med_surg`; a finance grad `analyst`, `risk` |
 | Resume layout | `templates/resume.tex.j2` | LaTeX template; change section order, fonts, header. Keep to one page |
 | Facts the scorer must respect | `scoring_facts` in `candidate/profile.yaml` | e.g. experience level, certifications held or missing, what is coursework only |
