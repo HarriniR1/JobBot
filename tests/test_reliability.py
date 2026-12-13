@@ -78,3 +78,40 @@ def test_base_pdf_rerendered_when_resume_sources_newer(tmp_path):
     os.utime(pdf, (old, old))
     rt.ensure_base_pdfs({"ml"}, base, tmp_path, renderer, sources_mtime=0.0)
     assert calls == ["ml", "ml"]
+
+
+class _Ws:
+    title = "Jobs"
+
+    def __init__(self, rows):
+        self.rows = rows
+        self.writes = []
+
+    def get_all_values(self):
+        return [list(r) for r in self.rows]
+
+    def col_values(self, n):
+        return [r[n - 1] for r in self.rows]
+
+    def batch_update(self, updates, value_input_option=None):
+        self.writes.extend(updates)
+
+
+def test_tab_flush_refuses_when_row_now_holds_another_key():
+    import pytest
+
+    ws = _Ws([["job_key", "status"], ["a", "ready"], ["b", "ready"]])
+    tab = q.Tab(ws)
+    tab.set(tab.rows[1], "status", "claimed")
+    ws.rows.pop(1)  # a concurrent archive deleted row "a": "b" now sits on row 2
+    with pytest.raises(q.SheetChangedError):
+        tab.flush()
+    assert ws.writes == []
+
+
+def test_tab_flush_writes_when_keys_unchanged():
+    ws = _Ws([["job_key", "status"], ["a", "ready"], ["b", "ready"]])
+    tab = q.Tab(ws)
+    tab.set(tab.rows[1], "status", "claimed")
+    assert tab.flush() == 1
+    assert len(ws.writes) == 1

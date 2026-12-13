@@ -291,7 +291,13 @@ def main(argv: list[str] | None = None, sh=None, ensure=None) -> int:
         if ensure is None:
             from jobbot.sinks.sheet import ensure_tabs as ensure
         ensure(sh)
-    return run(args, sh)
+    from jobbot.jobqueue import SheetChangedError
+
+    try:
+        return run(args, sh)
+    except SheetChangedError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":

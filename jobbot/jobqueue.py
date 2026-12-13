@@ -170,6 +170,11 @@ def join_list(value) -> str:
     return "" if value is None else str(value)
 
 
+class SheetChangedError(RuntimeError):
+    """Rows moved or were deleted between reading a tab and writing to it (a concurrent claim, finish or archive).
+    Nothing was written; rerun the command."""
+
+
 class Tab:
     """Header-addressed view of a worksheet with batched, cell-exact writes."""
 
@@ -186,6 +191,22 @@ class Tab:
             rec["_row"] = n
             self.rows.append(rec)
         self.updates: list[dict] = []
+        self._keys = {r["_row"]: str(r.get("job_key", "")) for r in self.rows} if "job_key" in self.index else {}
+        self._touched: set[int] = set()
+
+    def _verify_rows(self) -> None:
+        """Re-reads the job_key column (one call) and refuses to write when a touched row now holds another key."""
+        col_values = getattr(self.ws, "col_values", None)
+        rows = sorted(n for n in self._touched if n in self._keys)
+        if not rows or col_values is None:
+            return
+        current = col_values(self.index["job_key"] + 1)
+        for n in rows:
+            now_key = str(current[n - 1]) if n - 1 < len(current) else ""
+            if now_key != self._keys[n]:
+                raise SheetChangedError(
+                    f"tab {self.ws.title!r} row {n} changed since it was read (was {self._keys[n]!r}, now "
+                    f"{now_key!r}); nothing written. Rerun the command.")
 
     def set(self, row: dict | int, col: str, value) -> None:
         if col not in self.index:
@@ -193,11 +214,13 @@ class Tab:
         n = row["_row"] if isinstance(row, dict) else row
         if isinstance(row, dict):
             row[col] = value
+        self._touched.add(n)
         self.updates.append({"range": sink._cell(n, self.index[col] + 1), "values": [[value]]})
 
     def flush(self, dry_run: bool = False) -> int:
         count = len(self.updates)
         if count and not dry_run:
+            self._verify_rows()
             for i in range(0, count, BATCH):
                 self.ws.batch_update(self.updates[i : i + BATCH], value_input_option="RAW")
         self.updates = []
@@ -1458,6 +1481,8 @@ def archive(sh, dry_run: bool) -> int:
             old.append(r)
     if not old or dry_run:
         return len(old)
+    jobs._touched = {r["_row"] for r in old}
+    jobs._verify_rows()  # a claim or finish may have moved rows since the read: copy and delete nothing if so
     append_rows(sh, "Archive", old, sink.JOBS_COLUMNS, False)  # copy first, delete only after
     nums = sorted((r["_row"] for r in old), reverse=True)
     start = end = nums[0]
