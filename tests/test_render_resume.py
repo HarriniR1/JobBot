@@ -228,3 +228,22 @@ def test_cli_unknown_skill_id_exits_nonzero(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(rr, "_load_candidate", lambda: (PROFILE, MASTER_SK, VARIANTS, {}))
     assert rr.main([str(plan), "--out-dir", str(tmp_path / "r"), "--work-dir", str(tmp_path / "w")]) == 1
     assert "sk-not-a-skill" in capsys.readouterr().err
+
+
+def test_find_engine_falls_back_to_jobbot_bin(tmp_path, monkeypatch):
+    monkeypatch.setattr(rr.shutil, "which", lambda name: None)
+    monkeypatch.setattr(rr, "_jobbot_bin", lambda: tmp_path)
+    assert rr.find_engine() is None
+    exe = tmp_path / "tectonic.exe"
+    exe.write_text("", encoding="utf-8")
+    assert rr.find_engine() == str(exe)
+    seen = {}
+
+    def fake_run(cmd, **kw):
+        seen["cmd"] = cmd
+        return type("P", (), {"returncode": 0, "stdout": "", "stderr": ""})()
+
+    monkeypatch.setattr(rr.subprocess, "run", fake_run)
+    (tmp_path / "x.pdf").write_text("", encoding="utf-8")
+    rr.compile_pdf(tmp_path / "x.tex", str(exe))
+    assert seen["cmd"][0] == str(exe) and "--outdir" in seen["cmd"]

@@ -444,18 +444,28 @@ def render_tex(ctx: dict, env: jinja2.Environment | None = None) -> str:
     return (env or make_env()).get_template("resume.tex.j2").render(**ctx)
 
 
+def _jobbot_bin() -> Path:
+    return Path.home() / ".jobbot" / "bin"
+
+
 def find_engine(preferred: str = "tectonic") -> str | None:
+    """An engine name on PATH, else tectonic from ~/.jobbot/bin (where the user guide installs it): returned as a
+    full path, which compile_pdf runs as is."""
     for eng in (preferred, "tectonic", "lualatex"):
         if eng and shutil.which(eng):
             return eng
+    for name in ("tectonic.exe", "tectonic"):
+        local = _jobbot_bin() / name
+        if local.is_file():
+            return str(local)
     return None
 
 
 def compile_pdf(tex_path: Path, engine: str) -> Path:
     """Compile tex_path with the engine; returns the PDF path. Raises RuntimeError on failure."""
     outdir = tex_path.parent
-    if engine == "tectonic":
-        cmd = ["tectonic", "--outdir", str(outdir), str(tex_path)]
+    if Path(engine).stem.lower() == "tectonic":
+        cmd = [engine, "--outdir", str(outdir), str(tex_path)]
     else:
         cmd = [engine, "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={outdir}", str(tex_path)]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
