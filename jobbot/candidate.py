@@ -344,7 +344,8 @@ def load_targets() -> dict:
 
             ZoneInfo(str(out["timezone"]))
         except Exception as exc:  # noqa: BLE001 - unknown name, or no tz database installed
-            raise CandidateError(f"targets.yaml: timezone {out['timezone']!r} is not a valid IANA zone ({exc})") from exc
+            raise CandidateError(
+                f"targets.yaml: timezone {out['timezone']!r} is not a valid IANA zone ({exc})") from exc
     if not 0 <= out["min_fit_ready"] <= 10:
         raise CandidateError("targets.yaml: min_fit_ready must be between 0 and 10")
     if not 0 <= out["prescore_min"] <= 1:

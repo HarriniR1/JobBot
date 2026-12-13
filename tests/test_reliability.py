@@ -49,3 +49,32 @@ def test_unknown_config_attribute_still_raises():
 
     with pytest.raises(AttributeError):
         config.NOT_A_SETTING  # noqa: B018
+
+
+def test_base_pdf_rerendered_when_resume_sources_newer(tmp_path):
+    import os
+    import time
+
+    from scripts import rating_tools as rt
+
+    base = tmp_path / "base"
+    base.mkdir()
+    pdf = base / "ml.pdf"
+    pdf.write_bytes(b"%PDF")
+    calls = []
+
+    def renderer(v, d, w):
+        calls.append(v)
+        return pdf
+
+    # fresh today, sources older: reused
+    rt.ensure_base_pdfs({"ml"}, base, tmp_path, renderer, sources_mtime=pdf.stat().st_mtime - 10)
+    assert calls == []
+    # sources edited after the PDF was rendered (same day): re-render
+    rt.ensure_base_pdfs({"ml"}, base, tmp_path, renderer, sources_mtime=time.time() + 5)
+    assert calls == ["ml"]
+    # old PDF from yesterday: re-render even with no sources
+    old = time.time() - 2 * 86400
+    os.utime(pdf, (old, old))
+    rt.ensure_base_pdfs({"ml"}, base, tmp_path, renderer, sources_mtime=0.0)
+    assert calls == ["ml", "ml"]
