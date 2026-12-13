@@ -42,10 +42,10 @@ from pathlib import Path
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from jobbot import candidate  # noqa: E402
 from jobbot import jobqueue as q  # noqa: E402
 
 ROOT = q.ROOT
-VARIANTS = ("ml", "as", "swe", "ds")
 BRIEF_BULLET_CHARS = 400
 NOTE_MAX = 600
 PLAN_MAX = 300
@@ -143,7 +143,7 @@ def load_full(work: Path) -> dict[str, dict]:
         full[b["job_key"]] = {
             "job_key": b["job_key"], "fit": float(b.get("fit") or 0), "must_haves": list(b.get("must_haves") or []),
             "nice_to_haves": list(b.get("nice_to_haves") or []), "missing": list(b.get("missing") or []),
-            "best_variant": b.get("best_variant") or "ml", "reason": b.get("reason", ""),
+            "best_variant": b.get("best_variant") or candidate.default_variant(), "reason": b.get("reason", ""),
             "disqualifiers_confirmed": [], "disqualified": False, "priority": float(b.get("priority") or 0),
             "company": b.get("company", ""), "title": b.get("title", ""), "backlog": True,
         }
@@ -194,9 +194,10 @@ def build_brief(profile: dict, master: dict, variants: dict, targets: dict) -> s
         L += ["", "## Experience level and limits (scoring facts)"] + [f"- {f}" for f in facts]
     L += ["", "## Targets",
           f"- Pay floor USD {targets.get('pay_floor_usd')}, stretch USD {targets.get('pay_stretch_usd')}",
-          f"- Regions: {', '.join(targets.get('regions', []))}", "", "## Variants (best_variant keys)"]
-    for key in VARIANTS:
-        v = variants.get(key) or {}
+          f"- Regions: {', '.join(targets.get('regions', []))}", "",
+          "## Variants (best_variant must be one of these keys; the first is the default)"]
+    for key, v in variants.items():
+        v = v or {}
         L.append(f"- {key}: {v.get('title', '')}. {v.get('summary', '')}")
     L += ["", "## Skills (id: name [category])"]
     for sk in master.get("skills", []):
@@ -285,8 +286,9 @@ def normalize_score(rec) -> dict:
     if isinstance(fit, bool) or not isinstance(fit, (int, float)) or not 0 <= fit <= 10:
         raise ValueError("fit must be a number 0-10")
     variant = str(rec.get("best_variant", "")).strip().lower()
-    if variant not in VARIANTS:
-        raise ValueError(f"best_variant must be one of {'/'.join(VARIANTS)}")
+    allowed = candidate.variant_keys()
+    if variant not in allowed:
+        raise ValueError(f"best_variant must be one of {'/'.join(allowed)}")
     pay = rec.get("pay_estimate_usd")
     if pay is not None and (isinstance(pay, bool) or not isinstance(pay, (int, float)) or pay < 0):
         raise ValueError("pay_estimate_usd must be null or a number")

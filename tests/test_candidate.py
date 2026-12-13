@@ -126,10 +126,25 @@ def test_variant_unknown_and_wrong_kind(cdir):
         candidate.load_variants()
 
 
-def test_variant_missing(cdir):
-    _edit(cdir / "variants.yaml", lambda d: d["variants"].pop("ds"))
-    with pytest.raises(CandidateError, match="missing variant 'ds'"):
+def test_variant_names_are_the_users_own(cdir):
+    def rename(d):
+        v = d["variants"]
+        d["variants"] = {"clinical": v["ml"], "ward": v["as"]}
+
+    _edit(cdir / "variants.yaml", rename)
+    assert set(candidate.load_variants()) == {"clinical", "ward"}
+    assert candidate.variant_keys() == ("clinical", "ward")
+    assert candidate.default_variant() == "clinical"
+
+
+def test_variant_bad_name_and_empty(cdir):
+    _edit(cdir / "variants.yaml", lambda d: d["variants"].__setitem__("Bad Name", d["variants"]["ml"]))
+    with pytest.raises(CandidateError, match="variant name 'Bad Name'"):
         candidate.load_variants()
+    _edit(cdir / "variants.yaml", lambda d: d.update(variants={}))
+    with pytest.raises(CandidateError, match="needs a 'variants' mapping"):
+        candidate.load_variants()
+    assert candidate.variant_keys() == candidate.VARIANT_KEYS  # unusable file: legacy fallback
 
 
 def test_invalid_yaml(cdir):

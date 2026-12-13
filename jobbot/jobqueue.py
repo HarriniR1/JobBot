@@ -613,7 +613,13 @@ def export_new(sh, max_n: int, out: Path, dry_run: bool, targets: dict | None = 
 
 # ── tailor backlog ───────────────────────────────────────────────────────────
 
-VARIANT_RE = re.compile(r"\bvariant=(ml|as|swe|ds)\b")
+def _default_variant() -> str:
+    from jobbot import candidate
+
+    return candidate.default_variant()
+
+
+VARIANT_RE = re.compile(r"\bvariant=([a-z][a-z0-9_]*)\b")
 
 
 def _split_list(value) -> list[str]:
@@ -703,7 +709,7 @@ def export_tailor_backlog(sh, max_n: int, out: Path, dry_run: bool, targets: dic
             "description": trim_jd(verdict.get("clean_text", ""), JD_CAP),
             "fit": fit, "must_haves": _split_list(r.get("must_haves")),
             "nice_to_haves": _split_list(r.get("nice_to_haves")), "missing": _split_list(r.get("missing_reqs")),
-            "best_variant": m.group(1) if m else "ml", "reason": notes.split(" | ")[0] if notes else "",
+            "best_variant": m.group(1) if m else _default_variant(), "reason": notes.split(" | ")[0] if notes else "",
             "priority": _prio(r), "disqualified": False, "hot": bool(str(r.get("hot", "")).strip()),
         })
     out.parent.mkdir(parents=True, exist_ok=True)

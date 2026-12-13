@@ -2,7 +2,7 @@
 
 ## Format
 - One page, always. Fixed section order: Education, Experience, Projects, Skills.
-- Start from the closest variant (ml, as, swe, ds) and change as little as possible.
+- Start from the closest variant (the keys in variants.yaml) and change as little as possible.
 
 ## Bullet choice
 - Pick bullets by relevance to the posting's requirements; keep each role's most relevant first.
