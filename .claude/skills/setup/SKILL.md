@@ -20,9 +20,18 @@ and let the user correct them before moving on.
    Create `candidate/` if missing.
 2. **Collect.** Ask for: the resume file path (PDF, DOCX or text; read it with Read; if DOCX cannot be read, ask for
    a PDF or pasted text); target roles (2-6 job titles) and the field; locations and remote preference; US and/or
-   Europe; minimum and stretch salary (with currency); work authorization and whether sponsorship is needed; start
-   date; roles/companies to avoid; any certifications or licenses; what the user has NOT done (for scoring facts);
+   Europe; minimum and stretch salary (with currency); start date; roles/companies to avoid; any certifications or licenses; what the user has NOT done (for scoring facts);
    links to show on the resume (LinkedIn, GitHub, portfolio); EEO answers (or "decline"). Ask in small groups.
+   **Work authorization and visa sponsorship** (ask as its own group, for every place they want to work, and never
+   assume from their name, school or address): "Are you authorized to work in <place> today?", "Will you need an
+   employer to sponsor a visa now (for example H-1B), or later (for example after OPT/CPT or STEM OPT ends)?" and,
+   only if they volunteer it, their citizenship. Record each place under `work_authorization` in `profile.yaml`
+   (`authorized`, `needs_sponsorship_now`, `needs_sponsorship_later`). If they need sponsorship anywhere, explain in two
+   sentences what the visa filter does (jobs that say "no sponsorship", "citizens only" or need an active clearance
+   are skipped before rating; employers with an H-1B filing history and postings that say they sponsor are ranked
+   higher; past filings are a signal, not a promise) and ask whether to keep it on (`visa_filter: auto`, the default)
+   or turn it off (`visa_filter: off` in `targets.yaml`). Their answers to "Are you authorized...?" and "Will you
+   require sponsorship...?" also go in `answer_bank.md`, worded exactly as they gave them.
 3. **Draft from the templates** in `candidate.example/` (same keys and structure, replace every placeholder):
    - `profile.yaml`: contact, address, education, work authorization, EEO, salary answer, relocation, `scoring_facts`
      (experience level, coursework-only topics, publication or portfolio record, real hands-on areas), role
@@ -32,7 +41,7 @@ and let the user correct them before moving on.
    - `variants.yaml`: 1 to 4 base resumes named for the user's own role types (lowercase names, first is the default),
      each with a title, one honest summary sentence and ordered ids. One variant is fine for a single target role.
    - `answer_bank.md`: screening answers from the user's facts only; `targets.yaml`: pay floor and stretch, regions,
-     caps; `resume_guide.md` (wording and format preferences); `outreach_guide.md` only if they want alumni outreach.
+     caps, `visa_filter` (from step 2); `resume_guide.md` (wording and format preferences); `outreach_guide.md` only if they want alumni outreach.
 4. **Search settings.** Read `config/search.yaml`. Propose, for the user's field: `keywords`, `workday_search_terms`,
    `domain_prefix` / `domain_words`, `role_nouns_*` (empty lists turn the check off), `exclude_title_terms` (remove
    words that are normal in their field, such as `nurse` for a nurse), `big_tech` (their dream employers),
