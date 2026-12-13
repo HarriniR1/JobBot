@@ -211,3 +211,17 @@ def test_safe_key_ending_in_cd_is_not_a_cd_command(tmp_path):
     assert cmd(w, 'python -m scripts.apply_tools check-url wdhd_0e3035cd "https://x.myworkdayjobs.com/j"', "PowerShell")
     assert not cmd(w, "python -m scripts.apply_tools check-url wdhd_0e3035cd x cd ..")
     assert not cmd(w, "python -m scripts.apply_tools check-url wdhd_0e3035cd CD\t..")
+
+
+def test_guard_helpers_are_light_and_match_old_names():
+    import subprocess as sp
+    code = ("import sys, scripts.guard_helpers as h; "
+            "bad=[m for m in ('jobbot.jobqueue','jobbot.config','gspread') if m in sys.modules]; "
+            "print(bad); assert not bad")
+    r = sp.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    from scripts import apply_tools as at
+    from scripts import rating_tools as rt
+    assert at.url_allowed is __import__("scripts.guard_helpers", fromlist=["x"]).url_allowed
+    for k in ("a:b", "workday:acme:R_1", "", None, "x" * 80):
+        assert rt.safe_key(k) == __import__("scripts.guard_helpers", fromlist=["x"]).safe_key(k)
