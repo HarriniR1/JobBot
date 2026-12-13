@@ -14,7 +14,7 @@ Deterministic Sheet operations between pipeline stages. Every subcommand takes -
     python -m scripts.sheet alive JOB_KEY                   (exit 4: posting closed, row now expired)
     python -m scripts.sheet release JOB_KEY [--note "..."]
     python -m scripts.sheet finish JOB_KEY --status applied --confirmation "..." [--force]
-    python -m scripts.sheet mark-applied JOB_KEY            (an application Rish did by hand)
+    python -m scripts.sheet mark-applied JOB_KEY            (an application the user did by hand)
     python -m scripts.sheet not-interested JOB_KEY
     python -m scripts.sheet add-question JOB_KEY --question "..." --type text
     python -m scripts.sheet bank-sync | expire | reclaim | reserve-manual | archive

@@ -617,7 +617,7 @@ def render(plan: dict, profile: dict, master_data: dict, variants: dict, *, out_
 
 
 def supplement_used(master: Master, res: dict) -> dict:
-    """Supplement ("sup-") bullets and skills on the final resume, so Rish can see what came from outside the master."""
+    """Supplement ("sup-") bullets and skills on the final resume, so you can see what is not from the master."""
     bullets = [b for kind in ("experience", "projects") for ids in res[kind].values() for b in ids
                if b.startswith("sup-")]
     return {"bullets": bullets, "skills": [s for s in res["skills"] if s.startswith("sup-")]}

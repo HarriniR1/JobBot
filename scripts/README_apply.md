@@ -1,6 +1,6 @@
 # Running a supervised apply session
 
-Applying is interactive: Rish watches Chrome and approves every submit. It is never scheduled.
+Applying is interactive: the user watches Chrome and approves every submit. It is never scheduled.
 
 ## Run
 

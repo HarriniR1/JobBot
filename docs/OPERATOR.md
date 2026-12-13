@@ -1,5 +1,7 @@
 # Operator handbook (for Claude Code sessions)
 
+New users start with `docs/USER_GUIDE.md` (or `/setup`). This file is for sessions operating the repo.
+
 Read this before acting in a fresh session. It is the consolidated "how this repo is run" knowledge; `CLAUDE.md` has
 the hard rules. The user's own facts and preferences live in git-ignored files (see "User-specific context").
 
@@ -30,11 +32,12 @@ dedup reads Jobs and Archive, so archived jobs never come back.
 | Path | What |
 |---|---|
 | `job_bot.py`, `jobbot/` | Scraper (sources, filters, dedup, salary, Sheet sink) and `jobqueue.py` (every Sheet state change) |
-| `jobbot/config.py`, `jobbot/filters.py` | Search terms, title/location/seniority filters, company tiers |
+| `config/search.yaml` | Committed, field-specific search terms, title filters, company tiers and time zone; loaded and validated by `jobbot/config.py` (`load_search`). The scraper runs in GitHub Actions and cannot see `candidate/`, so these live in the repo |
+| `jobbot/config.py`, `jobbot/filters.py` | Scraper settings (regions, caps, sleeps), filter code, location and seniority rules |
 | `scripts/` | Deterministic CLIs; each supports `--dry-run`. `python -m scripts.<name> --help` |
-| `.claude/skills/*` | `rate-jobs`, `tailor-resume`, `retailor`, `apply-batch`, `learn-form`, `find-contacts`, `outreach-drafts`, `weekly-audit` |
+| `.claude/skills/*` | `setup` (onboards a new user), `rate-jobs`, `tailor-resume`, `retailor`, `apply-batch`, `learn-form`, `find-contacts`, `outreach-drafts`, `weekly-audit` |
 | `.claude/agents/*` | `job-scorer` (haiku/sonnet, rates batches), `applier` (haiku, fills one form in Chrome) |
-| `candidate/` (git-ignored) | The user's data: `profile.yaml`, `resume_master.yaml`, `supplement.yaml`, `variants.yaml`, `answer_bank.md`, `targets.yaml`, `resume_guide.md`, `outreach_guide.md`; templates in `candidate.example/` |
+| `candidate/` (git-ignored) | The user's data: `profile.yaml`, `resume_master.yaml`, `supplement.yaml`, `variants.yaml` (any variant names; the first is the default), `answer_bank.md`, `targets.yaml`, `resume_guide.md`, `outreach_guide.md`; templates in `candidate.example/` |
 | `work/` (git-ignored) | Scratch: rating stage files, `work/apply/<safe_key>/` per application, `work/PAUSE`, `work/rating.lock` |
 | `resumes/`, `applications/`, `logs/` (git-ignored) | Tailored PDFs, application records, run logs and `logs/dashboard_actions.jsonl` |
 | `templates/resume.tex.j2` | The resume layout (LaTeX via tectonic) |

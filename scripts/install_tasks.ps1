@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
   Registers (or removes) the JobBot scheduled tasks: "JobBot Rating" (daily 06:30) and "JobBot Contacts" (daily 07:15) and "JobBot Fresh Rating" (every 2 hours, 08:00-22:00).
-  Both wake the laptop, run only while Rish is logged on (claude uses his login), and start in the repo.
+  Both wake the laptop, run only while the user is logged on (claude uses that login), and start in the repo.
 .PARAMETER Uninstall
   Removes both tasks instead.
 .PARAMETER At

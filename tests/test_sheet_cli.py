@@ -408,7 +408,7 @@ def test_reserve_manual_is_idempotent_per_day():
     assert again["reserved"] == [] and again["already_today"] == 2
     st = {k: v["status"] for k, v in sh.jobs().items()}
     assert st == {"r0": "manual", "r1": "manual", "r2": "ready", "r3": "ready"}
-    # Rish marks one applied; the day's quota is still used up
+    # The user marks one applied; the day's quota is still used up
     q.finish(sh, "r0", "applied", "", "", "", "", False)
     ready(sh, "r9", 0.99)
     assert q.reserve_manual(sh, False, targets=t)["reserved"] == []
@@ -656,10 +656,10 @@ def test_release_applying_back_to_ready():
     sh = FakeSheet()
     sh.add("Jobs", **job("a", status="applying", apply_notes="claimed:x"))
     sh.add("Jobs", **job("r", status="ready"))
-    res = q.release(sh, "a", "skipped by Rish", False)
+    res = q.release(sh, "a", "skipped by the user", False)
     a = sh.jobs()["a"]
     assert res["status"] == "ready" and a["status"] == "ready"
-    assert a["apply_notes"] == "claimed:x | released:2026-06-10T12:00:00Z skipped by Rish"
+    assert a["apply_notes"] == "claimed:x | released:2026-06-10T12:00:00Z skipped by the user"
     with pytest.raises(ValueError):
         q.release(sh, "r", "", False)
     with pytest.raises(LookupError):

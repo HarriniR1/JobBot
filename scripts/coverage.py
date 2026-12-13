@@ -290,7 +290,7 @@ def _keywords_cmd(args) -> int:
         text = _text_from_args(args)
     else:
         plan_path = Path(args.plan) if args.plan else Path(str(job.get("plan_path") or ""))
-        plan = {"variant": job.get("variant") or "ml"}
+        plan = {"variant": job.get("variant") or candidate.default_variant()}
         if plan_path.is_file():
             plan = {**plan, **json.loads(plan_path.read_text(encoding="utf-8"))}
         variants = candidate.load_variants()

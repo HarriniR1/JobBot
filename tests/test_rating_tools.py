@@ -336,3 +336,20 @@ def test_decide_ignores_stale_plan_rows_below_floor(work, tmp_path):
                         resumes_dir=tmp_path / "resumes", profile=candidate.load_profile(),
                         variants=candidate.load_variants(), text_fn=fake_text)
     assert res["decided"] == 1 and [d["job_key"] for d in rt.read_jsonl(work / "decisions.jsonl")] == ["a"]
+
+
+def test_custom_variant_names_drive_validation_brief_and_default(tmp_path, monkeypatch):
+    import shutil
+
+    import yaml
+
+    cdir = tmp_path / "cand"
+    shutil.copytree(EXAMPLE, cdir)
+    data = yaml.safe_load((cdir / "variants.yaml").read_text(encoding="utf-8"))
+    data["variants"] = {"clinical": data["variants"]["ml"], "ward": data["variants"]["swe"]}
+    (cdir / "variants.yaml").write_text(yaml.safe_dump(data), encoding="utf-8")
+    monkeypatch.setenv(candidate.ENV_VAR, str(cdir))
+    assert rt.normalize_score(score("a", best_variant="ward"))["best_variant"] == "ward"
+    with pytest.raises(ValueError, match="clinical/ward"):
+        rt.normalize_score(score("a", best_variant="ml"))
+    assert candidate.default_variant() == "clinical"

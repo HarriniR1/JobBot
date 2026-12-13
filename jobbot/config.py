@@ -63,44 +63,7 @@ JOBSPY_EUROPE_LOCATION = "Europe"
 LINKEDIN_DETAIL_MAX = 20           # description fetches per run; stops at the first 429
 LINKEDIN_DETAIL_SLEEP = (4, 8)     # seconds between LinkedIn description fetches
 
-KEYWORDS = [
-    # --- Core AI / ML engineering ---
-    "Machine Learning Engineer",
-    "ML Engineer",
-    "AI Engineer",
-    "Artificial Intelligence Engineer",
-    "Applied Scientist",
-    "Applied Machine Learning Engineer",
-    "Research Scientist",
-    "Research Engineer",
-    "Algorithm Engineer",
-    # --- Data science / quant ---
-    "Data Scientist",
-    "Data Science Analyst",
-    "Quantitative Researcher",
-    "Quantitative Analyst",
-    "Decision Scientist",
-    "Risk Modeling Analyst",
-    "Financial Engineer",
-    # --- Generative AI / LLMs ---
-    "Generative AI Engineer",
-    "LLM Engineer",
-    "NLP Engineer",
-    "Natural Language Processing Engineer",
-    "Computer Vision Engineer",
-    "Deep Learning Engineer",
-    # --- Software engineering ---
-    "Software Engineer Machine Learning",
-    "Software Engineer AI",
-    "Software Engineer Data",
-    "Data Engineer",
-    "MLOps Engineer",
-    "AI Infrastructure Engineer",
-    # --- Bio / health ---
-    "Biomedical Data Scientist",
-    "Computational Biologist",
-    "AI Scientist",
-]
+# KEYWORDS (search titles) come from config/search.yaml, loaded below.
 
 # ── Company matching ─────────────────────────────────────────────────────────
 # Unlisted companies are kept as match_type="unlisted". Indeed size labels
@@ -132,38 +95,87 @@ HTTP_MIN_INTERVAL = 1.0            # seconds between requests to the same host
 # Hosts that 429 at the default pace (Workable did on 70 of 94 boards at 1 req/s with 2 in flight).
 HOST_MIN_INTERVAL = {"apply.workable.com": 3.0}
 # Posted dates are computed in this zone (the scraper runs in UTC on GitHub Actions).
-LOCAL_TZ = "America/New_York"
+# LOCAL_TZ comes from config/search.yaml.
 
 USER_AGENT = "JobBot/2.0 (personal job search)"
 
 # ── Workday ──────────────────────────────────────────────────────────────────
 # Workday's search is per tenant; each term is paged up to the cap below.
-WORKDAY_SEARCH_TERMS = [
-    "machine learning", "data scientist", "software engineer", "artificial intelligence",
-    "data engineer", "research scientist", "quantitative",
-]
+# WORKDAY_SEARCH_TERMS comes from config/search.yaml.
 WORKDAY_MAX_PAGES_PER_TERM = 3     # 20 postings per page
 
 # ── Detail pages (new rows only) ─────────────────────────────────────────────
 DETAIL_FETCH_MAX = 800             # ATS detail fetches per run; the rest keep list data
 
 
-# ── company tiers (priority ranking) ─────────────────────────────────────────
-# Matched as whole words on the normalized company name (jobqueue.builtin_tier). BIG_TECH scores 1.0, SERVICES 0.3.
-BIG_TECH = [
-    "Google", "Alphabet", "Meta", "Meta Platforms", "Apple", "Amazon", "AWS", "Amazon Web Services", "Microsoft",
-    "Netflix", "NVIDIA", "OpenAI", "Anthropic", "Salesforce", "Adobe", "Uber", "Airbnb", "Stripe", "Databricks",
-    "Snowflake", "LinkedIn", "Oracle", "IBM", "Intel", "Cisco", "ServiceNow", "Bloomberg", "Spotify", "Pinterest",
-    "Snap", "Dropbox", "Shopify", "DoorDash", "Lyft", "Coinbase", "Robinhood", "Palantir", "Scale AI", "Atlassian",
-    "Intuit", "Workday", "Qualcomm", "AMD", "Tesla", "Waymo", "Zoox", "Cruise", "Notion", "Figma", "Ramp", "Plaid",
-    "Datadog", "MongoDB", "Cloudflare", "Twilio", "Block", "PayPal", "eBay", "Expedia", "Roblox", "Character.AI",
-    "Mistral", "Cohere", "Perplexity", "xAI", "Hugging Face",
-]  # "X" (Twitter) is left out on purpose: too ambiguous to match
-SERVICES = [
-    "Accenture", "PwC", "Deloitte", "KPMG", "EY", "Ernst & Young", "Infosys", "TCS", "Tata Consultancy", "Wipro",
-    "Cognizant", "Capgemini", "HCL", "Booz Allen",
-]
-# Common English words (or names that other firms share): the company must be exactly the word, optionally followed
-# only by corporate-suffix words, so "Block Financial", "Apple Hospitality" or "Cohere Health" do not match.
-STRICT_TIER_NAMES = ["Meta", "Apple", "Block", "Snap", "Ramp", "Plaid", "Notion", "Figma", "Cruise", "Cohere"]
-CORPORATE_SUFFIXES = ["Inc", "Inc.", "LLC", "Corp", "Technologies", "Labs", "AI", "HQ"]
+# ── Search settings (config/search.yaml) ─────────────────────────────────────
+# The user-tunable, field-specific lists. Committed to the user's fork because the scraper runs in GitHub
+# Actions, which cannot see the git-ignored candidate/ folder. Env JOBBOT_SEARCH_FILE points elsewhere (tests).
+SEARCH_FILE = ROOT / "config" / "search.yaml"
+_LIST_KEYS = (
+    "keywords", "workday_search_terms", "big_tech", "services", "strict_tier_names", "corporate_suffixes",
+    "domain_prefix", "domain_words", "role_nouns_prefix", "role_nouns_words", "exclude_title_terms",
+)
+_NONEMPTY = ("keywords", "workday_search_terms", "domain_prefix", "exclude_title_terms")
+
+
+class SearchConfigError(ValueError):
+    """config/search.yaml is missing, unreadable or malformed. The message says what to fix."""
+
+
+def load_search(path: Path | None = None) -> dict:
+    """Reads and validates the search file: {local_tz, <list keys>} with every list a list of non-empty strings."""
+    path = path or Path(os.environ.get("JOBBOT_SEARCH_FILE") or SEARCH_FILE)
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise SearchConfigError(f"{path}: cannot read ({exc}). Restore it from git: it ships with the repo.") from exc
+    try:
+        import yaml
+
+        data = yaml.safe_load(text)
+    except Exception as exc:  # yaml.YAMLError and import problems alike
+        raise SearchConfigError(f"{path}: not valid YAML ({exc})") from exc
+    if not isinstance(data, dict):
+        raise SearchConfigError(f"{path}: must be a mapping of settings (keywords: [...], ...)")
+    out: dict = {}
+    tz = data.get("local_tz")
+    if not isinstance(tz, str) or not tz.strip():
+        raise SearchConfigError(f"{path}: local_tz must be a time zone name such as America/New_York")
+    try:
+        from zoneinfo import ZoneInfo
+
+        ZoneInfo(tz.strip())
+    except Exception as exc:
+        raise SearchConfigError(f"{path}: local_tz {tz!r} is not a known time zone") from exc
+    out["local_tz"] = tz.strip()
+    for key in _LIST_KEYS:
+        value = data.get(key)
+        if not isinstance(value, list):
+            raise SearchConfigError(f"{path}: {key} must be a list (use [] for none)")
+        bad = [v for v in value if not isinstance(v, str) or not v.strip()]
+        if bad:
+            raise SearchConfigError(f"{path}: {key} must contain only non-empty text, found {bad[0]!r}")
+        if key in _NONEMPTY and not value:
+            raise SearchConfigError(f"{path}: {key} must not be empty")
+        out[key] = [v.strip() for v in value]
+    return out
+
+
+_SEARCH = load_search()
+LOCAL_TZ = _SEARCH["local_tz"]
+KEYWORDS = _SEARCH["keywords"]
+WORKDAY_SEARCH_TERMS = _SEARCH["workday_search_terms"]
+# Company tiers (priority ranking). Matched as whole words on the normalized company name (jobqueue.builtin_tier).
+# BIG_TECH scores 1.0, SERVICES 0.3. STRICT_TIER_NAMES are common English words (or names other firms share): the
+# company must be exactly the word, optionally followed only by corporate-suffix words, so "Block Financial" or
+# "Apple Hospitality" do not match.
+BIG_TECH = _SEARCH["big_tech"]
+SERVICES = _SEARCH["services"]
+STRICT_TIER_NAMES = _SEARCH["strict_tier_names"]
+CORPORATE_SUFFIXES = _SEARCH["corporate_suffixes"]
+DOMAIN_PREFIX = _SEARCH["domain_prefix"]
+DOMAIN_WORDS = _SEARCH["domain_words"]
+ROLE_NOUNS_PREFIX = _SEARCH["role_nouns_prefix"]
+ROLE_NOUNS_WORDS = _SEARCH["role_nouns_words"]
+EXCLUDE_TITLE_TERMS = _SEARCH["exclude_title_terms"]

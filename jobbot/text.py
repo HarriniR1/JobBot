@@ -11,6 +11,8 @@ def word_regex(terms, suffix_boundary: bool = True) -> re.Pattern:
     Compiles terms into one case-insensitive whole-word alternation.
     Lookarounds (not \\b) so terms starting/ending in punctuation still match.
     """
+    if not terms:
+        return re.compile(r"(?!)")  # no terms: never matches
     body = "|".join(re.escape(t) for t in sorted(terms, key=len, reverse=True))
     return re.compile(rf"(?<!\w)(?:{body})" + (r"(?!\w)" if suffix_boundary else ""), re.IGNORECASE)
 

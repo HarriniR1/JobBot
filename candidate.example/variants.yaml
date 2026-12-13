@@ -1,4 +1,7 @@
-# Four base resumes, each an ordered list of ids from resume_master.yaml / supplement.yaml.
+# Base resumes, each an ordered list of ids from resume_master.yaml / supplement.yaml. Make as many as you need (one is
+# enough) and name them anything in lowercase letters, digits or _ (this example: ml, as, swe, ds; a nurse might use
+# icu, med_surg, community). The FIRST one is the default. The job scorer picks the closest one for each posting from
+# its title and summary, so write the title as the kind of role and the summary as one honest sentence.
 variants:
   ml:
     title: Machine Learning Engineer

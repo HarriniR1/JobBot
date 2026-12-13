@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import os
+import re
 from pathlib import Path
 from typing import Any
 
@@ -15,7 +16,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 ENV_VAR = "JOBBOT_CANDIDATE_DIR"
+# Variant names are the user's own (keys of candidate/variants.yaml; the first is the default). These four are only
+# the fallback when variants.yaml cannot be read (the shipped example uses them).
 VARIANT_KEYS = ("ml", "as", "swe", "ds")
+_VARIANT_KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 # Display labels of the skills lines, in resume order. A skill's `category` must be one of these (or empty).
 SKILL_CATEGORIES = ("Languages", "GenAI & Agents", "Machine Learning", "Data & Systems", "Cloud & Tools")
 
@@ -253,16 +257,33 @@ def load_master() -> dict:
     return copy.deepcopy(merged)
 
 
+def variant_keys() -> tuple[str, ...]:
+    """The user's variant names in file order (first = default). Falls back to VARIANT_KEYS if the file is unusable."""
+    try:
+        variants = _load_yaml("variants.yaml").get("variants")
+    except CandidateError:
+        return VARIANT_KEYS
+    if isinstance(variants, dict) and variants:
+        return tuple(str(k).strip().lower() for k in variants)
+    return VARIANT_KEYS
+
+
+def default_variant() -> str:
+    return variant_keys()[0]
+
+
 def load_variants() -> dict:
-    """{ml|as|swe|ds: {title, summary, sections: {experience, projects, skills}}}; ids checked against master."""
+    """{name: {title, summary, sections: {experience, projects, skills}}} (any lowercase names; the first is the
+    default); ids checked against master."""
     data = _load_yaml("variants.yaml")
     variants = data.get("variants")
     if not isinstance(variants, dict) or not variants:
         raise CandidateError("variants.yaml: needs a 'variants' mapping")
     index = load_master()["index"]
-    for key in VARIANT_KEYS:
-        if key not in variants:
-            raise CandidateError(f"variants.yaml: missing variant {key!r}")
+    for key in variants:
+        if not isinstance(key, str) or not _VARIANT_KEY_RE.match(key):
+            raise CandidateError(
+                f"variants.yaml: variant name {key!r} must be lowercase letters, digits or _ and start with a letter")
     for key, v in variants.items():
         _require(v, ("title",), f"variants.yaml {key}")
         v.setdefault("summary", "")

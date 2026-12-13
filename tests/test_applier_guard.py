@@ -179,7 +179,7 @@ def test_clicks_wait_for_go_after_awaiting_go(work):
     assert ok(work, CH + "computer", action="left_click", coordinate=[1, 2])  # filling: clicks fine
     (jd / "result.json").write_text(json.dumps({"status": "awaiting_go"}), encoding="utf-8")
     allow, why = g.decide({"tool_name": CH + "computer", "tool_input": {"action": "left_click"}}, work)
-    assert not allow and "waiting for Rish's go" in why
+    assert not allow and "waiting for the user's go" in why
     assert not ok(work, CH + "computer", action="key", text="Return")
     assert ok(work, CH + "computer", action="screenshot")  # looking is fine
     time.sleep(0.02)

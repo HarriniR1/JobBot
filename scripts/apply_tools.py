@@ -21,7 +21,7 @@ applications/<safe_key>.md (work/applications_dry/ with --dry-run).
 record writes under work/applications_dry. --allow-example only works together with --dry-run.
 Exit codes: 0 ok, 1 unexpected error, 2 validation error, 4 check-url deny, 5 check failed,
 6 account: no account recorded for that site.
-work/apply/reviews.jsonl holds Rish's grading (one JSON line per review); scorecard reads it.
+work/apply/reviews.jsonl holds the user's grading (one JSON line per review); scorecard reads it.
 """
 
 from __future__ import annotations
@@ -56,7 +56,9 @@ KNOWN_ATS_DOMAINS = (
 MAIL_HOST = "mail.google.com"  # always denied in the browser
 SECOND_LEVEL = {"co", "com", "org", "gov", "ac", "net", "edu"}
 STATUSES = ("applied", "needs_human", "dry_done", "awaiting_go")
-SOURCES = ("profile", "answer_bank", "rish", "resume", "generated")
+# "rish" is the legacy name of "user" (older result files); both mean a value the user supplied.
+SOURCES = ("profile", "answer_bank", "user", "rish", "resume", "generated")
+USER_SOURCES = ("user", "rish")
 RESULT_KEYS = {"job_key", "status", "company", "title", "url", "ats", "resume", "cover_letter", "fields",
                "free_text", "questions_added", "confirmation", "reason", "actions", "submitted_at",
                "auto_submitted"}
@@ -531,7 +533,7 @@ FORM_SKILLS_MAX = 10  # a Workday skill takes 2-3 actions
 
 
 def pick_form_skills(skills: list[str], claim: dict, n: int = FORM_SKILLS_MAX) -> list[str]:
-    """Up to `n` of Rish's form skills: the ones the posting names (title, must-haves, nice-to-haves) first, in
+    """Up to `n` of the user's form skills: the ones the posting names (title, must-haves, nice-to-haves) first, in
     profile order, then the top of the profile list."""
     text = " ".join(str(claim.get(k) or "") for k in ("title", "must_haves", "nice_to_haves")).lower()
 
@@ -581,7 +583,7 @@ def form_facts(profile: dict, regions: list[str]) -> list[str]:
         facts.append(f"EEO {key}: " + ("Decline to self-identify (an optional question with no decline option: leave "
                                        "it blank)" if val.lower() in ("", "decline") else val))
     for item in profile.get("standing_approvals") or []:
-        facts.append(f"Standing approval from Rish: {item}")
+        facts.append(f"Standing approval from the user: {item}")
     facts.append(f"Salary answer: {(profile.get('salary_answer') or {}).get('text', '')}")
     return [one_line(f) for f in facts]
 
@@ -805,7 +807,7 @@ def render_presubmit(res: dict, checks: dict | None = None) -> str:
         head.append("FLAGGED (source generated, check these):")
         head += [f"  ! {one_line(f['label'], 80)}: {one_line(f['value'], ANSWER_CHARS)}" for f in gen]
     if res["questions_added"]:
-        head.append(f"Questions added for Rish: {len(res['questions_added'])}")
+        head.append(f"Questions added for the user: {len(res['questions_added'])}")
     tail: list[str] = []
     if res["free_text"]:
         tail.append("Free-text answers:")
@@ -932,9 +934,9 @@ def run_checks(res: dict, packet_path: Path) -> dict:
         problems.append(f"cover letter mismatch: result {res['cover_letter']!r} vs packet {pk['cover'] or 'none'!r}")
     for f in res["fields"]:
         if CRITICAL_RE.search(f["label"]):
-            if f["source"] not in ("profile", "answer_bank", "rish"):
+            if f["source"] not in ("profile", "answer_bank", *USER_SOURCES):
                 problems.append(f"critical source: {f['label']} ({f['source']})")
-            elif f["source"] != "rish":
+            elif f["source"] not in USER_SOURCES:
                 yn = _yes_no(f["value"])
                 allowed = expected_yes_no(f["label"], pk)
                 if yn and allowed is not None:
@@ -1013,7 +1015,7 @@ GO_MARKER = "go.ok"
 
 
 def cmd_approve(work: Path, job_key: str, kind: str) -> str:
-    """Rish's go (or fix) for a job waiting at awaiting_go: unlocks the applier's clicks once (applier_guard blocks
+    """The user's go (or fix) for a job waiting at awaiting_go: unlocks the applier's clicks once (applier_guard blocks
     clicks and typing after awaiting_go until this marker is newer than result.json)."""
     d = apply_dir(work, job_key)
     if not (d / "result.json").is_file():
@@ -1316,12 +1318,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("review")
     sp.add_argument("job_key")
     sp.add_argument("--verdict", required=True, choices=["go", "fix", "skip"])
-    sp.add_argument("--fixed", nargs="?", const="", default="", help='field labels Rish corrected, "a;b"')
+    sp.add_argument("--fixed", nargs="?", const="", default="", help='field labels the user corrected, "a;b"')
     sp.add_argument("--critical", nargs="?", const="", default="", help='critical labels that were wrong, "a;b"')
     sp.add_argument("--note", nargs="?", const="", default="")  # PowerShell drops "" arguments
     sp.add_argument("--dry-run-session", action="store_true", help="the review belongs to a dry rehearsal")
     sp.add_argument("--post-submit", action="store_true", help="audit of an auto-submitted application")
-    sp = sub.add_parser("approve", help="record Rish's go (or fix) so the applier may click past awaiting_go")
+    sp = sub.add_parser("approve", help="record the user's go (or fix) so the applier may click past awaiting_go")
     sp.add_argument("job_key")
     sp.add_argument("--fix", action="store_true", help="a fix instruction, not the final go")
     sp = sub.add_parser("scorecard")
