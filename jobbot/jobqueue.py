@@ -446,7 +446,10 @@ def visa_filter_on(row: dict, targets: dict) -> bool:
     from jobbot import candidate
 
     profile = _visa_profile()
-    return bool(profile) and any(candidate.needs_sponsorship(profile, r) for r in _row_regions(row))
+    # on only when every region the job is open in would need a visa: a US-or-Europe remote role is fine for someone
+    # authorized in the US, whatever its "no sponsorship" line says
+    regions = _row_regions(row)
+    return bool(profile) and bool(regions) and all(candidate.needs_sponsorship(profile, r) for r in regions)
 
 
 def row_visa(row: dict) -> tuple[str, int | None]:

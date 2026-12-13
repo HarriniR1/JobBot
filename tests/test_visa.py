@@ -237,3 +237,12 @@ def test_brief_states_sponsorship_need():
     for profile, word in ((STUDENT, "YES"), (CITIZEN, "no")):
         text = rating_tools.build_brief({"name": "A", **profile}, {}, {}, {"regions": ["us"]})
         assert f"Needs visa sponsorship: {word}" in text
+
+
+def test_auto_needs_a_visa_in_every_region_of_the_job(monkeypatch):
+    us_ok_eu_not = {"work_authorization": {"us": {"authorized": True, "needs_sponsorship_now": False},
+                                           "europe": {"authorized": False, "needs_sponsorship": True}}}
+    with_profile(monkeypatch, us_ok_eu_not)
+    assert q.visa_filter_on(job("a", region="us,europe"), TARGETS) is False  # can take it in the US
+    assert q.visa_filter_on(job("b", region="us"), TARGETS) is False
+    assert q.visa_filter_on(job("c", region="europe"), TARGETS) is True
