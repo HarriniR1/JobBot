@@ -95,4 +95,5 @@ $entry = @{ ts = (Get-Date).ToUniversalTime().ToString('s') + 'Z'; action = 'app
 # The prompt goes first: --allowedTools takes a list and would swallow a prompt placed after it.
 # Remote Control is on from the start, so the session shows up in the Claude app on your phone (answer `go` there).
 $rcName = "JobBot apply " + (Get-Date -Format 'MMM d HH:mm')
-& $ClaudePath $prompt --chrome --remote-control $rcName --permission-mode default --allowedTools ($Allowed -join ',')
+# The supervisor model is pinned: otherwise it follows whatever default model was last picked with /model.
+& $ClaudePath $prompt --model sonnet --chrome --remote-control $rcName --permission-mode default --allowedTools ($Allowed -join ',')

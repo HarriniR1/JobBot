@@ -70,6 +70,8 @@ LONG_ANSWER = 1500
 CRITICAL_RE = re.compile(
     r"authoriz|sponsor|visa|citizen|work permit|right to work|salary|compensation|pay expect|gender|race|ethnic|"
     r"hispanic|veteran|disab|pronoun|relocat|start date|clearance", re.I)
+EEO_RE = re.compile(r"hispanic|latino|ethnic|race|gender|sex\b|veteran|disab", re.I)
+BLANK_RE = re.compile(r"^\s*(left )?(blank|empty|not answered|unanswered)\b", re.I)
 DECLINE_RE = re.compile(r"decline|prefer not|don.?t wish|do not wish|choose not", re.I)
 ANSWER_CHARS = 300
 
@@ -525,6 +527,9 @@ def work_history(roles: list[dict], descriptions: dict | None = None) -> list[st
     return out
 
 
+FORM_SKILLS_MAX = 15  # a Workday skill takes about 3 actions
+
+
 def form_facts(profile: dict, regions: list[str]) -> list[str]:
     parts = str(profile.get("name", "")).split()
     first, last = (parts[0] if parts else ""), (parts[-1] if len(parts) > 1 else "")
@@ -559,9 +564,12 @@ def form_facts(profile: dict, regions: list[str]) -> list[str]:
     for reg in regions:
         facts.append(f"Work authorization ({reg}): " + _kv(wa.get(reg) or {}))
     eeo = profile.get("eeo") or {}
-    for key in ("gender", "race", "veteran", "disability"):
-        val = str(eeo.get(key, "decline")).strip()
-        facts.append(f"EEO {key}: " + ("Decline to self-identify" if val.lower() in ("", "decline") else val))
+    for key in ("gender", "race", "hispanic or latino", "veteran", "disability"):
+        val = str(eeo.get(key.split()[0], "decline")).strip()
+        facts.append(f"EEO {key}: " + ("Decline to self-identify (an optional question with no decline option: leave "
+                                       "it blank)" if val.lower() in ("", "decline") else val))
+    for item in profile.get("standing_approvals") or []:
+        facts.append(f"Standing approval from Rish: {item}")
     facts.append(f"Salary answer: {(profile.get('salary_answer') or {}).get('text', '')}")
     return [one_line(f) for f in facts]
 
@@ -590,8 +598,8 @@ def build_packet(claim: dict, profile: dict, bank: str, resume: Path, cover: Pat
     L += ["", "## Form facts"] + [f"- {f}" for f in form_facts(profile, regions)]
     skills = [one_line(x) for x in profile.get("form_skills") or [] if str(x).strip()]
     if skills:
-        L += ["", "## Skills (a \"Skills\" field: type each, pick the exact or closest same-meaning option, skip any "
-              "with no match)", "", ", ".join(skills)]
+        L += ["", f"## Skills (a \"Skills\" field: add the first {FORM_SKILLS_MAX} in this order, picking the exact or "
+              "closest same-meaning option; skip any with no match)", "", ", ".join(skills)]
     history = work_history(roles or [], profile.get("role_descriptions") or {})
     if history:
         L += ["", "## Work experience (a \"My Experience\" page: add one entry per block, fields in this order)", ""]
@@ -922,6 +930,9 @@ def run_checks(res: dict, packet_path: Path) -> dict:
                                         f"{'/'.join(sorted(allowed))})")
                 elif yn:
                     warnings.append(f"unverified yes/no: {f['label']}")
+                elif EEO_RE.search(f["label"]) and BLANK_RE.search(f["value"]) \
+                        and any(DECLINE_RE.search(x) for x in pk["values"]):
+                    pass  # an optional EEO question with no decline option, left blank: matches "decline"
                 elif not _consistent(f["value"], pk["values"]):
                     problems.append(f"critical mismatch: {f['label']}")
         if f["source"] == "generated":

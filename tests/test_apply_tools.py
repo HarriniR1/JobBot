@@ -378,6 +378,16 @@ def test_check_rish_source_needs_no_match_and_long_answer_warns(tmp_path, capsys
     assert "warning: long free-text" in capsys.readouterr().out
 
 
+
+def test_check_blank_optional_eeo_matches_decline(tmp_path, capsys):
+    base = [{"label": "Are you Hispanic or Latino?", "value": "left blank (optional, no decline option)",
+             "source": "profile"}]
+    rp = setup_job(tmp_path, fields=base)
+    assert run(tmp_path, "check", str(rp)) == 0
+    capsys.readouterr()
+    rp = setup_job(tmp_path, fields=[{"label": "Desired salary", "value": "left blank", "source": "profile"}])
+    assert run(tmp_path, "check", str(rp)) == 5  # only EEO questions may be blank
+
 def test_presubmit_puts_checks_on_top(tmp_path, capsys):
     rp = setup_job(tmp_path, resume="/other.pdf", status="awaiting_go", confirmation="")
     assert run(tmp_path, "presubmit", str(rp)) == 0

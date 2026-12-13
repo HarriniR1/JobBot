@@ -95,7 +95,12 @@ UKG, Dayforce, ADP, Eightfold, big-tech career sites, ...).
   else the packet's field-of-study fallback. After each pick, check the selected value; if Workday picked something
   else (e.g. "Actuarial Science"), remove it and try again. Never leave a wrong selection.
 - Workday "My Experience": add every Work experience block, both Education entries, the Languages entry and the packet's
-  Skills; leave Certifications empty. "Application Questions" are answered from the answer bank (no relatives at the
+  Skills (the first 15); leave Certifications empty. A school that is not in the list (e.g. NIT Rourkela): choose
+  "Other" (type the school's name if a text box appears), then fill the rest of that entry as usual from the packet's
+  Education line (degree, e.g. Bachelor's; field of study; from/to dates; GPA if asked). Never delete the entry.
+- Checkboxes: tick only what a packet "Standing approval from Rish" line names (the application's own terms /
+  attestation, the consent on the EEO / Voluntary Disclosures page). Any other terms, consent or authorization box that
+  is required: stop `needs_human` and name it. "Application Questions" are answered from the answer bank (no relatives at the
   company, not a previous employee unless the packet lists the company, drug test yes, meets experience and education
   requirements yes, text-message updates no, email updates yes).
 - Multi-page forms: run `read_page` again on each new page before filling it.
