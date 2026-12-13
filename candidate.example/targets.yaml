@@ -36,6 +36,12 @@ regions: [us]                   # must be enabled in config/search.yaml (target_
 auto_submit_ats: []            # e.g. [greenhouse, lever]
 blocklist: []                  # company names to never apply to
 company_tiers: {}              # per-company tier overrides, e.g. {"Example Corp": 1.0}
+# International students: set needs_sponsorship in profile.yaml work_authorization, then leave visa_filter on auto.
+# auto = on when the profile needs sponsorship in the job's region; on / off force it. When on, postings that say no
+# sponsorship, citizens only or an active clearance are skipped before rating ("filter:visa (no sponsorship)"), and
+# postings that sponsor (or employers with past H-1B approvals, data/h1b_sponsors.csv) get sponsor_boost added to priority.
+visa_filter: auto
+sponsor_boost: 0.1             # 0 to 0.3
 weights: {fit: 0.50, tier: 0.25, pay: 0.15, recency: 0.10}
 audit_rate: 0.1                # share of auto-submitted applications sampled by `apply_tools audit`
 action_cap: {default: 40, workday: 70}   # browser actions per application, by ATS

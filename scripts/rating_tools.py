@@ -195,6 +195,10 @@ def build_brief(profile: dict, master: dict, variants: dict, targets: dict) -> s
             parts.append(f"citizenship={entry['citizenship']}")
         L.append(f"- {str(region).upper() if len(str(region)) <= 3 else str(region).title()}: {', '.join(parts)}."
                  + (f" {entry['note']}" if entry.get("note") else ""))
+    needs = candidate.needs_sponsorship(profile)
+    L.append(f"- Needs visa sponsorship: {'YES' if needs else 'no'}."
+             + (" Postings that rule it out (no sponsorship, citizens only, active clearance) are disqualifiers."
+                if needs else ""))
     facts = profile.get("scoring_facts") or []
     if facts:
         L += ["", "## Experience level and limits (scoring facts)"] + [f"- {f}" for f in facts]
@@ -231,7 +235,7 @@ def cmd_batches(work: Path, size: int, loaders=None, allow_example: bool = False
     clear(sdir, "*.json")
     clear_stage_files(work)
     keep = ("job_key", "company", "title", "location", "ats", "posted_at", "salary_min", "salary_max",
-            "salary_currency", "flags", "apply_channel", "description")
+            "salary_currency", "flags", "apply_channel", "visa", "description")
     parts = chunks(jobs, size)
     for i, part in enumerate(parts, 1):
         write_jsonl(bdir / f"batch_{i:02d}.jsonl", [{k: j.get(k) for k in keep if k in j} for j in part])

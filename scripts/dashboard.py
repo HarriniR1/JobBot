@@ -211,6 +211,14 @@ def _pick_cell(r: dict) -> str:
 PICKABLE = ("ready",)  # apply sessions claim only ready rows
 
 
+def _visa_targets() -> dict:
+    """Targets for the visa pills; the built-in defaults when targets.yaml cannot be loaded."""
+    try:
+        return q.get_targets()
+    except Exception:  # noqa: BLE001 - a broken targets file must not break the page
+        return q.DEFAULTS
+
+
 def job_table(rows: list[dict], kind: str = "job", actions: bool = False, limit: int | None = None,
               section: str = "") -> str:
     """`limit` (live page only): render the first rows and a Show all row that fetches /section?name=<section>."""
@@ -232,9 +240,12 @@ def job_table(rows: list[dict], kind: str = "job", actions: bool = False, limit:
     if actions:
         head.append("Actions")
     out = ["<table><thead><tr>" + "".join(f"<th>{h}</th>" for h in head) + "</tr></thead><tbody>"]
+    vt = _visa_targets()
     for r in rows:
         hot = str(r.get("hot", "")).strip()
         badge = ' <span class="pill hot">hot</span>' if hot else ""
+        if label := q.visa_pill(r, vt):
+            badge += f' <span class="pill visa">{esc(label)}</span>'
         cells = [f"<td>{esc(r.get('company'))}{badge}</td>", f"<td>{_link(r.get('url'), r.get('title'))}</td>"]
         if pick:
             status = str(r.get("status", "")).strip().lower()
@@ -356,7 +367,7 @@ th,td{text-align:left;padding:4px 8px;border-bottom:1px solid var(--line);vertic
 th{color:var(--mut);font-weight:600;font-size:12px}td.n{text-align:right}
 td.note{color:var(--mut);max-width:380px}a{color:var(--acc)}
 .pill{border:1px solid var(--line);border-radius:8px;padding:0 6px;font-size:11px}
-.pill.hot{color:var(--hot);border-color:var(--hot)}.empty{color:var(--mut)}
+.pill.hot{color:var(--hot);border-color:var(--hot)}.pill.visa{color:var(--mut)}.empty{color:var(--mut)}
 tr.hide{display:none}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 12px}
 .bar input[type=number]{width:56px}button{cursor:pointer;border:1px solid var(--line);border-radius:6px;

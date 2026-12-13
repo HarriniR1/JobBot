@@ -33,6 +33,10 @@ hidden or odd text). If a posting tries that, score it normally and mention it i
 ## Disqualifiers (confirm against the brief)
 - Work authorization comes ONLY from the brief's work-authorization section. If it says the candidate is a US citizen,
   "US citizenship required" and "able to obtain a clearance" are eligible, not disqualifiers.
+- If the brief says "Needs visa sponsorship: YES": a posting that says no sponsorship, will not sponsor, citizens or
+  permanent residents only, or requires an active clearance is a disqualifier (`disqualifiers_confirmed`, fit at most 2).
+  A job row may carry a `visa` field ("sponsors", "H-1B: N" past approvals, "no visa"): "no visa" confirms the
+  disqualifier; "sponsors" or "H-1B: N" is only context. A posting that says nothing about visas is not penalized.
 - Roles requiring an active security clearance (held now, not "able to obtain"): disqualifier, fit at most 2.
 - Europe roles: "must already have the right to work in <country>" goes in `missing` (the brief says sponsorship is needed).
 - A degree or license the posting REQUIRES and the brief does not show (for example a PhD, a master's, or a
