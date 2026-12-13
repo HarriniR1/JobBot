@@ -47,10 +47,12 @@ from scripts.guard_helpers import (  # noqa: E402,F401 - re-exported: other modu
     HOST_RE,
     KNOWN_ATS_DOMAINS,
     MAIL_HOST,
+    REF_RE,
     SECOND_LEVEL,
     _host,
     _norm_host,
     _under,
+    arm_submit,
     record_go,
     registrable,
     reset_guard,
@@ -68,7 +70,7 @@ SOURCES = ("profile", "answer_bank", "user", "rish", "resume", "generated")
 USER_SOURCES = ("user", "rish")
 RESULT_KEYS = {"job_key", "status", "company", "title", "url", "ats", "resume", "cover_letter", "fields",
                "free_text", "questions_added", "confirmation", "reason", "actions", "submitted_at",
-               "auto_submitted"}
+               "auto_submitted", "submit_tab_id", "submit_ref"}
 PRESUBMIT_MAX_LINES = 40
 MAX_ACTIONS = 40
 ACTION_CAPS = {"default": MAX_ACTIONS, "workday": 70}
@@ -822,12 +824,48 @@ def parse_packet(text: str) -> dict:
         auth[m.group(1).lower()] = {k.strip().lower(): _norm_value(v) for k, v in
                                     (kv.split(":", 1) for kv in m.group(2).split(",") if ":" in kv)}
     reloc = re.search(r"^- Relocation:\s*(\w+)", text, re.M)
+    sal = re.search(r"^- Salary answer:\s*(.*)$", text, re.M)
+    sal_amounts = _amounts(sal.group(1)) if sal else []
     cov = cover.group(1).strip() if cover else ""
     cap = re.search(r"^- Action cap:\s*(\d+)", text, re.M)
     return {"action_cap": int(cap.group(1)) if cap else MAX_ACTIONS,
             "resume": resume.group(1).strip() if resume else "", "cover": "" if cov.lower() == "none" else cov,
             "values": [v for v in values if v], "auth": auth,
-            "relocate": (reloc.group(1).lower() == "willing") if reloc else None}
+            "relocate": (reloc.group(1).lower() == "willing") if reloc else None,
+            "salary": sal_amounts[0] if sal_amounts else None}
+
+
+SALARY_LABEL_RE = re.compile(r"salary|compensation|pay expect", re.I)
+MONEY_RE = re.compile(r"(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k\b)?", re.I)
+OPEN_ABOVE_RE = re.compile(r"or more|\+|and above|or (higher|above|greater)|at least|minimum|\bover\b|\babove\b", re.I)
+OPEN_BELOW_RE = re.compile(r"up to|under|less than|below|or less|maximum|\bmax\b", re.I)
+
+
+def _amounts(text: str) -> list[float]:
+    """Money amounts in text ("$90,000", "120k", "100000"); numbers under 1000 (after k) are ignored."""
+    out = []
+    for m in MONEY_RE.finditer(str(text or "")):
+        n = float(m.group(1).replace(",", "")) * (1000 if m.group(2) else 1)
+        if n >= 1000:
+            out.append(n)
+    return out
+
+
+def salary_option_ok(value: str, target: float | None) -> bool:
+    """A salary answer picked from ranges is consistent when the user's figure lies in it: "$90,000 or more" or
+    "$90k - $110k" for 100000; "up to $90,000" is not."""
+    if target is None:
+        return False
+    amts = _amounts(value)
+    if len(amts) >= 2:
+        return min(amts) <= target <= max(amts)
+    if len(amts) == 1:
+        if OPEN_BELOW_RE.search(value):
+            return target <= amts[0]
+        if OPEN_ABOVE_RE.search(value):
+            return target >= amts[0]
+        return target == amts[0]
+    return False
 
 
 SPONSOR_RE = re.compile(r"sponsor|visa", re.I)
@@ -899,6 +937,8 @@ def run_checks(res: dict, packet_path: Path) -> dict:
                 elif EEO_RE.search(f["label"]) and BLANK_RE.search(f["value"]) \
                         and any(DECLINE_RE.search(x) for x in pk["values"]):
                     pass  # an optional EEO question with no decline option, left blank: matches "decline"
+                elif SALARY_LABEL_RE.search(f["label"]) and salary_option_ok(f["value"], pk["salary"]):
+                    pass  # a range option that contains the user's figure
                 elif not _consistent(f["value"], pk["values"]):
                     problems.append(f"critical mismatch: {f['label']}")
         if f["source"] == "generated":
@@ -973,6 +1013,31 @@ def cmd_approve(work: Path, job_key: str, kind: str) -> str:
     if not record_go(work, d.name, kind):
         raise ToolError(f"nothing is waiting for approval for {job_key}: the applier has not run presubmit yet")
     return f"{kind} recorded for {job_key}: the applier may click again"
+
+
+def cmd_arm_submit(work: Path, job_key: str, probe: bool) -> dict:
+    """The user said go (live) or "looks right" (dry probe): record it and arm the ONE click the supervisor may make
+    on the Submit button the applier reported (result.json submit_tab_id / submit_ref). scripts/submit_gate.py (the
+    apply-batch skill hook) turns that click into a real permission prompt, so the user approves it directly.
+    A probe arms a harmless hover instead (dry sessions: tests that the prompt reaches the user)."""
+    d = apply_dir(work, job_key)
+    mode = _packet_mode(d)
+    if probe and mode != "dry":
+        raise ToolError("--probe is for dry sessions; a live session uses --submit")
+    if not probe and mode == "dry":
+        raise ToolError("dry session: nothing is submitted (use --probe to test the permission prompt)")
+    res = _read_opt(d / "result.json")
+    tab, ref = res.get("submit_tab_id"), str(res.get("submit_ref") or "")
+    if isinstance(tab, bool) or not isinstance(tab, int) or tab <= 0 or not REF_RE.match(ref):
+        raise ToolError(f"{job_key}: result.json has no valid submit_tab_id / submit_ref (the applier reports the "
+                        "Submit button's tab and ref at awaiting_go); ask the user to click Submit in the tab")
+    if not record_go(work, d.name, "fix" if probe else "go"):
+        raise ToolError(f"nothing is waiting for approval for {job_key}: the applier has not run presubmit yet")
+    action = "hover" if probe else "left_click"
+    arm_submit(work, d.name, {"job_key": job_key, "action": action, "tab_id": tab, "ref": ref,
+                              "company": str(res.get("company", ""))[:80], "title": str(res.get("title", ""))[:80],
+                              "probe": probe})
+    return {"tool": "mcp__claude-in-chrome__computer", "input": {"action": action, "tabId": tab, "ref": ref}}
 
 
 def _packet_mode(d: Path) -> str:
@@ -1276,7 +1341,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--post-submit", action="store_true", help="audit of an auto-submitted application")
     sp = sub.add_parser("approve", help="record the user's go (or fix) so the applier may click past awaiting_go")
     sp.add_argument("job_key")
-    sp.add_argument("--fix", action="store_true", help="a fix instruction, not the final go")
+    g = sp.add_mutually_exclusive_group()
+    g.add_argument("--fix", action="store_true", help="a fix instruction, not the final go")
+    g.add_argument("--submit", action="store_true", help="live go: arm the supervisor's one Submit click")
+    g.add_argument("--probe", action="store_true", help="dry: arm a harmless hover to test the permission prompt")
     sp = sub.add_parser("scorecard")
     sp.add_argument("--min-n", type=int, default=10)
     sp.add_argument("--min-accuracy", type=float, default=0.95)
@@ -1342,7 +1410,10 @@ def run(args) -> int:
         print(json.dumps(cmd_review(work, args.job_key, args.verdict, args.fixed, args.critical, args.note,
                                     args.dry_run_session, args.post_submit), ensure_ascii=False))
     elif cmd == "approve":
-        print(cmd_approve(work, args.job_key, "fix" if args.fix else "go"))
+        if args.submit or args.probe:
+            print(json.dumps(cmd_arm_submit(work, args.job_key, args.probe)))
+        else:
+            print(cmd_approve(work, args.job_key, "fix" if args.fix else "go"))
     elif cmd == "scorecard":
         card = scorecard(work, args.min_n, args.min_accuracy, _targets().get("auto_submit_ats", []))
         print(json.dumps(card, ensure_ascii=False, indent=2) if args.json else render_scorecard(card), end="")

@@ -678,3 +678,24 @@ def test_pick_form_skills_prefers_posting_terms():
     assert at.pick_form_skills(skills, claim, 4) == ["React", "Kafka", "C++", "Python"]
     assert at.pick_form_skills(skills, {}, 3) == ["Python", "SQL", "Machine Learning"]
     assert at.pick_form_skills(skills, {"must_haves": "Golang, Django"}, 2) == ["Python", "SQL"]  # no partial words
+
+
+@pytest.mark.parametrize("value,ok", [
+    ("$90,000 or more", True), ("$90k+", True), ("$90,000 - $110,000", True), ("90k-120k", True),
+    ("Up to $90,000", False), ("$110,000 or more", False), ("$60,000 - $90,000", False), ("$100,000", True),
+    ("Prefer not to say", False), ("Less than $120,000", True),
+])
+def test_salary_option_ok(value, ok):
+    assert at.salary_option_ok(value, 100000.0) is ok
+
+
+def test_salary_range_option_is_not_a_critical_mismatch(tmp_path):
+    packet = tmp_path / "packet.md"
+    packet.write_text("## Form facts\n- Resume: r.pdf\n- Salary answer: $100,000 minimum base, open to discussion\n",
+                      encoding="utf-8")
+    base = {"resume": "r.pdf", "cover_letter": "", "free_text": [], "status": "awaiting_go", "confirmation": "",
+            "actions": 1, "questions_added": []}
+    good = {**base, "fields": [{"label": "Desired annual salary", "value": "$90,000 or more", "source": "profile"}]}
+    bad = {**base, "fields": [{"label": "Desired annual salary", "value": "Up to $80,000", "source": "profile"}]}
+    assert not [p for p in at.run_checks(good, packet)["problems"] if "salary" in p.lower()]
+    assert [p for p in at.run_checks(bad, packet)["problems"] if "salary" in p.lower()]

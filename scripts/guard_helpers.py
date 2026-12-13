@@ -159,6 +159,37 @@ GUARD_SUBDIR = ".guard"
 AWAITING_FILE = "awaiting.json"   # stamped by `apply_tools presubmit`: {"seq": n, "ts": ...}; n grows on every stamp
 GO_MARKER = "go.ok"                # written by `apply_tools approve`: {"seq": <awaiting seq it answers>, "kind": ...}
 COUNT_FILE = "actions.count"
+SUBMIT_FILE = "submit.armed"       # written by `apply_tools approve --submit|--probe`: the ONE click the supervisor
+                                   # may make (submit_gate.py turns it into a permission prompt, then consumes it)
+SUBMIT_TTL_S = 15 * 60
+REF_RE = re.compile(r"^ref_[0-9]{1,7}$")
+
+
+def arm_submit(work: Path, job_dir_name: str, armed: dict) -> None:
+    gdir = guard_dir(work, job_dir_name)
+    gdir.mkdir(parents=True, exist_ok=True)
+    (gdir / SUBMIT_FILE).write_text(
+        json.dumps({**armed, "ts": datetime.now(UTC).isoformat(timespec="seconds")}), encoding="utf-8")
+
+
+def take_armed(work: Path, action: str, tab_id, ref: str) -> dict | None:
+    """The armed click that matches exactly (action, tabId, ref, not older than SUBMIT_TTL_S), removed so it is used
+    once; None when nothing matches (stale or mismatched files are left alone)."""
+    root = work / "apply" / GUARD_SUBDIR
+    if not root.is_dir():
+        return None
+    now = datetime.now(UTC)
+    for f in sorted(root.glob(f"*/{SUBMIT_FILE}")):
+        try:
+            a = json.loads(f.read_text(encoding="utf-8"))
+            age = (now - datetime.fromisoformat(a["ts"])).total_seconds()
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if (0 <= age <= SUBMIT_TTL_S and a.get("action") == action and str(a.get("tab_id")) == str(tab_id)
+                and a.get("ref") == ref):
+            f.unlink(missing_ok=True)
+            return a
+    return None
 
 
 def guard_dir(work: Path, job_dir_name: str) -> Path:
