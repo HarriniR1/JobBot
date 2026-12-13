@@ -1,0 +1,101 @@
+# JobBot search settings: WHAT to look for. Committed to your fork on purpose: the scraper runs in GitHub
+# Actions, which cannot see the git-ignored candidate/ folder. Edit this file for your own field, commit, push.
+# Every list is plain text; case does not matter. The shipped values target new-grad AI / ML / data / software roles.
+# Example for a nurse: keywords ["Registered Nurse", "RN", "Staff Nurse"], domain_prefix ["registered nurse", "staff nurse"],
+# domain_words ["rn", "lpn"], role_nouns_prefix ["nurse"], and REMOVE "nurse", "resident", "residency", "trainer" from
+# exclude_title_terms (they would drop every nursing job).
+#
+# keywords:           job titles searched on Indeed/LinkedIn (jobspy). Split into 3 slots, one slot per boards run.
+# workday_search_terms: shorter search words typed into every Workday company's job search.
+# local_tz:           your time zone (IANA name); "posted today" is computed in it.
+# big_tech / services: company tiers for ranking. big_tech = employers you most want (score 1.0); services =
+#                     consulting/outsourcing firms ranked lower (0.3). Put YOUR dream employers in big_tech
+#                     (hospitals, banks, manufacturers...). strict_tier_names are common words that must match the
+#                     whole company name; corporate_suffixes may follow them ("Block Inc").
+# domain_prefix:      a title must contain one of these phrases (start-of-word match, so "data engineer" also
+#                     finds "Data Engineering"). domain_words: short tokens matched as whole words ("ai" not "aircraft").
+# role_nouns_prefix / role_nouns_words: the title must ALSO contain one of these (the kind of job: engineer,
+#                     nurse, analyst, accountant). Leave both empty ([]) to turn this check off.
+# exclude_title_terms: any title containing one of these is dropped (seniority, internships, wrong fields).
+#                     Remove words that are normal in your field; add the roles you do not want.
+# regions: US-only vs Europe is NOT set here: see TARGET_REGIONS in jobbot/config.py and `regions` in
+#                     candidate/targets.yaml (keep both consistent). The US/Europe country lists live in filters.py.
+
+local_tz: "America/New_York"
+
+keywords: [
+  "Machine Learning Engineer", "ML Engineer", "AI Engineer", "Artificial Intelligence Engineer", "Applied Scientist",
+  "Applied Machine Learning Engineer", "Research Scientist", "Research Engineer", "Algorithm Engineer",
+  "Data Scientist", "Data Science Analyst", "Quantitative Researcher", "Quantitative Analyst", "Decision Scientist",
+  "Risk Modeling Analyst", "Financial Engineer", "Generative AI Engineer", "LLM Engineer", "NLP Engineer",
+  "Natural Language Processing Engineer", "Computer Vision Engineer", "Deep Learning Engineer",
+  "Software Engineer Machine Learning", "Software Engineer AI", "Software Engineer Data", "Data Engineer",
+  "MLOps Engineer", "AI Infrastructure Engineer", "Biomedical Data Scientist", "Computational Biologist",
+  "AI Scientist"
+]
+
+workday_search_terms: [
+  "machine learning", "data scientist", "software engineer", "artificial intelligence", "data engineer",
+  "research scientist", "quantitative"
+]
+
+big_tech: [
+  "Google", "Alphabet", "Meta", "Meta Platforms", "Apple", "Amazon", "AWS", "Amazon Web Services", "Microsoft",
+  "Netflix", "NVIDIA", "OpenAI", "Anthropic", "Salesforce", "Adobe", "Uber", "Airbnb", "Stripe", "Databricks",
+  "Snowflake", "LinkedIn", "Oracle", "IBM", "Intel", "Cisco", "ServiceNow", "Bloomberg", "Spotify", "Pinterest",
+  "Snap", "Dropbox", "Shopify", "DoorDash", "Lyft", "Coinbase", "Robinhood", "Palantir", "Scale AI", "Atlassian",
+  "Intuit", "Workday", "Qualcomm", "AMD", "Tesla", "Waymo", "Zoox", "Cruise", "Notion", "Figma", "Ramp", "Plaid",
+  "Datadog", "MongoDB", "Cloudflare", "Twilio", "Block", "PayPal", "eBay", "Expedia", "Roblox", "Character.AI",
+  "Mistral", "Cohere", "Perplexity", "xAI", "Hugging Face"
+]
+
+services: [
+  "Accenture", "PwC", "Deloitte", "KPMG", "EY", "Ernst & Young", "Infosys", "TCS", "Tata Consultancy", "Wipro",
+  "Cognizant", "Capgemini", "HCL", "Booz Allen"
+]
+
+strict_tier_names: [
+  "Meta", "Apple", "Block", "Snap", "Ramp", "Plaid", "Notion", "Figma", "Cruise", "Cohere"
+]
+
+corporate_suffixes: [
+  "Inc", "Inc.", "LLC", "Corp", "Technologies", "Labs", "AI", "HQ"
+]
+
+domain_prefix: [
+  "data science", "data scientist", "machine learning", "ml engineer", "mlops", "ml ops", "applied scientist",
+  "applied machine learning", "applied ml", "artificial intelligence", "ai engineer", "ai infrastructure",
+  "research scientist", "research engineer", "algorithm engineer", "quantitative", "decision science", "risk model",
+  "financial engineer", "generative ai", "large language model", "natural language processing", "computer vision",
+  "deep learning", "data engineer", "model engineer", "biomedical", "computational biology", "imaging ai",
+  "perception", "robot learning", "robotics", "software engineer", "software development engineer",
+  "software developer", "backend engineer", "back-end engineer", "full stack", "full-stack", "frontend engineer",
+  "front-end engineer"
+]
+
+domain_words: [
+  "ai", "ml", "mle", "genai", "gen ai", "agentic", "llm", "llms", "nlp", "quant", "sde", "swe"
+]
+
+role_nouns_prefix: [
+  "engineer", "developer", "scientist", "forward deployed"
+]
+
+role_nouns_words: [
+  "sde", "swe", "mle", "programmer"
+]
+
+exclude_title_terms: [
+  "phd", "ph.d", "doctorate", "doctoral", "postdoc", "postdoctoral", "post doc", "professor", "faculty", "tenure",
+  "intern", "interns", "internship", "co-op", "coop", "summer", "student", "apprentice", "apprenticeship",
+  "fellowship", "resident", "residency", "part-time", "part time", "contract", "contractor", "temporary", "temp",
+  "seasonal", "nurse", "senior", "sr", "staff", "principal", "lead", "leader", "leadership", "manager", "management",
+  "director", "head of", "chief", "president", "vp", "distinguished", "iii", "iv", "expert", "fellow", "architect",
+  "counsel", "attorney", "legal", "paralegal", "designer", "design engineer", "hardware", "chip", "asic", "fpga",
+  "silicon", "semiconductor", "wireless", "rf", "firmware", "embedded", "analog", "security researcher",
+  "cybersecurity", "offensive security", "infrastructure security", "security engineer", "forensics", "privacy",
+  "chemist", "chemistry", "biologist", "data trainer", "trainer", "annotator", "reviewer", "founder",
+  "former founder", "mgr", "amts", "smts", "lmts", "pmts", "senio", "networking", "network engineer", "ios",
+  "android", "mobile engineer", "sales", "solutions architect", "recruiter", "technical writer", "incubation",
+  "home energy"
+]

@@ -1,0 +1,66 @@
+"""config/search.yaml: the shipped defaults load, a bad file gives a clear error, an empty role-noun list is allowed."""
+
+from __future__ import annotations
+
+import pytest
+import yaml
+
+from jobbot import config, filters
+from jobbot.text import word_regex
+
+
+def _good() -> dict:
+    return yaml.safe_load(config.SEARCH_FILE.read_text(encoding="utf-8"))
+
+
+def _write(tmp_path, data) -> object:
+    p = tmp_path / "search.yaml"
+    p.write_text(yaml.safe_dump(data) if not isinstance(data, str) else data, encoding="utf-8")
+    return p
+
+
+def test_shipped_defaults_load_and_feed_module_names():
+    data = config.load_search()
+    assert "Machine Learning Engineer" in data["keywords"]
+    assert config.KEYWORDS == data["keywords"]
+    assert config.LOCAL_TZ == "America/New_York"
+    assert filters.EXCLUDE_TITLE_TERMS == data["exclude_title_terms"]
+    assert filters.DOMAIN_PREFIX_KEYWORDS == data["domain_prefix"]
+
+
+def test_missing_file_is_a_clear_error(tmp_path):
+    with pytest.raises(config.SearchConfigError, match="cannot read"):
+        config.load_search(tmp_path / "nope.yaml")
+
+
+@pytest.mark.parametrize("mutate,message", [
+    (lambda d: d.pop("keywords"), "keywords must be a list"),
+    (lambda d: d.update(keywords=[]), "keywords must not be empty"),
+    (lambda d: d.update(big_tech="Google"), "big_tech must be a list"),
+    (lambda d: d.update(domain_prefix=["ok", 5]), "non-empty text"),
+    (lambda d: d.update(local_tz="Mars/Base"), "not a known time zone"),
+])
+def test_bad_values_name_the_problem(tmp_path, mutate, message):
+    data = _good()
+    mutate(data)
+    with pytest.raises(config.SearchConfigError, match=message):
+        config.load_search(_write(tmp_path, data))
+
+
+def test_not_yaml_or_not_a_mapping(tmp_path):
+    with pytest.raises(config.SearchConfigError, match="mapping"):
+        config.load_search(_write(tmp_path, "- just\n- a list\n"))
+    with pytest.raises(config.SearchConfigError, match="not valid YAML"):
+        config.load_search(_write(tmp_path, "keywords: [unclosed\n"))
+
+
+def test_nursing_style_config_loads(tmp_path):
+    data = _good()
+    data.update(keywords=["Registered Nurse"], domain_prefix=["registered nurse"], domain_words=["rn"],
+                role_nouns_prefix=[], role_nouns_words=[], exclude_title_terms=["senior"])
+    loaded = config.load_search(_write(tmp_path, data))
+    assert loaded["keywords"] == ["Registered Nurse"] and loaded["role_nouns_prefix"] == []
+
+
+def test_empty_term_list_never_matches():
+    assert word_regex([]).search("anything at all") is None

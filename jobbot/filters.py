@@ -21,64 +21,21 @@ from .text import word_regex as _word_regex
 # All matching is whole-word, so "intern" does not hit "Internal" and "iv"
 # does not hit "Generative". Applied to every source.
 
-# A title must contain one of these to be kept (AI/ML/data/quant, plus
-# general software engineering). Prefix match (leading word boundary only)
-# so "data engineer" also catches "Data Engineering".
-DOMAIN_PREFIX_KEYWORDS = [
-    "data science", "data scientist",
-    "machine learning", "ml engineer", "mlops", "ml ops",
-    "applied scientist", "applied machine learning", "applied ml",
-    "artificial intelligence", "ai engineer", "ai infrastructure",
-    "research scientist", "research engineer", "algorithm engineer",
-    "quantitative",
-    "decision science", "risk model", "financial engineer",
-    "generative ai", "large language model",
-    "natural language processing", "computer vision", "deep learning",
-    "data engineer", "model engineer",
-    "biomedical", "computational biology", "imaging ai",
-    "perception", "robot learning", "robotics",
-    # General software engineering
-    "software engineer", "software development engineer", "software developer",
-    "backend engineer", "back-end engineer", "full stack", "full-stack",
-    "frontend engineer", "front-end engineer",
-]
-# Short tokens that must match as whole words ("ai" must not hit "aircraft").
-DOMAIN_WORD_KEYWORDS = [
-    "ai", "ml", "mle", "genai", "gen ai", "agentic", "llm", "llms", "nlp",
-    "quant", "sde", "swe",
-]
-
-# Titles that disqualify a role from any source: PhD/academic, non-full-time
-# (internships, student programs, contract/part-time), and non-entry-level seniority.
-EXCLUDE_TITLE_TERMS = [
-    "phd", "ph.d", "doctorate", "doctoral",
-    "postdoc", "postdoctoral", "post doc", "professor", "faculty", "tenure",
-    "intern", "interns", "internship", "co-op", "coop", "summer", "student",
-    "apprentice", "apprenticeship", "fellowship", "resident", "residency",
-    "part-time", "part time", "contract", "contractor", "temporary", "temp", "seasonal",
-    "nurse",
-    "senior", "sr", "staff", "principal", "lead", "leader", "leadership",
-    "manager", "management", "director", "head of", "chief",
-    "president", "vp", "distinguished",
-    "iii", "iv",                 # level II is allowed (often new-grad for MS hires)
-    "expert", "fellow", "architect",
-    # Not the candidate's field (law, design, hardware, security research, bio/chem, labeling, management shorthand)
-    "counsel", "attorney", "legal", "paralegal", "designer", "design engineer",
-    "hardware", "chip", "asic", "fpga", "silicon", "semiconductor", "wireless", "rf", "firmware", "embedded",
-    "analog", "security researcher", "cybersecurity", "offensive security", "infrastructure security",
-    "security engineer", "forensics", "privacy", "chemist", "chemistry", "biologist",
-    "data trainer", "trainer", "annotator", "reviewer", "founder", "former founder",
-    "mgr", "amts", "smts", "lmts", "pmts", "senio",   # "senio" is a common typo of "senior"
-    "networking", "network engineer", "ios", "android", "mobile engineer",
-    "sales", "solutions architect", "recruiter", "technical writer",
-    "incubation", "home energy",
-]
+# The term lists below come from config/search.yaml (domain_prefix, domain_words, exclude_title_terms,
+# role_nouns_*), so each user tunes them for their own field. A title must contain one of the domain terms to be
+# kept. domain_prefix matches the start of a word ("data engineer" also catches "Data Engineering"); domain_words
+# are short tokens matched as whole words ("ai" must not hit "aircraft").
+DOMAIN_PREFIX_KEYWORDS = config.DOMAIN_PREFIX
+DOMAIN_WORD_KEYWORDS = config.DOMAIN_WORDS
+# Titles that disqualify a role from any source: academic, non-full-time (internships, student programs,
+# contract/part-time), non-entry-level seniority, and roles outside the user's field.
+EXCLUDE_TITLE_TERMS = config.EXCLUDE_TITLE_TERMS
 
 DOMAIN_PREFIX_RE = _word_regex(DOMAIN_PREFIX_KEYWORDS, suffix_boundary=False)
 DOMAIN_WORD_RE   = _word_regex(DOMAIN_WORD_KEYWORDS)
-# The title must also name an engineering/science role: "engineer" also catches "engineering", etc.
-ROLE_NOUN_PREFIX_KEYWORDS = ["engineer", "developer", "scientist", "forward deployed"]
-ROLE_NOUN_WORD_KEYWORDS = ["sde", "swe", "mle", "programmer"]
+# The title must also name a kind of job (engineer, nurse, analyst...). Both lists empty turns the check off.
+ROLE_NOUN_PREFIX_KEYWORDS = config.ROLE_NOUNS_PREFIX
+ROLE_NOUN_WORD_KEYWORDS = config.ROLE_NOUNS_WORDS
 ROLE_NOUN_PREFIX_RE = _word_regex(ROLE_NOUN_PREFIX_KEYWORDS, suffix_boundary=False)
 ROLE_NOUN_WORD_RE   = _word_regex(ROLE_NOUN_WORD_KEYWORDS)
 EXCLUDE_RE       = _word_regex(EXCLUDE_TITLE_TERMS)
@@ -225,6 +182,8 @@ def _title_in_domain(title: str) -> bool:
 
 
 def _title_has_role_noun(title: str) -> bool:
+    if not (ROLE_NOUN_PREFIX_KEYWORDS or ROLE_NOUN_WORD_KEYWORDS):
+        return True
     return bool(ROLE_NOUN_PREFIX_RE.search(title) or ROLE_NOUN_WORD_RE.search(title))
 
 
