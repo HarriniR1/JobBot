@@ -44,10 +44,10 @@ and let the user correct them before moving on.
    `python -c "from jobbot import candidate; candidate.load_master(); candidate.load_profile(); candidate.load_variants(); candidate.load_targets()"`
    with `JOBBOT_CANDIDATE_DIR` unset, then `python -c "from jobbot import config; config.load_search()"`. Fix every
    error with the user and rerun until both are silent.
-6. **Walk through the rest, one step per message, waiting for "done" each time** (USER_GUIDE steps 1, 2, 4 to 10):
+6. **Walk through the rest, one step per message, waiting for "done" each time** (USER_GUIDE steps 1, 2, 4 to 11):
    fork and clone, `pip install -r requirements-dev.txt`, Google Cloud project + Sheets API + service account + JSON
    key + Sheet shared as Editor, the `.env` file (user types `GOOGLE_SERVICE_ACCOUNT_FILE` and `JOBS_SHEET_ID`), optional
-   Supabase, GitHub Actions enabled and secrets added, commit and push `config/search.yaml`, tectonic installed,
+   Supabase, GitHub Actions enabled and secrets added, commit and push `config/search.yaml`, run the scraper once so the Sheet gets its tabs (step 8), tectonic installed,
    `scripts\install_tasks.ps1`, then `python -m scripts.dashboard serve`. If the Claude Chrome extension is connected,
    offer to explain each web page and what to click, but the user creates accounts, keys and passwords themselves and
    pastes secrets into the page; never read them back. Tell them which steps only they can do.
