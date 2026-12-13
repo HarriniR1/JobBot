@@ -816,7 +816,7 @@ def import_ratings(sh, path: Path, dry_run: bool, targets: dict | None = None) -
             err = "unknown job_key"
         current = str(row.get("status", "")).strip().lower() if row else ""
         if not err and current == "manual" and rec.get("status") == "ready":
-            pass  # a re-tailored resume for a row Rish applies to by hand: keeps status manual (below)
+            pass  # a re-tailored resume for a row the user applies to by hand: keeps status manual (below)
         elif not err and current not in RATABLE_FROM | {"ready"}:
             err = f"row status is {row.get('status')!r}"
         if not err and current == "ready" and rec.get("status", "rated") != "ready":
@@ -1023,7 +1023,7 @@ def claim(sh, ats: str | None, dry_run: bool, targets: dict | None = None, job_k
 
 
 def release(sh, job_key: str, note: str, dry_run: bool) -> dict:
-    """Puts an `applying` row back to `ready` (Rish skipped it or the session was cut short)."""
+    """Puts an `applying` row back to `ready` (the user skipped it or the session was cut short)."""
     jobs = need_tab(sh, "Jobs")
     row = next((r for r in jobs.rows if r["job_key"] == job_key), None)
     if row is None:
@@ -1087,7 +1087,7 @@ def _prior(row: dict) -> dict:
 
 
 def mark_manual_applied(sh, job_key: str, dry_run: bool) -> dict:
-    """Records an application Rish did by hand: status applied, applied_at now, note `manual-apply:<date>`."""
+    """Records an application the user did by hand: status applied, applied_at now, note `manual-apply:<date>`."""
     jobs = need_tab(sh, "Jobs")
     row = _find_row(jobs, job_key)
     current = str(row.get("status", "")).strip().lower()
@@ -1103,7 +1103,7 @@ def mark_manual_applied(sh, job_key: str, dry_run: bool) -> dict:
 
 
 def mark_not_interested(sh, job_key: str, dry_run: bool) -> dict:
-    """Rish is not interested: status skip, fit_notes prefixed `user: not interested`. Not allowed on applied rows."""
+    """Not interested: status skip, fit_notes prefixed `user: not interested`. Not allowed on applied rows."""
     jobs = need_tab(sh, "Jobs")
     row = _find_row(jobs, job_key)
     current = str(row.get("status", "")).strip().lower()
@@ -1122,7 +1122,7 @@ MANUAL_ONLY_TAG = "manual:user"
 
 
 def mark_manual_only(sh, job_key: str, dry_run: bool) -> dict:
-    """Rish will apply by hand: status manual (never claimed by an apply session), note `manual:user`."""
+    """The user will apply by hand: status manual (never claimed by an apply session), note `manual:user`."""
     jobs = need_tab(sh, "Jobs")
     row = _find_row(jobs, job_key)
     current = str(row.get("status", "")).strip().lower()
@@ -1172,7 +1172,7 @@ def apply_artifacts_exist(job_key: str, work_dir: Path | None = None) -> bool:
 
 def reclaim(sh, dry_run: bool, work_dir: Path | None = None) -> list[str]:
     """Hands back `applying` rows whose claim is older than RECLAIM_HOURS. Called only by /apply-batch (never by a
-    scheduled run, which could free a row Rish is applying to right now). A row with no claim stamp, or with any
+    scheduled run, which could free a row the user is applying to right now). A row with no claim stamp, or with any
     work/apply/<safe_key>/ file (the applier may have submitted before the crash), goes to needs_human, never ready."""
     at = now()
     jobs = need_tab(sh, "Jobs")

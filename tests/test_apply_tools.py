@@ -372,7 +372,7 @@ def test_check_failures(tmp_path, capsys):
 
 
 def test_check_rish_source_needs_no_match_and_long_answer_warns(tmp_path, capsys):
-    rp = setup_job(tmp_path, fields=[{"label": "Start date", "value": "tomorrow", "source": "rish"}],
+    rp = setup_job(tmp_path, fields=[{"label": "Start date", "value": "tomorrow", "source": "user"}],
                    free_text=[{"question": "Why?", "answer": "x" * 1600}])
     assert run(tmp_path, "check", str(rp)) == 0
     assert "warning: long free-text" in capsys.readouterr().out

@@ -19,14 +19,14 @@ CHROME = "mcp__claude-in-chrome__"
 FREE_CHROME = {"tabs_context_mcp", "read_page", "find", "get_page_text"}
 COUNTED_CHROME = {"navigate", "form_input", "file_upload", "computer", "tabs_create_mcp", "tabs_close_mcp"}
 READONLY_COMPUTER = {"screenshot", "zoom"}
-# what could press Submit; after awaiting_go these wait for Rish's go (apply_tools approve)
+# what could press Submit; after awaiting_go these wait for the user's go (apply_tools approve)
 SUBMIT_CAPABLE = {"left_click", "right_click", "double_click", "triple_click", "middle_click", "click", "key", "type",
                   "left_click_drag"}
 GO_MARKER = "go.ok"
 
 
 def _waiting_for_go(jdir: Path, cur: dict) -> bool:
-    """True when the applier reported awaiting_go and Rish has not approved since (marker older or missing)."""
+    """True when the applier reported awaiting_go and the user has not approved since (marker older or missing)."""
     if cur.get("auto_submit") or cur.get("mode") == "dry":
         return False
     res = jdir / "result.json"
@@ -180,7 +180,7 @@ def check_chrome(tool: str, inp: dict, cur: dict, jdir: Path) -> tuple[bool, str
     if name == "computer" and action in READONLY_COMPUTER:
         return True, "screenshot"
     if name == "computer" and action in SUBMIT_CAPABLE and _waiting_for_go(jdir, cur):
-        return False, "waiting for Rish's go: no clicks or typing after awaiting_go until the supervisor records it"
+        return False, "waiting for the user's go: no clicks or typing after awaiting_go until the supervisor records it"
     url = inp.get("url")
     if url is not None and not (name == "navigate" and str(url).strip().lower() in ("back", "forward")):
         ok, why = url_allowed(str(url), str(cur["job_url"]), str(cur.get("ats", "")))

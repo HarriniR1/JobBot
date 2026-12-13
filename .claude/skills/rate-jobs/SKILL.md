@@ -22,7 +22,7 @@ Run every command as its own tool call, exactly as written (one `python -m scrip
 1. `python -m scripts.rating_tools reset` (clears the previous chunk's work files), then
    `python -m scripts.sheet export-new --max 60 DRY` (FRESH: add `--fresh-hours 24`; the script then also applies `fresh_max_per_run`. 60 is the default cap; the
    script applies the per-day and per-company limits itself). Never run `reclaim` here: only `/apply-batch` does, because a
-   row `applying` may be one Rish is working on right now.
+   row `applying` may be one the user is working on right now.
    It also re-applies the title filter (role noun, off-domain and seniority terms) to rows already in the Sheet: failures
    become `skip` with `filter:<reason>`, and a row the scorer failed on 3 times becomes `skip` too. Output: `work/to_rate.jsonl`.
    Then export the tailor backlog (rated rows that never got a resume: left over from an earlier run, below the top N, or

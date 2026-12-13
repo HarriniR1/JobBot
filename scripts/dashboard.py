@@ -772,7 +772,7 @@ class DashboardState:
         return {"ok": True, "job_key": key, "status": res["status"]}
 
     def _do_account_created(self, site) -> dict:
-        """Records that Rish created the account (same as `apply_tools account SITE --created`)."""
+        """Records that the user created the account (same as `apply_tools account SITE --created`)."""
         if not isinstance(site, str) or not site.strip():
             raise ActionError(400, "site is required")
         site = site.strip().lower()
