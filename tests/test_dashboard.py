@@ -313,6 +313,34 @@ def test_apply_validates_and_launches(served, monkeypatch, tmp_path):
     assert last == f"& '{script}' -N 10 -ClaudePath 'C:/bin/claude.exe'" and "Unattended" not in last
 
 
+def test_concurrent_apply_launches_start_one_session(served, monkeypatch):
+    import time
+
+    _, call, _, _ = served
+    started = []
+
+    class Proc:
+        def poll(self):
+            return None  # still running
+
+    def slow_popen(*a, **k):
+        started.append(1)
+        time.sleep(0.2)  # widens the window a check-then-start race would need
+        return Proc()
+
+    monkeypatch.setattr(dash.subprocess, "Popen", slow_popen)
+    monkeypatch.setattr(dash, "_is_windows", lambda: True)
+    monkeypatch.setattr(dash.shutil, "which", lambda name: f"C:/bin/{name}.exe")
+    results = []
+    threads = [threading.Thread(target=lambda: results.append(post(call, {"action": "apply", "n": 1})[0]))
+               for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert sorted(results) == [200, 409] and len(started) == 1
+
+
 def test_apply_not_windows_is_501(served, monkeypatch):
     _, call, _, _ = served
     monkeypatch.setattr(dash, "_is_windows", lambda: False)
