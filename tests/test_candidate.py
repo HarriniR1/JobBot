@@ -185,3 +185,31 @@ def test_regions_must_be_enabled_in_search_yaml(cdir, monkeypatch):
     assert load_targets()["regions"] == ["countries"]
     (cdir / "targets.yaml").write_text("{}\n", encoding="utf-8")
     assert load_targets()["regions"] == ["countries"]  # default follows the configured regions
+
+
+def test_work_authorization_any_regions(cdir):
+    _edit(cdir / "profile.yaml", lambda d: d["work_authorization"].pop("europe"))
+    prof = candidate.load_profile()  # US only is fine
+    assert list(prof["work_authorization"]) == ["us"]
+    from scripts import apply_tools, rating_tools
+    facts = apply_tools.form_facts(prof, apply_tools._regions({"region": "us,europe"}, prof))
+    assert any(f.startswith("Work authorization (us)") for f in facts)
+    assert not any("(europe)" in f for f in facts)
+    brief = rating_tools.build_brief(prof, candidate.load_master(), candidate.load_variants(),
+                                     rating_tools.targets_or_defaults())
+    assert "- US: authorized=True" in brief and "Europe" not in brief.split("## Work authorization")[1][:80]
+    _edit(cdir / "profile.yaml", lambda d: d.__setitem__("work_authorization", {}))
+    with pytest.raises(CandidateError, match="at least one region"):
+        candidate.load_profile()
+    _edit(cdir / "profile.yaml", lambda d: d.__setitem__("work_authorization", {"us": "yes"}))
+    with pytest.raises(CandidateError, match="must be a mapping"):
+        candidate.load_profile()
+
+
+def test_needs_sponsorship():
+    p = {"work_authorization": {"us": {"authorized": False, "needs_sponsorship_now": True},
+                                "europe": {"authorized": True, "needs_sponsorship": False}}}
+    assert candidate.needs_sponsorship(p) and candidate.needs_sponsorship(p, "us")
+    assert not candidate.needs_sponsorship(p, "europe")
+    assert candidate.needs_sponsorship(p, "canada")  # not described: assume a visa is needed
+    assert not candidate.needs_sponsorship({"work_authorization": {"us": {"needs_sponsorship_now": False}}})

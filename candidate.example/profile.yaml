@@ -41,7 +41,7 @@ how_heard: Company website
 over_18: true
 background_check: true
 remote_preference: hybrid or on-site preferred; remote acceptable
-work_authorization:
+work_authorization:          # one entry per place you might work; list only the ones you need (e.g. just us)
   us:
     authorized: true
     needs_sponsorship_now: false

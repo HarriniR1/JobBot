@@ -407,10 +407,12 @@ def action_cap(targets: dict, ats: str) -> int:
 
 # ── prepare ──────────────────────────────────────────────────────────────────
 
-def _regions(claim: dict) -> list[str]:
+def _regions(claim: dict, profile: dict | None = None) -> list[str]:
+    """Work-authorization regions to state in the packet: the claim's regions that the profile describes, else every
+    region the profile describes."""
+    known = [str(r).lower() for r in ((profile or {}).get("work_authorization") or {})] or ["us", "europe"]
     regs = [r.strip().lower() for r in str(claim.get("region") or "").split(",") if r.strip()]
-    regs = [r for r in regs if r in ("us", "europe")]
-    return regs or ["us", "europe"]
+    return [r for r in regs if r in known] or known
 
 
 def _kv(d: dict) -> str:
@@ -502,7 +504,8 @@ def form_facts(profile: dict, regions: list[str]) -> list[str]:
     facts.append(f"Remote preference: {profile.get('remote_preference', '')}")
     wa = profile.get("work_authorization") or {}
     for reg in regions:
-        facts.append(f"Work authorization ({reg}): " + _kv(wa.get(reg) or {}))
+        if isinstance(wa.get(reg), dict):
+            facts.append(f"Work authorization ({reg}): " + _kv(wa[reg]))
     eeo = profile.get("eeo") or {}
     for key in ("gender", "race", "hispanic or latino", "veteran", "disability"):
         val = str(eeo.get(key.split()[0], "decline")).strip()
@@ -517,7 +520,7 @@ def form_facts(profile: dict, regions: list[str]) -> list[str]:
 def build_packet(claim: dict, profile: dict, bank: str, resume: Path, cover: Path | None, dry: bool,
                  auto_submit: bool, cap: int = MAX_ACTIONS, tenant_line: str = "",
                  roles: list[dict] | None = None) -> str:
-    regions = _regions(claim)
+    regions = _regions(claim, profile)
     L = ["# Apply packet", "", "## Job",
          f"- Job key (copy exactly into result.json and APPLY_RESULT): {one_line(claim.get('job_key'))}",
          f"- Company: {one_line(claim.get('company'))}", f"- Title: {one_line(claim.get('title'))}",

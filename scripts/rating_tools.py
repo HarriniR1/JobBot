@@ -182,13 +182,19 @@ def build_brief(profile: dict, master: dict, variants: dict, targets: dict) -> s
     for e in profile.get("education", []):
         L.append(f"- {e.get('degree', '')} {e.get('field', '')}, {e.get('school', '')} "
                  f"({e.get('start', '')} to {e.get('end', '')})")
-    wa = profile.get("work_authorization", {})
-    us, eu = wa.get("us", {}), wa.get("europe", {})
+    wa = profile.get("work_authorization", {}) or {}
     L += ["", "## Work authorization"]
-    L.append(f"- US: authorized={us.get('authorized')}, needs sponsorship now={us.get('needs_sponsorship_now')}, "
-             f"later={us.get('needs_sponsorship_later')}, citizenship={us.get('citizenship', '')}")
-    L.append(f"- Europe: authorized={eu.get('authorized')}, needs sponsorship={eu.get('needs_sponsorship')}. "
-             f"{eu.get('note', '')}")
+    for region, entry in wa.items():
+        entry = entry or {}
+        parts = [f"authorized={entry.get('authorized')}"]
+        for k, label in (("needs_sponsorship_now", "needs sponsorship now"),
+                         ("needs_sponsorship_later", "later"), ("needs_sponsorship", "needs sponsorship")):
+            if k in entry:
+                parts.append(f"{label}={entry.get(k)}")
+        if entry.get("citizenship"):
+            parts.append(f"citizenship={entry['citizenship']}")
+        L.append(f"- {str(region).upper() if len(str(region)) <= 3 else str(region).title()}: {', '.join(parts)}."
+                 + (f" {entry['note']}" if entry.get("note") else ""))
     facts = profile.get("scoring_facts") or []
     if facts:
         L += ["", "## Experience level and limits (scoring facts)"] + [f"- {f}" for f in facts]

@@ -156,9 +156,12 @@ def load_profile() -> dict:
     wa = data["work_authorization"]
     if not isinstance(wa, dict):
         raise CandidateError("profile.yaml: work_authorization must be a mapping")
-    for region in ("us", "europe"):
-        if not isinstance(wa.get(region), dict):
-            raise CandidateError(f"profile.yaml: work_authorization.{region} is required")
+    if not wa:
+        raise CandidateError("profile.yaml: work_authorization needs at least one region (e.g. us)")
+    for region, entry in wa.items():
+        if not isinstance(region, str) or not isinstance(entry, dict):
+            raise CandidateError(f"profile.yaml: work_authorization.{region} must be a mapping "
+                                 "(authorized, needs_sponsorship_now, needs_sponsorship_later, ...)")
     _check_profile_extras(data)
     data.setdefault("links", {})
     eeo = data.setdefault("eeo", {})
@@ -168,6 +171,17 @@ def load_profile() -> dict:
     if not isinstance(sal, dict) or "text" not in sal:
         raise CandidateError("profile.yaml: salary_answer needs a text field")
     return data
+
+
+def needs_sponsorship(profile: dict, region: str | None = None) -> bool:
+    """True when the candidate needs (now or later) visa sponsorship to work in `region` (any region when None).
+    A region missing from work_authorization counts as needing sponsorship only when it is asked about by name."""
+    wa = profile.get("work_authorization") or {}
+    entries = [wa.get(region)] if region else list(wa.values())
+    if region and not isinstance(wa.get(region), dict):
+        return True
+    return any(bool(e.get(k)) for e in entries if isinstance(e, dict)
+               for k in ("needs_sponsorship", "needs_sponsorship_now", "needs_sponsorship_later"))
 
 
 # ── master resume ────────────────────────────────────────────────────────────
