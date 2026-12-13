@@ -19,5 +19,15 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
-      - run: python -m pytest -q
+      - name: pytest
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -q -rfE --tb=short -p no:cacheprovider 2>&1 | tee pytest.log
+      - name: Report failures as annotations (readable without signing in)
+        if: failure()
+        shell: bash
+        run: |
+          grep -E "^(FAILED|ERROR) " pytest.log | head -40 | while IFS= read -r line; do echo "::error title=pytest::${line}"; done
+          grep -E "^E   " pytest.log | head -40 | while IFS= read -r line; do echo "::error title=assert::${line}"; done
       - run: ruff check .
