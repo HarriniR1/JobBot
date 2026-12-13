@@ -291,7 +291,11 @@ def main(argv: list[str] | None = None, sh=None, ensure=None) -> int:
         if ensure is None:
             from jobbot.sinks.sheet import ensure_tabs as ensure
         ensure(sh)
-    return run(args, sh)
+    try:
+        return run(args, sh)
+    except q.SheetNotSetUp as exc:  # a read-only command on a Sheet that has no tabs yet
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

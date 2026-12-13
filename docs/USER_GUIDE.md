@@ -108,13 +108,19 @@ git push
 ```
 Test locally first: `python job_bot.py --mode ats --dry-run` prints what it would add.
 
-### Step 8. Check your files (CLAUDE CAN HELP)
+### Step 8. Run the scraper once (YOU)
+A brand-new Sheet has no tabs. The first scraper run creates them (Jobs, Archive, Runs and the rest). On GitHub open
+**Actions > the scraper workflow > Run workflow**, or run `python job_bot.py --mode ats` on your computer. Then open
+your Google Sheet and check that a **Jobs** tab exists (it fills with rows as jobs are found). Until then the
+dashboard and `python -m scripts.sheet ...` commands say "Sheet not set up yet: run the scraper once".
+
+### Step 9. Check your files (CLAUDE CAN HELP)
 ```
 python -c "from jobbot import candidate; candidate.load_master(); candidate.load_profile()"
 ```
 No output means the files are valid. A message names the exact problem to fix.
 
-### Step 9. Schedule the daily rating (YOU run it; it asks Windows for permission)
+### Step 10. Schedule the daily rating (YOU run it; it asks Windows for permission)
 ```
 powershell -ExecutionPolicy Bypass -File scripts\install_tasks.ps1
 ```
@@ -122,7 +128,7 @@ This registers Windows tasks that run the rating (daily 06:30), contacts, and we
 Try one rehearsal that writes nothing: `powershell -ExecutionPolicy Bypass -File scripts\run_rating.ps1 -Dry`.
 To remove the tasks later add `-Uninstall`. Details: `scripts\README_scheduling.md`.
 
-### Step 10. Start the dashboard
+### Step 11. Start the dashboard
 ```
 python -m scripts.dashboard serve
 ```
@@ -203,7 +209,8 @@ After changing `config/search.yaml` run `python -m pytest -q` (it checks the fil
 | Symptom | What to do |
 |---|---|
 | `config/search.yaml: ... must be a list` | A list is missing or indented wrongly; the message names it. Restore from git: `git checkout config/search.yaml` |
-| `candidate/...: missing ...` | Run the Step 8 check; fix the file it names |
+| `candidate/...: missing ...` | Run the Step 9 check; fix the file it names |
+| "Sheet not set up yet" | The Sheet has no tabs: do Step 8 (run the scraper once) and check the Jobs tab appears |
 | Sheet stays empty | Confirm the Sheet is shared with the service account as Editor, the secrets exist, and Actions are enabled; open the Actions tab for the red run's log |
 | Scraper adds nothing | Your titles or filters are too strict: run `python job_bot.py --mode ats --dry-run`, loosen `domain_prefix` / `exclude_title_terms` |
 | Rating did nothing | Check `logs\rating-<date>.log`; make sure no other Claude Code window was open; a usage-limit error resumes next run |

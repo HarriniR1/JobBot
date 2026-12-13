@@ -184,10 +184,18 @@ def open_tab(sh, title: str) -> Tab | None:
     return None
 
 
+class SheetNotSetUp(RuntimeError):
+    """A tab the Sheet should have is missing: a fresh Sheet gets its tabs when the scraper runs once."""
+
+
+NOT_SET_UP_MESSAGE = ("Sheet not set up yet: run the scraper once (GitHub Actions > Run workflow, or "
+                      "`python job_bot.py --mode ats`) so it creates the tabs, then try again.")
+
+
 def need_tab(sh, title: str) -> Tab:
     tab = open_tab(sh, title)
     if tab is None:
-        raise RuntimeError(f"tab {title} is missing; run the scraper once (ensure_tabs)")
+        raise SheetNotSetUp(f"{NOT_SET_UP_MESSAGE} (tab {title} is missing)")
     return tab
 
 

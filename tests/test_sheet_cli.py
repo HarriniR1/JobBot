@@ -809,3 +809,13 @@ def test_claim_skip_workday_without_account(tmp_path):
     assert got["job_key"] == "acct"
     assert q.claim(sh, "workday", False, skip_workday_without_account=True, **kw) is None
     assert sh.jobs()["noacct"]["status"] == "ready"
+
+
+def test_read_only_command_on_fresh_sheet_is_friendly(capsys):
+    class Bare:
+        def worksheets(self):
+            return []
+
+    assert cli.main(["hot"], sh=Bare()) == 2
+    err = capsys.readouterr().err
+    assert "Sheet not set up yet" in err and "run the scraper once" in err
