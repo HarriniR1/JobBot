@@ -527,7 +527,19 @@ def work_history(roles: list[dict], descriptions: dict | None = None) -> list[st
     return out
 
 
-FORM_SKILLS_MAX = 15  # a Workday skill takes about 3 actions
+FORM_SKILLS_MAX = 10  # a Workday skill takes 2-3 actions
+
+
+def pick_form_skills(skills: list[str], claim: dict, n: int = FORM_SKILLS_MAX) -> list[str]:
+    """Up to `n` of Rish's form skills: the ones the posting names (title, must-haves, nice-to-haves) first, in
+    profile order, then the top of the profile list."""
+    text = " ".join(str(claim.get(k) or "") for k in ("title", "must_haves", "nice_to_haves")).lower()
+
+    def named(skill: str) -> bool:
+        return bool(re.search(rf"(?<![\w+]){re.escape(skill.lower())}(?![\w+])", text))
+
+    hits = [x for x in skills if named(x)]
+    return (hits + [x for x in skills if x not in hits])[:n]
 
 
 def form_facts(profile: dict, regions: list[str]) -> list[str]:
@@ -596,10 +608,10 @@ def build_packet(claim: dict, profile: dict, bank: str, resume: Path, cover: Pat
          "## Allowed domains (check-url enforces this)"]
     L += [f"- {d}" for d in allowed_domains(str(claim.get("url", "")), str(claim.get("ats", "")))]
     L += ["", "## Form facts"] + [f"- {f}" for f in form_facts(profile, regions)]
-    skills = [one_line(x) for x in profile.get("form_skills") or [] if str(x).strip()]
+    skills = pick_form_skills([one_line(x) for x in profile.get("form_skills") or [] if str(x).strip()], claim)
     if skills:
-        L += ["", f"## Skills (a \"Skills\" field: add the first {FORM_SKILLS_MAX} in this order, picking the exact or "
-              "closest same-meaning option; skip any with no match)", "", ", ".join(skills)]
+        L += ["", "## Skills (a \"Skills\" field: add these, in this order, picking the exact or closest same-meaning "
+              "option; skip any with no match; add no others)", "", ", ".join(skills)]
     history = work_history(roles or [], profile.get("role_descriptions") or {})
     if history:
         L += ["", "## Work experience (a \"My Experience\" page: add one entry per block, fields in this order)", ""]

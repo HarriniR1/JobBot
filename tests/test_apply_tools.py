@@ -650,3 +650,12 @@ def test_packet_languages_skills_and_field_fallback(tmp_path):
            " Science" in text
     assert "Language: English, proficiency Native / Fluent" in text and "Preferred contact method: Mobile phone" in text
     assert "## Skills" in text and "Python, Machine Learning" in text
+
+
+
+def test_pick_form_skills_prefers_posting_terms():
+    skills = ["Python", "SQL", "Machine Learning", "React", "Kafka", "C++", "Go"]
+    claim = {"title": "ML Engineer", "must_haves": "Kafka | React", "nice_to_haves": "c++"}
+    assert at.pick_form_skills(skills, claim, 4) == ["React", "Kafka", "C++", "Python"]
+    assert at.pick_form_skills(skills, {}, 3) == ["Python", "SQL", "Machine Learning"]
+    assert at.pick_form_skills(skills, {"must_haves": "Golang, Django"}, 2) == ["Python", "SQL"]  # no partial words

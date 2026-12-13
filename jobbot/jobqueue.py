@@ -925,7 +925,7 @@ def pick_claim(rows: list[dict], ats: str | None, counts: dict[str, int], cap: i
 
 
 CLAIM_FIELDS = ("job_key", "url", "ats", "apply_channel", "resume_file", "cover_letter_file", "fit_notes",
-                "company", "title", "region")
+                "company", "title", "region", "must_haves", "nice_to_haves")
 
 
 NOTE_SEP = " | "
