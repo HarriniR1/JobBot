@@ -33,6 +33,9 @@ $ErrorActionPreference = 'Stop'
 $Repo = Split-Path -Parent $PSScriptRoot
 Set-Location $Repo
 $env:PYTHONUTF8 = '1'
+# Sessions can run in parallel: each gets its own work/apply/current-<id>.json and claim-<id>.json (guard_helpers.session_file),
+# so one session's prepare never repoints another session's guard. The hook and every tool call inherit this.
+$env:JOBBOT_APPLY_SESSION = 's{0}-{1}' -f (Get-Date -Format 'yyyyMMddHHmmss'), $PID
 
 # prepare compiles resumes with tectonic, which the user guide installs in ~/.jobbot/bin (same as run_rating.ps1)
 $tectonicDir = Join-Path $HOME '.jobbot\bin'

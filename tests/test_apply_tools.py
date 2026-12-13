@@ -99,6 +99,19 @@ def test_prepare_writes_packet_and_claim(tmp_path, capsys):
     assert len(text.splitlines()) <= 250
 
 
+def test_prepare_with_session_reads_and_writes_session_files(tmp_path, capsys, monkeypatch):
+    make_pdf(tmp_path / "resumes" / "a.pdf")
+    cf = claim_file(tmp_path)
+    apply = tmp_path / "work" / "apply"
+    apply.mkdir(parents=True)
+    (apply / "claim-s7.json").write_text(cf.read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setenv("JOBBOT_APPLY_SESSION", "s7")
+    assert run(tmp_path, "prepare", str(apply / "claim.json"), "--allow-example", "--dry-run") == 0
+    capsys.readouterr()
+    assert json.loads((apply / "current-s7.json").read_text(encoding="utf-8"))["job_key"] == "gh:123"
+    assert not (apply / "current.json").exists()
+
+
 def test_prepare_unknown_region_lists_both_and_auto_submit(tmp_path):
     make_pdf(tmp_path / "resumes" / "a.pdf")
     cf = claim_file(tmp_path, region="")

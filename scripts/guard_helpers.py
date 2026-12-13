@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import ipaddress
 import json
+import os
 import re
 import shutil
 from datetime import UTC, datetime
@@ -32,6 +33,43 @@ def safe_key(job_key: str) -> str:
     raw = str(job_key or "job")
     prefix = re.sub(r"[^A-Za-z0-9\-_.]", "", raw)[:40].strip(".") or "job"
     return f"{prefix}_{hashlib.sha1(raw.encode('utf-8')).hexdigest()[:8]}"
+
+
+# ── per-session files ────────────────────────────────────────────────────────
+# Apply sessions can run in parallel. Each one (scripts/apply_session.ps1) sets JOBBOT_APPLY_SESSION, and the
+# shared scratch files work/apply/current.json and work/apply/claim.json become current-<id>.json and
+# claim-<id>.json, so one session's prepare never repoints another session's guard. Unset: the shared names.
+
+SESSION_ENV = "JOBBOT_APPLY_SESSION"
+_SESSION_RE = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+SESSION_FILES = ("current.json", "claim.json")
+
+
+def session_id() -> str:
+    """This apply session's id, or "" (unset or not a plain token: fall back to the shared files)."""
+    sid = os.environ.get(SESSION_ENV, "").strip()
+    return sid if _SESSION_RE.match(sid) else ""
+
+
+def _session_name(name: str) -> str:
+    sid = session_id()
+    if not sid or name not in SESSION_FILES:
+        return name
+    p = Path(name)
+    return f"{p.stem}-{sid}{p.suffix}"
+
+
+def session_file(work: Path, name: str) -> Path:
+    """work/apply/<name>, or this session's copy of it (current.json -> current-<id>.json)."""
+    return work / "apply" / _session_name(name)
+
+
+def session_path(path: Path) -> Path:
+    """Maps a path to work/apply/claim.json or current.json onto this session's copy; any other path is unchanged."""
+    p = Path(path)
+    if p.parent.name == "apply" and p.parent.parent.name == "work":
+        return p.with_name(_session_name(p.name))
+    return p
 
 
 # ── URL allow-list ───────────────────────────────────────────────────────────

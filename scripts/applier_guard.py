@@ -18,6 +18,7 @@ from scripts.guard_helpers import (
     count_action,
     guard_dir,
     safe_key,
+    session_file,
     url_allowed,
     waiting_for_go,
 )
@@ -69,9 +70,9 @@ def _resolve(raw: str, root: Path) -> Path:
 
 
 def load_current(work: Path) -> dict:
-    f = work / "apply" / "current.json"
+    f = session_file(work, "current.json")
     if not f.is_file():
-        raise ValueError("no current job: work/apply/current.json is missing (run apply_tools prepare)")
+        raise ValueError(f"no current job: work/apply/{f.name} is missing (run apply_tools prepare)")
     cur = json.loads(f.read_text(encoding="utf-8"))
     if not isinstance(cur, dict) or not all(k in cur for k in ("job_key", "dir", "resume", "job_url", "action_cap")):
         raise ValueError("current.json is malformed")

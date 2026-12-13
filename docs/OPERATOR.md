@@ -72,7 +72,8 @@ Control): `powershell -ExecutionPolicy Bypass -File scripts\apply_session.ps1 -N
 [-Unattended]`. It opens a new terminal running `claude "/apply-batch ..." --model sonnet --chrome --remote-control
 "JobBot apply <date>" --permission-mode default --allowedTools <list>`. From an auto-mode chat, start it with
 `Start-Process powershell -ArgumentList '-NoExit -ExecutionPolicy Bypass -File "<repo>\scripts\apply_session.ps1" ...'`
-(quote the path: it has a space). Why a separate window: the auto-mode classifier blocks Submit clicks in a chat, and
+(quote the path: it has a space). Sessions can run in parallel: each sets `JOBBOT_APPLY_SESSION`, so its `work/apply/current-<id>.json`
+and `claim-<id>.json` are its own (start them a minute or two apart; they share the Sheet). Why a separate window: the auto-mode classifier blocks Submit clicks in a chat, and
 the guard hook, not the classifier, is the submit gate there.
 - Flow per job: `sheet claim` → `sheet alive` (closed posting → expired, skip) → `sheet resume-check` (outdated resume →
   release, `/retailor`, claim again) → `apply_tools prepare` (packet) → applier fills → stops `awaiting_go` with

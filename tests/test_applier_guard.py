@@ -150,7 +150,38 @@ def test_subprocess_missing_current(tmp_path):
 
 def test_prepare_writes_current():
     text = (ROOT / "scripts" / "apply_tools.py").read_text(encoding="utf-8")
-    assert '"apply" / "current.json"' in text
+    assert 'session_file(work, "current.json")' in text
+
+
+def test_session_file_names(tmp_path, monkeypatch):
+    from scripts.guard_helpers import session_file, session_path
+    w = tmp_path / "work"
+    assert session_file(w, "current.json") == w / "apply" / "current.json"
+    monkeypatch.setenv("JOBBOT_APPLY_SESSION", "s1-42")
+    assert session_file(w, "current.json") == w / "apply" / "current-s1-42.json"
+    assert session_path(w / "apply" / "claim.json") == w / "apply" / "claim-s1-42.json"
+    assert session_path(Path("work/apply/claim.json")) == Path("work/apply/claim-s1-42.json")
+    assert session_path(w / "apply" / "acme_1" / "claim.json") == w / "apply" / "acme_1" / "claim.json"  # per-job
+    assert session_path(w / "ratings.jsonl") == w / "ratings.jsonl"
+    monkeypatch.setenv("JOBBOT_APPLY_SESSION", "../evil")  # not a plain token: shared names
+    assert session_file(w, "current.json") == w / "apply" / "current.json"
+
+
+def test_parallel_sessions_each_guard_their_own_job(work, monkeypatch):
+    """Two sessions at once: session B's prepare must not repoint session A's guard (the Ncino/Tacit Labs bug)."""
+    shared = json.loads((work / "apply" / "current.json").read_text(encoding="utf-8"))
+    for sid, name, url in (("a", "acme_1", JOB), ("b", "beta_2", "https://careers.betacorp.com/2")):
+        (work / "apply" / name).mkdir(exist_ok=True)
+        cur = {**shared, "job_key": name, "dir": f"work/apply/{name}", "job_url": url, "ats": "x"}
+        (work / "apply" / f"current-{sid}.json").write_text(json.dumps(cur), encoding="utf-8")
+    (work / "apply" / "current.json").unlink()
+    for sid, mine, other in (("a", "acme_1", "beta_2"), ("b", "beta_2", "acme_1")):
+        monkeypatch.setenv("JOBBOT_APPLY_SESSION", sid)
+        assert ok(work, "Write", file_path=str(work / "apply" / mine / "result.json"), content="{}")
+        assert not ok(work, "Write", file_path=str(work / "apply" / other / "result.json"), content="{}")
+    monkeypatch.setenv("JOBBOT_APPLY_SESSION", "a")
+    assert ok(work, CH + "navigate", url=JOB)
+    assert not ok(work, CH + "navigate", url="https://careers.betacorp.com/2")
 
 
 def test_handback_allowed_and_check_url_accepts_raw_job_key(work):

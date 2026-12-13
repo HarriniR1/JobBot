@@ -39,6 +39,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from jobbot import jobqueue as q  # noqa: E402
+from scripts.guard_helpers import session_path  # noqa: E402
 
 WORK = q.ROOT / "work"
 
@@ -188,6 +189,7 @@ def run(args, sh) -> int:
             print("null")
             return 3
         if args.out:
+            args.out = session_path(args.out)  # work/apply/claim.json -> this apply session's claim-<id>.json
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(json.dumps(row, ensure_ascii=False, indent=2), encoding="utf-8")
         _emit(row)

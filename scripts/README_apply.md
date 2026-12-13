@@ -148,7 +148,7 @@ duration proxy). The "JobBot Weekly Audit" task (Sunday 10:00, `scripts/run_audi
 
 ## Applier guard hook
 `.claude/agents/applier.md` runs `python -m scripts.applier_guard` as a PreToolUse hook while the applier is active.
-`apply_tools prepare` writes `work/apply/current.json` (job dir, resume/cover paths, job URL, ATS, action cap). The guard
+`apply_tools prepare` writes `work/apply/current.json` (`current-<id>.json` when `JOBBOT_APPLY_SESSION` is set, as `apply_session.ps1` does, so parallel sessions never share it; `claim.json` likewise) (job dir, resume/cover paths, job URL, ATS, action cap). The guard
 fails closed (exit 2) and enforces: only single `apply_tools` (check-url, presubmit, check, account-wall) or
 `sheet add-question` commands with no chaining or redirection; Read only inside the current job dir, Write/Edit only that dir's `result.json`;
 browser URLs through `url_allowed`; `file_upload` only of the packet's resume/cover; the action cap. The go gate (`awaiting.json`/`go.ok`) and the action counter (`actions.count`) live in

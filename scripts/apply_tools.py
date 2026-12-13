@@ -54,6 +54,8 @@ from scripts.guard_helpers import (  # noqa: E402,F401 - re-exported: other modu
     record_go,
     registrable,
     reset_guard,
+    session_file,
+    session_path,
     stamp_awaiting,
     url_allowed,
 )
@@ -558,6 +560,7 @@ def cmd_prepare(claim_path: Path, work: Path, root: Path, dry: bool, allow_examp
 
     if allow_example and not dry:
         raise ToolError("--allow-example is only valid together with --dry-run")
+    claim_path = session_path(claim_path)  # work/apply/claim.json -> this session's claim-<id>.json
     claim = _read_json(claim_path, "claim file")
     if not isinstance(claim, dict) or not str(claim.get("job_key", "")).strip():
         raise ToolError(f"{claim_path}: claim must be an object with a job_key")
@@ -606,7 +609,7 @@ def cmd_prepare(claim_path: Path, work: Path, root: Path, dry: bool, allow_examp
     current = {"job_key": claim["job_key"], "dir": posix_rel(out, root), "resume": str(Path(resume_path).resolve()),
                "cover": str(Path(cover).resolve()) if cover else "", "job_url": str(claim.get("url", "")),
                "ats": ats, "action_cap": cap, "mode": "dry" if dry else "live", "auto_submit": auto}
-    (work / "apply" / "current.json").write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
+    session_file(work, "current.json").write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
     return {"job_key": claim["job_key"], "packet": posix_rel(packet, root), "resume": str(resume_path),
             "auto_submit": auto, "action_cap": cap, "dir": posix_rel(out, root)}
 
@@ -770,7 +773,7 @@ def cmd_presubmit(result_path: Path, work: Path, packet: Path | None = None) -> 
 def _needs_go(work: Path, dir_name: str, res: dict, checks: dict) -> bool:
     """The applier is at the end of the form: lock its clicks until approve. Only a live auto-submit job whose
     checks all passed and that has no generated field is exempt (current.json is written by prepare only)."""
-    cur = _read_opt(work / "apply" / "current.json") or {}
+    cur = _read_opt(session_file(work, "current.json")) or {}
     if not cur.get("auto_submit") or cur.get("mode") == "dry" or guard_dir_name(cur) != dir_name:
         return True
     return not checks.get("pass") or any(f.get("source") == "generated" for f in res.get("fields", []))
