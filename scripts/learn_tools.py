@@ -33,7 +33,9 @@ MAX_ANSWER = 2000
 SENSITIVE_RE = re.compile(
     r"pass(word|code|phrase)|\bpin\b|social security|\bssn\b|\bsin\b|tax id|\btin\b|passport|driver.?s? licen[cs]e|"
     r"national id|date of birth|birth ?date|\bdob\b|bank|routing|account number|iban|swift|credit card|card number|"
-    r"\bcvv\b|security (question|answer)|mother.?s maiden|one.?time code|verification code", re.I)
+    r"\bcvv\b|security (question|answer)|mother.?s maiden|one.?time code|verification code|"
+    r"\bein\b|employer identification|\bni number|national insurance|(permit|visa) (number|no\b)|aadhaa?r|\bpan\b",
+    re.I)
 LONG_DIGITS_RE = re.compile(r"\d[\d\s-]{7,}\d")  # id-like numbers (phone numbers are allowed through the profile only)
 
 
@@ -44,8 +46,12 @@ class LearnError(Exception):
 def _sensitive(item: dict) -> str | None:
     if SENSITIVE_RE.search(item["question"]):
         return "sensitive field"
+    if SENSITIVE_RE.search(item["answer"]):
+        return "answer mentions a sensitive field"
     if LONG_DIGITS_RE.search(item["answer"]):
         return "looks like an id or account number"
+    if item["question"].lstrip().startswith("#") or item["answer"].lstrip().startswith("#"):
+        return "starts with # (would become a heading in the answer bank)"
     return None
 
 
@@ -122,6 +128,8 @@ def merge_into_bank(bank_text: str, items: list[dict]) -> tuple[str, int, int]:
     is appended under '## ...' with the answer (and the source note)."""
     text, added, replaced = bank_text.rstrip("\n") + "\n", 0, 0
     for it in items:
+        if it["question"].lstrip().startswith("#") or it["answer"].lstrip().startswith("#"):
+            raise LearnError(f"{it['question']!r}: a question or answer starting with # would corrupt the answer bank")
         m = _heading_re(it["question"]).search(text)
         if m:
             nxt = re.search(r"^## ", text[m.end():], re.M)

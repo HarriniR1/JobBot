@@ -73,3 +73,24 @@ def test_apply_writes_only_approved(tmp_path, monkeypatch, capsys):
     assert "compensation" not in text and "Password" not in text
     assert lt.main(["propose", str(p)]) == 0
     assert p.with_suffix(".review.md").is_file()
+
+
+@pytest.mark.parametrize("question", ["EIN", "National Insurance number", "NI number", "Work permit number",
+                                      "Visa number", "Aadhaar", "PAN", "SIN", "Tax ID"])
+def test_non_us_id_labels_are_not_learned(tmp_path, question):
+    keep, dropped, _ = lt.review(lt.load_proposal(proposal(tmp_path, [
+        {"question": question, "answer": "on file", "kind": "new"}])))
+    assert not keep and dropped
+
+
+def test_answers_are_scanned_and_headings_rejected(tmp_path):
+    items = [
+        {"question": "Anything else?", "answer": "My passport is X", "kind": "new"},
+        {"question": "Notes", "answer": "# Injected heading", "kind": "new"},
+        {"question": "# Heading question", "answer": "fine", "kind": "new"},
+        {"question": "Preferred contact method", "answer": "Email", "kind": "new"},
+    ]
+    keep, dropped, _ = lt.review(lt.load_proposal(proposal(tmp_path, items)))
+    assert [k["question"] for k in keep] == ["Preferred contact method"] and len(dropped) == 3
+    with pytest.raises(lt.LearnError):
+        lt.merge_into_bank("# Bank\n", [{"question": "Q", "answer": "# H", "kind": "new"}])
