@@ -8,6 +8,7 @@ by header name, so a stage never rewrites cells it doesn't own.
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import secrets
@@ -47,11 +48,6 @@ SKIP_ARCHIVE_DAYS = 3   # skip/expired rows: dedup reads Archive's job_keys, so 
 DELETE_BATCH = 100
 CLAIM_POOL = 30
 NO_TEXT_GRACE_DAYS = 5
-DEFAULT_PRESCORE_TERMS = [
-    "llm", "large language model", "agent", "agentic", "rag", "retrieval", "python", "machine learning", "ml",
-    "nlp", "evaluation", "evals", "pytorch", "langchain", "data pipeline", "sql", "generative ai", "genai",
-    "transformer", "fine-tuning", "prompt",
-]
 PRESCORE_SATURATION = 8.0
 POSSIBLE_SUBMIT = "possible submit before crash; check"
 JD_CAP = 2400
@@ -307,10 +303,29 @@ def tier_score(row: dict, targets: dict) -> float:
     return {"list": 0.6, "size": 0.5}.get(match, 0.4)
 
 
-CONSULTING_NAME_RE = re.compile(
-    r"\b(consulting|consultants?|consultancy|staffing|infotech|solutions,? inc|technologies,? llc)\b", re.I)
-CONSULTING_DESC_RE = re.compile(
-    r"\b(our client|c2c|corp[- ]to[- ]corp|contract[- ]to[- ]hire|w-?2 only|staffing)\b", re.I)
+# Small consulting/staffing shops are ranked lower. Override with targets.yaml `consulting_name_terms` /
+# `consulting_desc_terms` (plain phrases, matched as whole words; [] turns that half off).
+DEFAULT_CONSULTING_NAME_TERMS = [
+    "consulting", "consultant", "consultants", "consultancy", "staffing", "infotech", "solutions inc",
+    "solutions, inc", "technologies llc", "technologies, llc",
+]
+DEFAULT_CONSULTING_DESC_TERMS = [
+    "our client", "c2c", "corp-to-corp", "corp to corp", "contract-to-hire", "contract to hire", "w2 only", "w-2 only",
+    "staffing",
+]
+
+
+@functools.lru_cache(maxsize=16)
+def _terms_re(terms: tuple[str, ...]) -> re.Pattern | None:
+    if not terms:
+        return None
+    return re.compile(r"(?<!\w)(?:" + "|".join(re.escape(t) for t in terms) + r")(?!\w)", re.I)
+
+
+def _consulting_re(targets: dict | None, key: str, default: list[str]) -> re.Pattern | None:
+    value = (targets or {}).get(key)
+    terms = default if value is None else [str(t).strip() for t in value if str(t).strip()]
+    return _terms_re(tuple(terms))
 
 
 def looks_consulting(row: dict, targets: dict | None = None) -> bool:
@@ -322,8 +337,10 @@ def looks_consulting(row: dict, targets: dict | None = None) -> bool:
     over = {str(k).strip().lower() for k in ((targets or {}).get("company_tiers") or {})}
     if str(row.get("company", "")).strip().lower() in over:
         return False
-    return bool(CONSULTING_NAME_RE.search(str(row.get("company", "")))
-                or CONSULTING_DESC_RE.search(str(row.get("description", ""))))
+    name_re = _consulting_re(targets, "consulting_name_terms", DEFAULT_CONSULTING_NAME_TERMS)
+    desc_re = _consulting_re(targets, "consulting_desc_terms", DEFAULT_CONSULTING_DESC_TERMS)
+    return bool((name_re and name_re.search(str(row.get("company", ""))))
+                or (desc_re and desc_re.search(str(row.get("description", "")))))
 
 
 def priority(fit10: float, row: dict, targets: dict, at: datetime | None = None) -> float:
@@ -339,27 +356,31 @@ def priority(fit10: float, row: dict, targets: dict, at: datetime | None = None)
     return round(max(total, 0.0), 4)
 
 
-NOISY_TERMS = {"rest", "api", "git", "containers", "temporal", "probing", "citations", "grounding", "react",
-               "clip", "tf", "s3", "ec2", "cdc", "iam", "kms"}
+# Skill names/aliases that are too generic to count as keyword hits. Override with targets.yaml `prescore_ignore_terms`.
+DEFAULT_PRESCORE_IGNORE = ["rest", "api", "git", "containers", "temporal", "probing", "citations", "grounding",
+                           "react", "clip", "tf", "s3", "ec2", "cdc", "iam", "kms"]
 
 
 def prescore_terms(targets: dict) -> list[str]:
-    """targets `prescore_terms` if set; else the built-in list plus the candidate's skill names and aliases
-    (resume_master + supplement; very short or generic ones dropped). Built-ins alone without candidate files."""
+    """targets `prescore_terms` if set; else the candidate's own skill names and aliases (resume_master + supplement;
+    very short or generic ones dropped). Empty when neither exists: the keyword pre-score is then switched off
+    (see `keyword_score` use in `export_new`), so no field is penalized by a built-in list."""
     terms = [str(t) for t in (targets.get("prescore_terms") or []) if str(t).strip()]
     if terms:
         return terms
-    found = list(DEFAULT_PRESCORE_TERMS)
+    found: list[str] = []
     try:
         from jobbot import candidate
 
         for sk in candidate.load_master().get("skills", []):
             found += [sk.get("name", ""), *(sk.get("aliases") or [])]
-    except Exception:  # noqa: BLE001 - no candidate files (tests, fresh checkout): built-ins only
+    except Exception:  # noqa: BLE001 - no candidate files (tests, fresh checkout): no terms
         pass
+    ignore = {str(t).strip().lower() for t in (targets.get("prescore_ignore_terms")
+                                                if targets.get("prescore_ignore_terms") is not None
+                                                else DEFAULT_PRESCORE_IGNORE)}
     clean = (str(x).strip() for x in found)
-    keep = set(DEFAULT_PRESCORE_TERMS)
-    return [t for t in dict.fromkeys(clean) if t in keep or (len(t) > 2 and t.lower() not in NOISY_TERMS)]
+    return [t for t in dict.fromkeys(clean) if len(t) > 2 and t.lower() not in ignore]
 
 
 def keyword_score(row: dict, terms) -> float:
@@ -567,7 +588,7 @@ def export_new(sh, max_n: int, out: Path, dry_run: bool, targets: dict | None = 
                     no_text_deferred += 1
                     continue
                 reason = "no posting text"
-            elif keyword_score(r, terms) < prescore_min:
+            elif terms and keyword_score(r, terms) < prescore_min:
                 reason = "low keyword match"
         if reason:
             skipped[r["job_key"]] = reason

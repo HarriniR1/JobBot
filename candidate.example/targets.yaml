@@ -11,7 +11,13 @@ reword_enabled: false
 manual_top_n: 5
 min_fit_ready: 6               # fit below this stays `rated`: never ready, manual top-N, tailored or referral-tagged
 prescore_min: 0.15             # keyword pre-score (0..1) below this skips a row with a description ("low keyword match")
-prescore_terms: []             # empty = your skill names and aliases from resume_master/supplement plus a built-in AI/ML list; outside tech list your own, e.g. ["telemetry", "patient"]
+# Keywords counted by the pre-score. Empty = your own skill names/aliases from resume_master/supplement (and the
+# check is off if you have none). Replace with your field's words, e.g. a nurse: ["telemetry", "patient", "triage"].
+prescore_terms: [llm, large language model, agent, agentic, rag, retrieval, python, machine learning, ml, nlp,
+  evaluation, evals, pytorch, langchain, data pipeline, sql, generative ai, genai, transformer, fine-tuning, prompt]
+# Optional (leave out for the built-ins): consulting_name_terms / consulting_desc_terms (company-name and posting words
+# that mark a staffing or consulting shop, ranked lower; [] turns it off), prescore_ignore_terms (skill names too
+# generic to count as keyword hits).
 fresh_max_per_run: 10          # cap for a `/rate-jobs fresh` run (rows posted in the last 24h)
 hot_min_fit: 7                 # fit at or above this, posted within hot_max_age_hours: marked hot (claimed first, phone push)
 hot_max_age_hours: 48

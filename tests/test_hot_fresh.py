@@ -63,7 +63,7 @@ def test_keyword_score_whole_word_title_double_and_saturating():
 
 def test_prescore_terms_from_targets_and_builtin_fallback():
     assert q.prescore_terms({"prescore_terms": ["foo"]}) == ["foo"]
-    assert "llm" in q.prescore_terms({})
+    assert q.prescore_terms({}) == []  # no candidate skills here, no built-in list: prescoring is off
 
 
 def test_export_skips_low_keyword_but_not_empty_description(tmp_path):
@@ -277,3 +277,20 @@ def test_run_rating_allows_notify_hot():
     text = (Path(__file__).resolve().parent.parent / "scripts" / "run_rating.ps1").read_text(encoding="utf-8")
     assert "'Bash(python -m scripts.notify hot*)'" in text and "'PowerShell(python -m scripts.notify hot*)'" in text
     assert "[switch]$Fresh" in text
+
+
+def test_prescore_terms_from_candidate_skills_and_off_when_none(monkeypatch):
+    from jobbot import candidate
+
+    monkeypatch.setattr(candidate, "load_master", lambda: {"skills": [
+        {"name": "IV insertion", "aliases": ["venipuncture", "git"]}, {"name": "CPR"}]})
+    assert q.prescore_terms({}) == ["IV insertion", "venipuncture", "CPR"]
+    assert "git" in q.prescore_terms({"prescore_ignore_terms": []})
+
+
+def test_consulting_terms_default_and_override():
+    row = {"company": "Acme Staffing", "description": "", "match_type": "unlisted"}
+    assert q.looks_consulting(row)
+    assert not q.looks_consulting(row, {"consulting_name_terms": ["recruiting"]})
+    assert q.looks_consulting({**row, "company": "Zed Recruiting"}, {"consulting_name_terms": ["recruiting"]})
+    assert not q.looks_consulting(row, {"consulting_name_terms": [], "consulting_desc_terms": []})

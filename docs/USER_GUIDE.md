@@ -175,7 +175,7 @@ Everything field-specific is in files you can edit. None of it requires code.
 | Resume layout | `templates/resume.tex.j2` | LaTeX template; change section order, fonts, header. Keep to one page |
 | Facts the scorer must respect | `scoring_facts` in `candidate/profile.yaml` | e.g. experience level, certifications held or missing, what is coursework only |
 | Form answers | `candidate/answer_bank.md`, `candidate/profile.yaml` | Work authorization, salary answer, how you heard, why this company |
-| Caps and thresholds | `candidate/targets.yaml` | Daily limits, pay floor, regions, `prescore_terms` (keywords your field uses) |
+| Caps and thresholds | `candidate/targets.yaml` | Daily limits, pay floor, regions, `prescore_terms` (keywords your field uses; empty = your own skill names), optional `consulting_name_terms` / `consulting_desc_terms` |
 
 **Search terms by example (registered nurse).** In `config/search.yaml`:
 - `keywords`: `["Registered Nurse", "RN", "Staff Nurse", "Clinical Nurse"]`

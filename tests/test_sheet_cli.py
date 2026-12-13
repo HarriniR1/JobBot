@@ -10,7 +10,12 @@ from jobbot.sinks import sheet as sink
 from scripts import sheet as cli
 
 NOW = datetime(2026, 6, 10, 12, 0, tzinfo=UTC)
-TARGETS = {**q.DEFAULTS, "blocklist": ["Evilcorp"], "prescore_terms": q.DEFAULT_PRESCORE_TERMS}
+AI_TERMS = [
+    "llm", "large language model", "agent", "agentic", "rag", "retrieval", "python", "machine learning", "ml",
+    "nlp", "evaluation", "evals", "pytorch", "langchain", "data pipeline", "sql", "generative ai", "genai",
+    "transformer", "fine-tuning", "prompt",
+]
+TARGETS = {**q.DEFAULTS, "blocklist": ["Evilcorp"], "prescore_terms": AI_TERMS}
 
 
 @pytest.fixture(autouse=True)

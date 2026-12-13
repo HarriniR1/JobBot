@@ -63,6 +63,7 @@ _NUMERIC = (
     "prescore_min", "fresh_max_per_run", "hot_min_fit", "hot_max_age_hours",
 )
 _LISTS = ("regions", "auto_submit_ats", "blocklist", "manual_companies", "prescore_terms")
+_OPTIONAL_TERM_LISTS = ("consulting_name_terms", "consulting_desc_terms", "prescore_ignore_terms")
 _DICTS = ("pay_floor_by_currency", "company_tiers", "weights", "hunter", "action_cap")
 
 
@@ -360,6 +361,10 @@ def load_targets() -> dict:
             raise CandidateError(f"targets.yaml: {key} must be a mapping")
     if not isinstance(out["reword_enabled"], bool):
         raise CandidateError("targets.yaml: reword_enabled must be true or false")
+    for key in _OPTIONAL_TERM_LISTS:  # optional: absent means the built-in default, [] switches the feature part off
+        value = out.get(key)
+        if value is not None and (not isinstance(value, list) or any(not isinstance(v, str) for v in value)):
+            raise CandidateError(f"targets.yaml: {key} must be a list of text")
     configured = configured_regions()
     if "regions" not in data:
         out["regions"] = list(configured)
