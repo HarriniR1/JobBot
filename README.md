@@ -3,6 +3,7 @@
 Finds new entry-level, full-time jobs in **your field** (set in `config/search.yaml`; it ships tuned for AI/ML/data/software) and appends them to a Google Sheet (the `Jobs` tab). Supabase remembers what was already scraped so nothing is added twice. Claude Code then rates each posting against your resume, tailors a one-page resume, and fills in applications in Chrome, stopping for your approval before every submit.
 
 - **New here?** Read [docs/USER_GUIDE.md](docs/USER_GUIDE.md) (no coding background needed), or open Claude Code in this folder and type `/setup`.
+- **International student?** JobBot can skip postings that refuse visa sponsorship and favor sponsors; see "International students" in the user guide.
 - **Operating or changing the repo:** [docs/OPERATOR.md](docs/OPERATOR.md) and `CLAUDE.md`.
 
 ## What runs where (GitHub Actions)
