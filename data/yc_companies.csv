@@ -1,5 +1,5 @@
 name,slug,website,batch,team_size,stage,industry,tags,regions,url
-10x Dental,10x-dental,https://www.10xdental.com/,Winter 2025,4,Early,Healthcare,,United States of America;America / Canada,https://www.ycombinator.com/companies/10x-dental
+10x Dental,10x-dental,https://www.10xdental.com/,Winter 2025,5,Early,Healthcare,,United States of America;America / Canada,https://www.ycombinator.com/companies/10x-dental
 10x Science,10x-science,https://10xscience.com,Winter 2026,5,Early,B2B,SaaS;B2B;Biotech;Healthcare;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/10x-science
 222,222,https://222.place,Winter 2023,28,Early,Consumer,Machine Learning;Marketplace;Consumer;Social;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/222
 83 Sciences,83-sciences,https://83sciences.ai,Summer 2026,3,Early,Industrials,Hard Tech;Advanced Materials;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/83-sciences
@@ -46,7 +46,7 @@ Alinea,alinea,https://alinea-invest.com/,Winter 2021,12,Growth,Fintech,Education
 Allia Health,allia-health,https://allia.health/,Summer 2026,3,Early,Healthcare,Healthcare;Mental Health;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/allia-health
 Allus AI,allus-ai,https://allus.ai,Fall 2025,6,Early,Industrials,Machine Learning;SaaS;Computer Vision;Manufacturing;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/allus-ai
 Almond,almond-2,https://almond.bot/,Spring 2025,6,Early,Industrials,Hardware;Robotics;Manufacturing;Automation;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/almond-2
-Alpaca,alpaca,https://alpaca.markets/,Winter 2019,150,Growth,Fintech,Developer Tools;Fintech;API;Investing;Infrastructure,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/alpaca
+Alpaca,alpaca,https://alpaca.markets/,Winter 2019,550,Growth,Fintech,Developer Tools;Fintech;API;Investing;Infrastructure,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/alpaca
 Alpha Vantage,alpha-vantage,https://www.alphavantage.co/,Summer 2018,25,Early,Fintech,Developer Tools;SaaS;Analytics;API;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/alpha-vantage
 Ambient.ai,ambient-ai,https://ambient.ai,Winter 2017,150,Growth,B2B,Computer Vision;Security;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/ambient-ai
 Amboras,amboras,https://amboras.com,Spring 2026,3,Early,B2B,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/amboras
@@ -123,7 +123,7 @@ authzed,authzed,https://authzed.com,Winter 2021,31,Growth,B2B,Developer Tools;Se
 Automat,automat,https://www.runautomat.com/,Winter 2023,,Growth,B2B,Documents;Developer Tools;Robotic Process Automation;Automation;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/automat
 Autonomous Technologies Group,autonomous-technologies-group,https://becomeautonomous.com/,Fall 2025,8,Early,Fintech,Consumer Finance;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/autonomous-technologies-group
 "Autoresearch, Inc.",autoresearch-inc,https://autoresearch.inc,Summer 2026,5,Early,B2B,Machine Learning;Reinforcement Learning;Infrastructure;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/autoresearch-inc
-Autosana,autosana,https://autosana.ai,Summer 2025,5,Early,B2B,Developer Tools;B2B;Enterprise Software;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/autosana
+Autosana,autosana,https://autosana.ai,Summer 2025,6,Early,B2B,Developer Tools;B2B;Enterprise Software;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/autosana
 Autostep,autostep,https://autostep.ai/,Spring 2026,1,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/autostep
 Autumn,autumn,https://useautumn.com,Summer 2025,5,Early,B2B,,United Kingdom;Europe,https://www.ycombinator.com/companies/autumn
 Autumn,autumn-ai,https://autumn.ai,Winter 2026,4,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/autumn-ai
@@ -134,6 +134,7 @@ AviaryAI,aviaryai,http://www.helloaviary.ai,Summer 2022,10,Early,Fintech,Fintech
 Aviator,aviator,https://aviator.co,Summer 2021,6,Early,B2B,Developer Tools;SaaS;B2B,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/aviator
 Avoca,avoca,https://www.avoca.ai/,Winter 2023,85,Growth,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/avoca
 Avora,avora,https://www.getavora.ai,Fall 2024,4,Early,Healthcare,,United States of America;America / Canada,https://www.ycombinator.com/companies/avora
+Avout,avout,https://www.avoutcapital.com,Fall 2026,2,Early,Fintech,Fintech;Hard Tech;Hardware;Data Science;Lending,United States of America;America / Canada,https://www.ycombinator.com/companies/avout
 Axel Travel,axel-travel,https://helloaxel.com/,Winter 2019,20,Early,Consumer,Travel,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/axel-travel
 Axiom,axiom,https://axiom.trade,Winter 2025,2,Early,Fintech,Fintech;Crypto / Web3;Consumer Finance;Trading,United States of America;America / Canada,https://www.ycombinator.com/companies/axiom
 Axle,axle,https://axle.insure,Summer 2022,20,Early,Fintech,Developer Tools;Fintech;B2B;Insurance;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/axle
@@ -142,8 +143,8 @@ Azalea Robotics Corporation,azalea-robotics-corporation,https://azalearobotics.c
 b12 Labs,b12-labs,https://b12-labs.com/,Summer 2025,3,Early,Healthcare,AI-powered Drug Discovery;Robotics,United States of America;America / Canada,https://www.ycombinator.com/companies/b12-labs
 Balance,getbalance,https://getbalance.ai,Winter 2026,20,Early,B2B,,United Kingdom;Europe,https://www.ycombinator.com/companies/getbalance
 Bayworks,bayworks,https://bayworks.app,Fall 2026,2,Early,Industrials,Robotics;B2B;AI;Automotive,United States of America;America / Canada,https://www.ycombinator.com/companies/bayworks
-Beacons,beacons,https://beacons.ai/,Summer 2019,25,Growth,Consumer,SaaS,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/beacons
 Beam,beam,https://beam.cloud,Winter 2022,5,Early,B2B,Developer Tools;Open Source;Cloud Computing;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/beam
+Before Health,before-health,https://before.co,Winter 2027,2,Early,Healthcare,Consumer Health Services;Biotech;Digital Health;Women's Health,United States of America;America / Canada,https://www.ycombinator.com/companies/before-health
 Beglaubigt.de,beglaubigtde,https://beglaubigt.de/en-us,Fall 2024,30,Early,B2B,,Germany;Europe,https://www.ycombinator.com/companies/beglaubigtde
 BeGo,be-go,http://www.bego.ai,Winter 2020,65,Early,B2B,Banking as a Service;Digital Freight Brokerage;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/be-go
 Bemlo,bemlo,https://www.bemlo.com/en,Winter 2022,13,Early,Healthcare,SaaS;B2B;Healthcare;Enterprise Software;AI,Sweden;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/bemlo
@@ -179,6 +180,7 @@ BotBuilt,botbuilt,https://www.botbuilt.com,Winter 2021,8,Growth,Industrials,Robo
 Boundary,boundary,https://www.boundaryml.com,Winter 2023,10,Early,B2B,Developer Tools;Generative AI;Machine Learning;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/boundary
 Bountiful,bountiful,https://bountiful.ag/,Winter 2017,4,Early,Industrials,Machine Learning;Marketplace;Analytics;Agriculture,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/bountiful
 Brainbase Labs,brainbase-labs,https://brainbaselabs.com,Winter 2024,6,Early,B2B,Generative AI;SaaS;B2B;Workflow Automation;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/brainbase-labs
+Bravi,bravi,https://www.bravi.app/,Fall 2025,8,Early,B2B,B2B;Manufacturing;Automation;Home Services;AI Assistant,United States of America;America / Canada,https://www.ycombinator.com/companies/bravi
 Bree,bree,https://www.trybree.com/,Summer 2021,2,Early,Fintech,Fintech,Canada;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/bree
 Bretton AI,bretton-ai,https://www.bretton.com/,Summer 2023,34,Growth,Fintech,Fintech;Payments;B2B;Compliance;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/bretton-ai
 Brickanta,brickanta,https://www.brickanta.com,Fall 2025,20,Early,B2B,Machine Learning;Construction;AI;AI Assistant,Sweden;Europe,https://www.ycombinator.com/companies/brickanta
@@ -199,7 +201,7 @@ Cambio,cambio-2,https://www.cambio.ai/,Summer 2022,60,Growth,Real Estate and Con
 Cambly,cambly,http://www.cambly.com,Winter 2014,200,Growth,Education,Education,United States of America;America / Canada,https://www.ycombinator.com/companies/cambly
 Campfire,campfire-2,https://campfire.ai,Summer 2023,190,Growth,B2B,Fintech;SaaS;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/campfire-2
 Canary Technologies,canary-technologies,https://www.canarytechnologies.com,Summer 2018,150,Growth,B2B,SaaS,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/canary-technologies
-Candid Health,candid-health,https://www.joincandidhealth.com,Winter 2020,200,Growth,Healthcare,,United States of America;America / Canada,https://www.ycombinator.com/companies/candid-health
+Candid Health,candid-health,https://www.candidhealth.com,Winter 2020,200,Growth,Healthcare,,United States of America;America / Canada,https://www.ycombinator.com/companies/candid-health
 Candle,candle,https://www.trycandle.app/,Fall 2024,2,Early,Consumer,Consumer;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/candle
 Candor,candor-security,https://candor.security/,Winter 2025,3,Early,B2B,Cybersecurity;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/candor-security
 Capi Money,capi-money,https://www.capimoney.com,Summer 2023,40,Growth,Fintech,Fintech;Payments,United Kingdom;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/capi-money
@@ -219,17 +221,15 @@ Casca,casca,https://www.cascading.ai/,Summer 2023,40,Growth,Fintech,Conversation
 Cascade Space,cascade-space,https://cascadespace.com,Spring 2025,7,Early,Industrials,Hard Tech;Hardware;SaaS;Aerospace;Industrial,United States of America;America / Canada,https://www.ycombinator.com/companies/cascade-space
 Castle,castle-2,https://castle.io,Winter 2016,20,Growth,B2B,Developer Tools;SaaS;Security;Fraud Detection,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/castle-2
 CatchBack Cards,catchback-cards,https://catchbackcards.com,Winter 2026,7,Early,Consumer,,United States of America;America / Canada,https://www.ycombinator.com/companies/catchback-cards
-Cedana,cedana,https://cedana.ai,Summer 2023,5,Early,B2B,Deep Learning;Developer Tools;Cloud Computing;Infrastructure;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/cedana
 Cekura,cekura-ai,https://www.cekura.ai/,Fall 2024,15,Early,B2B,Developer Tools;SaaS;B2B,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/cekura-ai
 CellType,celltype,https://www.celltype.com,Winter 2026,5,Early,Healthcare,,United States of America;America / Canada,https://www.ycombinator.com/companies/celltype
 Centaur,centaur,https://centaur.ai/,Winter 2019,45,Growth,Healthcare,Data Science;Crowdsourcing;Data Labeling;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/centaur
 Cerrion,cerrion,https://www.cerrion.com/,Summer 2022,16,Early,Industrials,Deep Learning;Computer Vision;Video;Manufacturing;AI,Switzerland;Europe,https://www.ycombinator.com/companies/cerrion
 Cerulion,cerulion,https://www.cerulion.com,Summer 2024,2,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/cerulion
-Channel3,channel3,https://trychannel3.com,Summer 2025,5,Early,B2B,E-commerce;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/channel3
 CharacterQuilt,characterquilt,https://characterquilt.com,Spring 2026,10,Early,B2B,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/characterquilt
 Charge Robotics,charge-robotics,https://chargerobotics.com/,Summer 2021,25,Early,Industrials,Robotics;Solar Power;Construction;Climate,United States of America;America / Canada,https://www.ycombinator.com/companies/charge-robotics
 Chariot,chariot-2,https://givechariot.com/,Summer 2022,24,Growth,Fintech,Fintech;SaaS;Payments;Nonprofit;B2B,United States of America;America / Canada,https://www.ycombinator.com/companies/chariot-2
-Chasi,chasi,https://chasi.ai/,Winter 2026,2,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/chasi
+Chasi,chasi,https://chasi.ai/,Winter 2026,9,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/chasi
 Checkr,checkr,http://www.checkr.com,Summer 2014,800,Growth,B2B,Compliance;HR Tech;API;Enterprise Software;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/checkr
 Chestnut,chestnut,https://chestnutmortgage.com/,Spring 2025,2,Early,Fintech,Fintech;Real Estate;Consumer;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/chestnut
 Chima,chima,https://www.withchima.com/,Winter 2023,7,Early,B2B,Developer Tools;Generative AI;SaaS;B2B;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/chima
@@ -248,7 +248,6 @@ Clicks Health,clicks-health,https://clickshealth.com/,Fall 2025,11,Early,B2B,Hea
 Clipboard,clipboard,https://www.clipboardworks.com/careers,Winter 2017,1000,Growth,Consumer,Marketplace;Consumer Health Services;Health Tech;Healthcare,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/clipboard
 Closure,closure,https://closure-intel.com/,Winter 2025,11,Early,Government,GovTech;LegalTech;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/closure
 CloudCruise,cloudcruise,https://cloudcruise.com,Winter 2024,8,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/cloudcruise
-Cloudglue,cloudglue,https://cloudglue.dev,Summer 2024,4,Early,B2B,Developer Tools;Machine Learning;Video;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/cloudglue
 cmux,cmux,https://www.cmux.com,Summer 2024,3,Early,B2B,Developer Tools;Open Source;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/cmux
 COACH,ai-coach,https://www.getcoach.com/,Summer 2026,4,Early,B2B,SaaS;B2B;Sales;Sales Enablement;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/ai-coach
 Coast,coast,https://trycoast.com,Summer 2021,35,Early,B2B,SaaS;B2B;Sales;Sales Enablement;API,United States of America;America / Canada,https://www.ycombinator.com/companies/coast
@@ -278,6 +277,7 @@ Conduit,conduit-ai,https://conduit.ai/,Winter 2024,15,Early,B2B,Travel;Customer 
 Confident AI,confident-ai,https://confident-ai.com,Winter 2025,7,Early,B2B,Developer Tools;Generative AI;Open Source;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/confident-ai
 Confido,confido,https://www.confidotech.com,Summer 2021,65,Growth,B2B,Fintech;SaaS;B2B;Analytics;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/confido
 Constant,constant,https://useconstant.com,Winter 2023,2,Early,Fintech,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/constant
+Constellation Space,constellation-space,https://constellation.space/,Winter 2026,6,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/constellation-space
 Context.dev,contextdev,https://context.dev,Summer 2026,6,Early,B2B,B2B;AI;APIs,United States of America;America / Canada,https://www.ycombinator.com/companies/contextdev
 Contrario,contrario,https://contrario.ai,Winter 2025,20,Early,B2B,SaaS;Recruiting;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/contrario
 Conveo,conveo,https://conveo.ai/,Summer 2024,90,Growth,B2B,SaaS;Feedback;Market Research;Enterprise Software;Conversational AI,United Kingdom;Europe,https://www.ycombinator.com/companies/conveo
@@ -295,22 +295,24 @@ Cosmic Robotics,cosmic-robotics,https://www.cosmicrobotics.com/,Summer 2026,8,Ea
 Cotool,cotool,https://cotool.ai,Spring 2025,8,Early,B2B,SaaS;Compliance;Security;Cybersecurity,United States of America;America / Canada,https://www.ycombinator.com/companies/cotool
 Cova,cova,https://cova.care/,Summer 2026,2,Early,Healthcare,Consumer Health Services;Healthcare;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/cova
 Coval,coval,https://coval.dev,Summer 2024,25,Early,B2B,Developer Tools;SaaS;B2B;Monitoring;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/coval
-Coverage Cat,coverage-cat,https://www.coveragecat.com/,Summer 2022,4,Early,Fintech,Fintech;Machine Learning;Insurance,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/coverage-cat
+Covera,covera,https://covera-agents.com,Fall 2026,2,Early,Fintech,AIOps;SaaS;B2B;Insurance;AI Assistant,United States of America;America / Canada,https://www.ycombinator.com/companies/covera
+Coverage Cat,coverage-cat,https://www.coveragecat.com/,Summer 2022,5,Early,Fintech,Fintech;Machine Learning;Insurance,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/coverage-cat
 Cozmo AI,cozmo-ai,https://www.hellocozmo.ai/,Winter 2022,5,Early,B2B,Insurance;Enterprise;AI;Conversational AI,United States of America;America / Canada,https://www.ycombinator.com/companies/cozmo-ai
 Craftwork,craftwork,https://craftwork.com/,Summer 2023,50,Early,Real Estate and Construction,Proptech;Home Services;Home Automation,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/craftwork
 Craniometrix,craniometrix,https://craniometrix.com,Winter 2022,64,Early,Healthcare,Neurotechnology;Health Tech;Digital Health,United States of America;America / Canada,https://www.ycombinator.com/companies/craniometrix
 Credal.ai,credal-ai,https://credal.ai,Winter 2023,14,Early,B2B,Generative AI;Cybersecurity;Enterprise;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/credal-ai
 Crew,crew,https://crew.work/,Summer 2021,6,Early,B2B,Recruiting;Sales Enablement;Talent Acquisition;CRM,France;Europe;Remote;Fully Remote,https://www.ycombinator.com/companies/crew
 CrowdVolt,crowdvolt,https://crowdvolt.com/,Winter 2024,12,Early,Consumer,Marketplace;Entertainment;Social Network;Music;Infrastructure,United States of America;America / Canada,https://www.ycombinator.com/companies/crowdvolt
-Crustdata,crustdata,https://crustdata.com,Fall 2024,30,Early,B2B,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/crustdata
+Crustdata,crustdata,https://crustdata.com,Fall 2024,30,Early,B2B,B2B;Recruiting;Sales;API;Investing,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/crustdata
 CTGT,ctgt,https://www.ctgt.ai/,Fall 2024,10,Early,B2B,B2B;Enterprise;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/ctgt
 Cua,cua,https://cua.ai,Spring 2025,3,Early,B2B,Open Source,United States of America;America / Canada,https://www.ycombinator.com/companies/cua
+Culdesac,culdesac,http://culdesac.com,Summer 2018,100,Growth,Real Estate and Construction,Real Estate;Housing;Proptech;ClimateTech,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/culdesac
 Curacel,curacel,https://curacel.co,Winter 2022,30,Early,Fintech,SaaS;B2B;Insurance;Healthcare IT;AI,United Kingdom;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/curacel
-Curri,curri,http://www.curri.com,Summer 2019,104,Growth,Real Estate and Construction,Construction;B2B;Delivery;Logistics;Electric Vehicles,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/curri
+Curri,curri,http://www.curri.com,Summer 2019,300,Growth,Real Estate and Construction,Construction;B2B;Delivery;Logistics;Electric Vehicles,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/curri
 Cyble,cyble,https://cyble.com/,Winter 2021,197,Growth,B2B,SaaS;Security;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/cyble
 Dalus,dalus,https://dalus.io,Winter 2025,3,Early,B2B,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/dalus
 Dart,dart,https://www.dartai.com,Winter 2022,10,Early,B2B,Generative AI;B2B;Productivity;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/dart
-Darwin Robotics,darwin-robotics,https://darwinrobotics.ai,Fall 2025,4,Early,Industrials,Hard Tech;Machine Learning;Robotics;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/darwin-robotics
+Darwin Robotics,darwin-robotics,https://darwinrobotics.ai,Fall 2025,5,Early,Industrials,Hard Tech;Machine Learning;Robotics;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/darwin-robotics
 Data Driven Bioscience,data-driven-bioscience,http://datadrivenbioscience.com,Summer 2018,10,Early,Healthcare,Biotech;Healthcare;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/data-driven-bioscience
 Datafold,datafold,https://datafold.com,Summer 2020,30,Growth,B2B,SaaS;Analytics;Data Engineering;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/datafold
 Dataland,dataland,https://dataland.io,Summer 2020,4,Early,B2B,B2B;Data Engineering;Data Visualization;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/dataland
@@ -319,7 +321,7 @@ Datrics,datrics,https://datrics.ai,Winter 2021,22,Early,Healthcare,B2B;Analytics
 David AI,david-ai,https://www.withdavid.ai/,Summer 2024,10,Growth,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/david-ai
 Decisional AI,decisional-ai,https://www.decisional.com/,Summer 2024,3,Early,B2B,B2B;Workflow Automation;Automation;Operations;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/decisional-ai
 Decoda Health,decoda-health,https://decodahealth.com/,Summer 2023,19,Early,Healthcare,SaaS;Digital Health;Healthcare IT;AI,Canada;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/decoda-health
-Dedalus Labs,dedalus-labs,https://www.dedaluslabs.ai/,Summer 2025,8,Early,B2B,Developer Tools;DevOps;Cloud Computing;Infrastructure;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/dedalus-labs
+Dedalus Labs,dedalus-labs,https://www.dedaluslabs.ai/,Summer 2025,6,Early,B2B,Developer Tools;DevOps;Cloud Computing;Infrastructure;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/dedalus-labs
 Deel,deel,https://www.deel.com/,Winter 2019,7000,Growth,B2B,Fintech;SaaS;B2B;HR Tech;Payroll,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/deel
 Deep24,deep24,https://deep24.com,Winter 2024,2,Early,Education,Recruiting;Health & Wellness;Social Network;AI Assistant,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/deep24
 DeepAware AI (Robotics Center of Silicon Valley),deepaware-ai-robotics-center-of-silicon-valley,https://roboticscenter.ai/,Summer 2025,4,Early,Industrials,Machine Learning;Robotics;Supply Chain;Data Engineering;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/deepaware-ai-robotics-center-of-silicon-valley
@@ -340,7 +342,6 @@ DiligenceSquared,diligencesquared-inc,https://diligencesquared.com/,Fall 2025,5,
 Diligent,diligent,https://godiligent.ai,Summer 2023,10,Early,Fintech,Fintech;Compliance;Fraud Prevention;Regtech;AI,United Kingdom;Europe,https://www.ycombinator.com/companies/diligent
 Dill,dill,https://usedill.com/,Winter 2023,,Early,B2B,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/dill
 Dime,dime-2,https://www.dimehealth.ai/,Winter 2024,3,Early,B2B,Healthcare,United States of America;America / Canada,https://www.ycombinator.com/companies/dime-2
-Dimely,dimely,https://dimely.com/,Summer 2024,4,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/dimely
 "Diode Computers, Inc.",diode-computers-inc,https://diode.computer,Summer 2024,10,Growth,B2B,Hardware;Manufacturing;Electronics,United States of America;America / Canada,https://www.ycombinator.com/companies/diode-computers-inc
 DirectShifts,directshifts,https://directshifts.com,Summer 2019,72,Growth,Healthcare,Recruiting;Healthcare,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/directshifts
 Discovered Materials,discovered-materials,https://discoveredmaterials.com,Spring 2026,4,Early,Industrials,Semiconductors;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/discovered-materials
@@ -362,7 +363,7 @@ DryMerge,drymerge,https://www.drymerge.com,Winter 2024,4,Early,B2B,CRM;Automatio
 Dualizer,dualizer,https://dualizer.com,Fall 2026,3,Early,B2B,Hard Tech;Machine Learning;SaaS;Manufacturing;Enterprise Software,United States of America;America / Canada,https://www.ycombinator.com/companies/dualizer
 Duckie,duckie,https://duckie.ai/,Winter 2024,4,Early,B2B,Generative AI;Customer Support;Operations;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/duckie
 Duffel,duffel,https://duffel.com/,Summer 2018,55,Growth,Consumer,Airplanes;B2B;Travel;API;Transportation,United Kingdom;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/duffel
-Durate,durate,https://www.durate.com/,Fall 2024,3,Early,Healthcare,SaaS;Healthcare;Healthcare IT,United States of America;America / Canada,https://www.ycombinator.com/companies/durate
+Durate,durate,https://www.durate.com/,Fall 2024,4,Early,Healthcare,SaaS;Healthcare;Healthcare IT,United States of America;America / Canada,https://www.ycombinator.com/companies/durate
 Dynamo AI,dynamo-ai,https://dynamo.ai,Winter 2022,40,Growth,B2B,Machine Learning;Privacy;Data Engineering,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/dynamo-ai
 Dyneti Technologies,dyneti-technologies,http://www.dyneti.com,Winter 2019,3,Early,B2B,Payments;Security,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/dyneti-technologies
 e2e,e2e,https://e2e.com,Spring 2026,8,Early,B2B,,Poland;Europe;Remote;Fully Remote,https://www.ycombinator.com/companies/e2e
@@ -395,7 +396,6 @@ Epinoma,epinoma,https://www.epinoma.com/,Summer 2021,8,Early,Healthcare,Syntheti
 Epsilab,epsilab-com,https://www.epsilab.com,Fall 2026,4,Early,B2B,Machine Learning;Reinforcement Learning;B2B;Data Labeling;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/epsilab-com
 Epsilon3,epsilon3-inc,https://www.epsilon3.io/,Summer 2021,12,Growth,B2B,Commercial Space Launch;SaaS;Space Exploration;B2B;Enterprise Software,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/epsilon3-inc
 Ergo,ergo,https://joinergo.com,Winter 2025,9,Early,B2B,SaaS;B2B;Sales;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/ergo
-Escape,escape,https://escape.tech,Winter 2023,29,Growth,B2B,Developer Tools;Security;API;GraphQL,France;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/escape
 Etleap,etleap,https://etleap.com,Winter 2013,11,Early,B2B,Data Engineering,United States of America;America / Canada,https://www.ycombinator.com/companies/etleap
 Event Horizon Labs,event-horizon-labs,https://www.ehl.markets/,Winter 2024,10,Early,Fintech,Finance;Investing;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/event-horizon-labs
 Eventual,eventual,https://www.daft.ai/,Winter 2022,18,Early,B2B,Computer Vision,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/eventual
@@ -410,6 +410,7 @@ Farcast,farcast,https://www.farcast.com/,Winter 2020,12,Growth,Industrials,Satel
 Fenrock AI,fenrock-ai,https://fenrock.ai/,Winter 2026,2,Early,Fintech,Fintech;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/fenrock-ai
 Fieldguide,fieldguide,http://fieldguide.com,Summer 2020,200,Growth,B2B,B2B;Workflow Automation;Productivity;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/fieldguide
 Fifth Door,fifth-door,https://fifthdoor.com,Fall 2025,3,Early,Consumer,Consumer;Gaming;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/fifth-door
+Financial Datasets,financial-datasets,https://financialdatasets.ai/,Summer 2026,,Early,B2B,Fintech;Investing;AI;Stocks,United States of America;America / Canada,https://www.ycombinator.com/companies/financial-datasets
 Finch,finch,https://tryfinch.com,Summer 2020,73,Growth,B2B,Fintech;HR Tech;API,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/finch
 Finn,finn,https://getfinn.us/,Winter 2023,5,Early,Fintech,,United States of America;America / Canada,https://www.ycombinator.com/companies/finn
 Finni Health,finni-health,https://www.finnihealth.com/,Winter 2023,40,Growth,Healthcare,,Remote;Partly Remote,https://www.ycombinator.com/companies/finni-health
@@ -417,7 +418,7 @@ FINNY AI,finny-ai,https://www.finny.com/,Summer 2024,35,Growth,Fintech,Fintech;M
 Finosu,finosu,https://www.finosu.com,Summer 2024,7,Early,Fintech,Fintech;B2B;Lending;Consumer Finance,United States of America;America / Canada,https://www.ycombinator.com/companies/finosu
 Finta,finta,https://www.finta.com/,Winter 2023,2,Early,B2B,SaaS,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/finta
 Finto,finto-de,https://www.gofinto.com/,Summer 2025,10,Early,B2B,Fintech;B2B;Enterprise;AI,Germany;Europe,https://www.ycombinator.com/companies/finto-de
-Firecrawl,firecrawl,https://www.firecrawl.dev,Summer 2022,3,Growth,B2B,Developer Tools;Open Source;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/firecrawl
+Firecrawl,firecrawl,https://www.firecrawl.dev,Summer 2022,46,Growth,B2B,Developer Tools;Open Source;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/firecrawl
 FIRST,first,https://firstdelivery.com/,Winter 2019,12,Early,B2B,SaaS;Delivery;Logistics,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/first
 Firstbase.io,firstbase-io,https://firstbase.io/,Winter 2021,50,Growth,B2B,SaaS;B2B;LegalTech,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/firstbase-io
 FirstWork,firstwork,https://firstwork.com,Summer 2024,9,Growth,B2B,SaaS;Human Resources;Workflow Automation;Compliance;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/firstwork
@@ -436,7 +437,6 @@ Flint,flint-2,http://flintk12.com/,Summer 2023,18,Growth,Education,Education;Gen
 Flockjay,flockjay,https://flockjay.com,Winter 2019,10,Growth,B2B,SaaS;eLearning;Productivity;Sales;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/flockjay
 Floot,floot,https://floot.com,Summer 2025,4,Early,B2B,SaaS;No-code;Web Development;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/floot
 flowscope,flowscope,https://flowscope.com,Spring 2026,2,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/flowscope
-Flowtel,flowtel,https://flowtel.ai,Winter 2025,5,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/flowtel
 FlutterFlow,flutterflow,https://flutterflow.io,Winter 2021,55,Growth,B2B,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/flutterflow
 FluxCap,fluxcap,https://www.fluxcap.com/,Spring 2026,13,Early,B2B,LegalTech;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/fluxcap
 Fondo,fondo,https://fondo.com,Winter 2018,80,Early,B2B,Fintech;SaaS;B2B;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/fondo
@@ -444,7 +444,6 @@ Forage,forage-2,http://www.joinforage.com,Summer 2021,66,Early,Fintech,Fintech;G
 Forge,forge,https://www.forgehq.com/,Winter 2024,10,Early,B2B,B2B;Logistics;Supply Chain;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/forge
 Forge Automation,forge-automation,https://www.forgeautomation.ca,Winter 2025,21,Early,Industrials,Hard Tech;Hardware;Robotics;Manufacturing;Industrial,Canada;America / Canada,https://www.ycombinator.com/companies/forge-automation
 Formance,formance,https://formance.com,Summer 2021,33,Growth,B2B,Developer Tools;Fintech;Payments;B2B;Open Source,France;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/formance
-Fort,fort,https://fort.cx,Winter 2026,4,Early,Consumer,,United States of America;America / Canada,https://www.ycombinator.com/companies/fort
 Fortuna Health,fortuna-health,https://fortunahealth.com/,Summer 2023,29,Growth,Healthcare,Health Tech;Healthcare;Healthcare IT,United States of America;America / Canada,https://www.ycombinator.com/companies/fortuna-health
 Foundation Industries,foundation-industries,https://www.foundation-industries.com/,Spring 2025,5,Early,Industrials,Manufacturing;Industrial,United States of America;America / Canada,https://www.ycombinator.com/companies/foundation-industries
 Fours,fours,https://fours.com,Winter 2023,76,Early,B2B,Marketplace;SaaS;B2B;Sales,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/fours
@@ -458,7 +457,6 @@ FurtherAI,furtherai,https://www.furtherai.com/,Winter 2024,36,Growth,B2B,Insuran
 Fuse AI,fuse-ai,https://fuseai.com/,Winter 2025,12,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/fuse-ai
 Gale,gale,https://galevisa.com,Winter 2025,3,Early,B2B,B2B;Legal;HR Tech;Immigration;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/gale
 Garage,garage-2,https://www.shopgarage.com/,Winter 2024,45,Growth,B2B,Marketplace;AI;Industrial,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/garage-2
-Gather,gather-2,https://www.gather.town/,Summer 2019,60,Early,Consumer,Metaverse,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/gather-2
 GatherHQ,gatherhq,https://www.gatherhq.com,Fall 2026,9,Early,B2B,B2B;Marketing;Market Research;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/gatherhq
 Gauge,gauge,https://withgauge.com,Summer 2024,5,Early,B2B,SaaS;B2B;Analytics;Marketing;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/gauge
 Gecko Robotics,gecko-robotics,https://www.geckorobotics.com,Winter 2016,230,Growth,Industrials,Robotics;Energy;Big Data;Data Engineering;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/gecko-robotics
@@ -475,7 +473,6 @@ GiveCampus,givecampus,http://go.givecampus.com,Summer 2015,130,Early,Education,E
 Giveffect,giveffect,http://giveffect.com,Winter 2015,,Early,B2B,SaaS;Nonprofit;B2B,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/giveffect
 Glen,glen,https://www.tryglen.com/,Summer 2026,4,Early,B2B,Generative AI;B2B;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/glen
 Glimpse,glimpse-2,https://tryglimpse.com/,Summer 2020,52,Growth,B2B,E-commerce;Food & Beverage;Retail;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/glimpse-2
-GloGlo,gloglo,https://gloglo.com,Winter 2024,3,Early,Healthcare,AI-powered Drug Discovery;Biotech;Therapeutics;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/gloglo
 Go1,go1,https://go1.com,Summer 2015,650,Growth,B2B,eLearning,Australia;United States of America;Oceania;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/go1
 GOAT Group,goat-group,https://www.goatgroup.com/,Winter 2011,1600,Growth,Consumer,Marketplace,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/goat-group
 Godela,godela,http://godela.ai,Spring 2025,10,Early,B2B,Hard Tech;Hardware;Aerospace;AI;ML,United States of America;America / Canada,https://www.ycombinator.com/companies/godela
@@ -497,13 +494,12 @@ GrowthBook,growthbook,https://www.growthbook.io,Winter 2022,46,Growth,B2B,Develo
 GRU Space,gru-space,https://gru.space,Winter 2026,,Early,Industrials,,United States of America;America / Canada,https://www.ycombinator.com/companies/gru-space
 Guardian RF,guardian-rf,https://guardianrf.com/,Summer 2024,15,Early,Industrials,,United States of America;America / Canada,https://www.ycombinator.com/companies/guardian-rf
 GUILD,guild,https://www.guildai.co,Summer 2026,2,Early,Industrials,Manufacturing;Supply Chain;Defense;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/guild
-Gusto,gusto,https://gusto.com,Winter 2012,2400,Growth,B2B,B2B;Payroll;Health Insurance,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/gusto
+Gusto,gusto,https://gusto.com,Winter 2012,3000,Growth,B2B,Finance;B2B;Payroll;Health Insurance,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/gusto
 Gym Class,gym-class,https://gymclass.com,Winter 2022,20,Growth,Consumer,Virtual Reality;Consumer;Gaming;Social;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/gym-class
 HackerRank,hackerrank,http://hackerrank.com,Summer 2011,300,Growth,B2B,Developer Tools;Recruiting,United States of America;America / Canada,https://www.ycombinator.com/companies/hackerrank
 Hadrius,hadrius,https://www.hadrius.com,Winter 2023,80,Growth,Fintech,SaaS;B2B;Compliance;Regtech;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/hadrius
 Halluminate,halluminate,https://halluminate.ai/,Summer 2025,5,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/halluminate
 Hamming AI,hamming-ai,https://hamming.ai/,Summer 2024,10,Early,B2B,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/hamming-ai
-Hammr,hammr,https://www.hammr.com,Winter 2023,10,Early,B2B,HR Tech;Payroll,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/hammr
 Handle,handle,https://www.handle.com,Winter 2019,203,Early,Real Estate and Construction,Payments;Construction,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/handle
 Handoff,handoff,https://www.handoff.ai/,Winter 2020,20,Growth,Real Estate and Construction,Machine Learning;Construction;B2B;Proptech;API,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/handoff
 Hapi,hapi,https://hapi.trade/,Winter 2021,45,Early,Fintech,Fintech;Finance;Consumer Finance;Trading;Cryptocurrency,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/hapi
@@ -513,7 +509,6 @@ HappyRobot,happyrobot,https://happyrobot.ai,Summer 2023,80,Growth,B2B,Logistics;
 Harper,harper,https://www.harperinsure.com/,Winter 2025,25,Growth,Fintech,Fintech;Insurance;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/harper
 Haven,haven,http://www.havenservicing.com,Winter 2020,15,Early,Fintech,Fintech;Proptech,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/haven
 Haven,haven-2,https://www.usehaven.ai/,Winter 2023,3,Early,B2B,SaaS;Real Estate;B2B;Proptech;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/haven-2
-Hazel,hazel-2,https://hazelai.com,Winter 2024,7,Early,Government,GovTech;Procurement;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/hazel-2
 Healia,healia,https://www.healiahealth.com/,Winter 2024,50,Early,Fintech,,United States of America;America / Canada,https://www.ycombinator.com/companies/healia
 Health Harbor,health-harbor,https://healthharbor.co/,Summer 2023,4,Early,Healthcare,SaaS;B2B;Healthcare IT;Billing;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/health-harbor
 HealthKey,healthkey,https://gethealthkey.com/,Winter 2025,10,Early,Healthcare,,United States of America;America / Canada,https://www.ycombinator.com/companies/healthkey
@@ -557,7 +552,7 @@ Icarus,icarus,https://www.icarus.one/,Fall 2025,50,Early,Industrials,Hardware;Ae
 IcePanel,icepanel,https://icepanel.io,Winter 2023,9,Early,B2B,Developer Tools;SaaS;B2B;Collaboration;Enterprise,Canada;America / Canada,https://www.ycombinator.com/companies/icepanel
 idler,idler,https://idler.ai/,Summer 2025,12,Early,B2B,Reinforcement Learning,United States of America;America / Canada,https://www.ycombinator.com/companies/idler
 Ignition Benefits,ignition-benefits,https://www.ignitionbenefits.com/,Fall 2026,3,Early,Fintech,Health Insurance;Insurance;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/ignition-benefits
-Imagine AI,imagine-ai,https://useimagine.ai,Fall 2025,5,Early,B2B,B2B;Sales;Marketing;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/imagine-ai
+Imagine AI,imagine-ai,https://useimagine.ai,Fall 2025,4,Early,B2B,B2B;Sales;Marketing;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/imagine-ai
 IMPACT Drones,impact-drones,https://www.impact-drones.com,Summer 2026,2,Early,Industrials,Hardware;Drones;Swarm Robotics;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/impact-drones
 Imprezia,imprezia,https://imprezia.ai,Summer 2025,4,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/imprezia
 inBuild,inbuild,https://www.inbuild.ai/,Winter 2023,12,Early,B2B,AI-Enhanced Learning;Fintech;Payments;Construction;Proptech,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/inbuild
@@ -565,12 +560,11 @@ Indemni,indemni,http://www.indemni.com,Winter 2024,7,Early,B2B,Identity;Logistic
 InEvent,inevent,https://inevent.com,Summer 2019,150,Early,B2B,SaaS;GovTech;B2B,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/inevent
 Infera,infera,https://www.infera.bio,Spring 2026,2,Early,Healthcare,SaaS;B2B;Biotech;Automation;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/infera
 Infinite,infinite,https://infinite.net,Winter 2025,8,Early,Fintech,Developer Tools;Payments;B2B;Compliance,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/infinite
-Infisical,infisical,https://infisical.com,Winter 2023,70,Growth,B2B,Developer Tools;SaaS;B2B;Security;Open Source,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/infisical
+Infisical,infisical,https://infisical.com,Winter 2023,85,Growth,B2B,Developer Tools;SaaS;B2B;Security;Open Source,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/infisical
 Inflection Space Systems,inflection-space-systems,https://inflection-space.com/,Fall 2026,,Early,Industrials,Hard Tech;Hardware;Satellites;Manufacturing;Defense,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/inflection-space-systems
 InfluxData,influxdata,https://influxdata.com,Winter 2013,210,Growth,B2B,Analytics;Open Source;Time Series;Databases,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/influxdata
 Infracost,infracost,https://infracost.io,Winter 2021,25,Early,B2B,Developer Tools;DevSecOps;FinOps;B2B;Open Source,Remote;Fully Remote,https://www.ycombinator.com/companies/infracost
 Inkeep,inkeep,https://inkeep.com,Winter 2023,18,Early,B2B,Developer Tools;Workflow Automation;Customer Support;No-code;AI Assistant,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/inkeep
-Inlet,inlet-2,https://inletai.com,Summer 2023,2,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/inlet-2
 Innate,innate,https://innate.bot,Fall 2024,7,Early,Consumer,Developer Tools;Hard Tech;Robotics;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/innate
 Inscribe,inscribe,https://www.inscribe.ai/,Summer 2018,35,Early,B2B,Fintech;Fraud Detection;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/inscribe
 Inspectify,inspectify,http://www.inspectify.com,Summer 2020,75,Growth,Real Estate and Construction,Marketplace;Real Estate;Proptech,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/inspectify
@@ -602,6 +596,7 @@ Just Appraised,just-appraised,https://www.justappraised.com,Summer 2017,40,Growt
 JustAI,justai,https://getjust.ai,Winter 2024,15,Early,B2B,Reinforcement Learning;Workflow Automation;Personalization;Marketing;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/justai
 Juxta,juxta,https://juxta.com,Summer 2025,,Early,B2B,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/juxta
 KaiPod Learning,kaipod-learning,http://www.kaipodlearning.com,Summer 2021,27,Early,Education,Education;eLearning;Consumer,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/kaipod-learning
+Kairox Systems,kairox-systems,http://www.kairoxsys.com/,Fall 2026,3,Early,Industrials,Hardware;Drones;Aerospace;Maritime;Defense,United States of America;America / Canada,https://www.ycombinator.com/companies/kairox-systems
 Kaizen,kaizen,https://kaizenautomation.com,Spring 2025,6,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/kaizen
 Kalpa Labs,kalpa-labs,https://kalpalabs.ai/,Fall 2025,3,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/kalpa-labs
 Kalshi,kalshi,https://www.kalshi.com,Winter 2019,125,Growth,Fintech,Trading,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/kalshi
@@ -616,7 +611,7 @@ Kinro,kinro,https://www.kinro.com/,Spring 2026,6,Early,Fintech,Fintech;Insurance
 Kivo Health,kivo-health,https://kivohealth.com,Winter 2023,40,Growth,Healthcare,Consumer Health Services;Telehealth;Digital Health;Healthcare,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/kivo-health
 Klaimee,klaimee,https://www.klaimee.ai,Spring 2026,2,Early,Fintech,,United States of America;America / Canada,https://www.ycombinator.com/companies/klaimee
 Klavis AI,klavis-ai,https://www.klavis.ai/,Spring 2025,5,Early,B2B,,Remote;Partly Remote,https://www.ycombinator.com/companies/klavis-ai
-Knowtex,knowtex,http://www.knowtex.ai/,Summer 2022,,Early,Healthcare,Health Tech;B2B;Productivity;Digital Health;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/knowtex
+Knowtex,knowtex,http://www.knowtex.ai/,Summer 2022,35,Early,Healthcare,Health Tech;B2B;Productivity;Digital Health;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/knowtex
 Kobalt Labs,kobalt-labs,https://www.kobaltlabs.com/,Summer 2023,15,Growth,B2B,Banking as a Service;Fintech;Compliance;Neobank,United States of America;America / Canada,https://www.ycombinator.com/companies/kobalt-labs
 Kodex,kodex,https://www.kodexglobal.com,Summer 2021,30,Growth,B2B,GovTech;Compliance;LegalTech;Regtech,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/kodex
 Kombo,kombo,https://kombo.dev,Summer 2022,77,Early,B2B,,Germany;Europe,https://www.ycombinator.com/companies/kombo
@@ -632,7 +627,7 @@ Landed,landed-2,https://www.gotlanded.com,Winter 2019,50,Early,B2B,Marketplace;R
 Lanesurf,lanesurf,https://www.lanesurf.com/,Summer 2025,14,Early,B2B,B2B;Logistics;Supply Chain;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/lanesurf
 Lapel,lapel,https://lapel.com/,Spring 2025,14,Early,B2B,Customer Success;Sales;Customer Support;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/lapel
 Latent,latent,https://latenthealth.com,Winter 2023,140,Early,Healthcare,B2B;Healthcare;Insurance;Enterprise;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/latent
-LATO,lato,https://www.latolabs.io/,Summer 2026,2,Early,B2B,B2B;Investing;Market Research;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/lato
+LATO,lato,https://www.lato.com/,Summer 2026,2,Early,B2B,B2B;Investing;Market Research;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/lato
 Latted,latted,https://latted.com,Winter 2024,2,Early,B2B,B2B;Video;Marketing;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/latted
 Lattice,lattice,https://lattice.com,Winter 2016,540,Growth,B2B,HR Tech,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/lattice
 Laurence,laurence,https://laurence.com,Winter 2026,12,Early,B2B,E-commerce;Marketing;Advertising;Market Research,United States of America;America / Canada,https://www.ycombinator.com/companies/laurence
@@ -669,6 +664,7 @@ Logical,logical,https://logical.io,Fall 2025,2,Early,B2B,Consumer;B2B;Productivi
 Loombotic,loombotic,https://www.loombotic.com,Fall 2024,10,Early,Industrials,Manufacturing,United States of America;America / Canada,https://www.ycombinator.com/companies/loombotic
 loopfour,loopfour,https://www.loopfour.com,Winter 2023,20,Early,Fintech,AI-Enhanced Learning;Workflow Automation;Automation;Operations;AI Assistant,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/loopfour
 LootRush,lootrush,https://www.lootrush.com,Summer 2021,,Growth,Fintech,Crypto / Web3,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/lootrush
+Luca IQ,luca-iq,https://lucaiq.com/,Summer 2026,5,Early,B2B,B2B;API;Infrastructure;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/luca-iq
 Lucebox,lucebox,https://www.lucebox.com/,Winter 2027,2,Early,Consumer,Hardware;Open Source,Italy;Europe,https://www.ycombinator.com/companies/lucebox
 Lucid,lucid,https://lucid.ai,Winter 2025,3,Early,Consumer,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/lucid
 Lucis,lucis,https://www.lucis.life,Spring 2025,17,Growth,Healthcare,Telehealth;Digital Health;Health & Wellness;AI,France;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/lucis
@@ -726,6 +722,7 @@ Minicor,minicor,https://minicor.com,Spring 2026,7,Early,B2B,,United States of Am
 Minimum,minimum,https://minimum.com,Summer 2020,,Early,Industrials,Fintech;Climate,United Kingdom;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/minimum
 Mino Games,mino-games,http://minomonsters.com,Winter 2011,11,Growth,Consumer,Gaming,United States of America;Canada;America / Canada,https://www.ycombinator.com/companies/mino-games
 Mintlify,mintlify,https://mintlify.com,Winter 2022,75,Growth,B2B,Developer Tools,United States of America;America / Canada,https://www.ycombinator.com/companies/mintlify
+Miracle,miracle,http://www.miracleml.com,Winter 2023,7,Early,Healthcare,SaaS;B2B;Biotech;Healthcare,United States of America;America / Canada,https://www.ycombinator.com/companies/miracle
 Miso Labs,miso-labs,https://misolabs.ai,Spring 2026,3,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/miso-labs
 Misprint,misprint,https://www.misprint.com,Winter 2025,4,Early,Consumer,Marketplace;Consumer,United States of America;America / Canada,https://www.ycombinator.com/companies/misprint
 MixRank,mixrank,https://mixrank.com,Summer 2011,31,Early,B2B,SaaS;B2B,Canada;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/mixrank
@@ -745,6 +742,7 @@ Moritz,moritz,http://moritzlegal.com/,Winter 2026,10,Early,B2B,,Norway;Europe;Re
 MorphoAI,morphoai,https://morpho.ai/,Spring 2025,12,Early,Industrials,Machine Learning;Robotics;Manufacturing;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/morphoai
 Mosaic,mosaic-2,https://mosaic.so,Winter 2025,5,Early,Consumer,,United States of America;America / Canada,https://www.ycombinator.com/companies/mosaic-2
 MSPilot,mspilot,https://mspilot.io,Fall 2025,3,Early,B2B,Generative AI;B2B;No-code;Infrastructure;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/mspilot
+Multifactor,multifactor,https://multifactor.com,Fall 2025,6,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/multifactor
 Multiplier,multiplier,https://multiplier.ai,Spring 2026,3,Early,B2B,Fintech;Productivity;Investing;AI;Stocks,United States of America;America / Canada,https://www.ycombinator.com/companies/multiplier
 Multiply Labs,multiply-labs,http://multiplylabs.com/,Summer 2016,36,Growth,Industrials,Robotics,United States of America;America / Canada,https://www.ycombinator.com/companies/multiply-labs
 Mutiny,mutiny,https://www.mutinyhq.com,Summer 2018,20,Early,B2B,SaaS;B2B;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/mutiny
@@ -777,15 +775,14 @@ Nomic Bio,nomic-bio,http://www.nomic.bio,Winter 2020,100,Growth,Healthcare,Nanot
 Nori,noril1,http://norirobotics.com,Summer 2026,5,Early,Industrials,Hard Tech;Hardware;Robotics,United States of America;America / Canada,https://www.ycombinator.com/companies/noril1
 NOSO LABS,noso-labs,https://noso.so,Summer 2025,6,Early,Industrials,AI,United States of America;America / Canada,https://www.ycombinator.com/companies/noso-labs
 Notabene,notabene,https://notabene.id,Summer 2020,47,Growth,B2B,Fintech;Crypto / Web3;Regtech,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/notabene
-Nourish,nourish,https://nourish.com,Winter 2021,250,Growth,Healthcare,Consumer Health Services;Healthcare,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/nourish
+Nourish,nourish,https://nourish.com,Winter 2021,400,Growth,Healthcare,Consumer Health Services;Healthcare,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/nourish
 Nova Credit,nova-credit,http://www.novacredit.com/,Summer 2016,100,Growth,Fintech,Fintech;Data Science,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/nova-credit
 Novaflow,novaflow,https://www.novaflow.ai,Summer 2025,4,Early,Healthcare,,United States of America;America / Canada,https://www.ycombinator.com/companies/novaflow
 Novig,novig,https://www.novig.com,Summer 2022,55,Growth,Consumer,Fintech;Marketplace;Sports Tech;Gaming,United States of America;America / Canada,https://www.ycombinator.com/companies/novig
 Novoflow,novoflow,https://www.novoflow.io/,Spring 2025,6,Early,Healthcare,Health Tech,United States of America;America / Canada,https://www.ycombinator.com/companies/novoflow
 Nowadays,nowadays,http://nowadays.ai/,Summer 2023,12,Early,B2B,B2B;Travel;Logistics;Enterprise;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/nowadays
-Nox Metals,nox-metals,https://noxmetals.com,Summer 2025,85,Early,Industrials,Manufacturing,United States of America;America / Canada,https://www.ycombinator.com/companies/nox-metals
+Nox Metals,nox-metals,https://noxmetals.com,Summer 2025,85,Growth,Industrials,Manufacturing,United States of America;America / Canada,https://www.ycombinator.com/companies/nox-metals
 Nozomio,nozomio,https://www.nozomio.com/,Summer 2025,4,Early,Consumer,Consumer;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/nozomio
-Nucleo,nucleo,https://nucleoresearch.com/,Fall 2025,2,Early,Healthcare,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/nucleo
 Numen,numen,https://www.numen.com,Summer 2023,18,Growth,Healthcare,Machine Learning;Biotech;Healthcare;Diagnostics;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/numen
 Numeral,numeral,https://www.numeral.com/,Winter 2023,130,Growth,B2B,Fintech;SaaS;Finance;Compliance;E-commerce,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/numeral
 OctaPulse,octapulse,https://www.tryoctapulse.com/,Winter 2026,2,Early,Industrials,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/octapulse
@@ -796,7 +793,7 @@ OffDeal,offdeal,https://offdeal.io,Winter 2024,25,Growth,B2B,Fintech;B2B;SMB;AI,
 Offstream,offstream,https://www.useoffstream.com/,Summer 2024,10,Early,B2B,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/offstream
 Ohm,ohm-2,https://www.ohm.ai,Winter 2023,7,Early,Industrials,Hardware;Data Engineering;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/ohm-2
 Okteto,okteto,https://okteto.com,Winter 2019,,Growth,B2B,Developer Tools;SaaS;B2B;Open Source;Kubernetes,United States of America;Spain;Argentina;America / Canada;Europe;Latin America;Remote;Fully Remote,https://www.ycombinator.com/companies/okteto
-Olympian Motors,olympian-motors,https://olympianmotors.com/,Winter 2022,10,Early,Industrials,Consumer;Manufacturing;Climate;Transportation;Electric Vehicles,United States of America;America / Canada,https://www.ycombinator.com/companies/olympian-motors
+Olympus Auto,olympus-auto,https://olympus.auto,Winter 2022,10,Early,Industrials,Consumer;Manufacturing;Climate;Transportation;Electric Vehicles,United States of America;America / Canada,https://www.ycombinator.com/companies/olympus-auto
 Omnistrate,omnistrate,http://www.omnistrate.com,Winter 2023,25,Early,B2B,Developer Tools;B2B;Cloud Computing;Infrastructure;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/omnistrate
 OnDeck AI,ondeck-ai,https://www.ondeckai.com,Summer 2025,6,Early,B2B,Machine Learning;SaaS;Computer Vision;B2B;Video,Canada;America / Canada,https://www.ycombinator.com/companies/ondeck-ai
 One Robot,one-robot,https://www.onerobot.io/,Winter 2026,2,Early,Industrials,,United States of America;America / Canada,https://www.ycombinator.com/companies/one-robot
@@ -807,7 +804,7 @@ OneSchema,oneschema,https://www.oneschema.co,Summer 2021,20,Early,B2B,SaaS;B2B;W
 OneSignal,onesignal,https://onesignal.com,Summer 2011,150,Growth,B2B,Developer Tools;SaaS;B2B;Messaging;Marketing,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/onesignal
 OneStop,onestop,https://www.onestop.so,Summer 2025,2,Early,Consumer,,United States of America;America / Canada,https://www.ycombinator.com/companies/onestop
 Onlook,onlook,https://onlook.com/,Winter 2025,4,Early,B2B,Developer Tools;Design;Design Tools;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/onlook
-Ooak Data,ooak-data,https://ooakdata.com/,Summer 2026,27,Early,B2B,Reinforcement Learning;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/ooak-data
+Ooak Data,ooak-data,https://ooakdata.com/,Summer 2026,27,Early,B2B,Reinforcement Learning;AI,France;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/ooak-data
 Opalite Health,opalite-health,http://opalitehealth.com/,Winter 2026,3,Early,Healthcare,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/opalite-health
 Openbenchmarks,openbenchmarks,https://openbenchmarks.com,Fall 2024,4,Early,B2B,SaaS;B2B;SEO;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/openbenchmarks
 Openmart,openmart,https://www.openmart.com,Winter 2024,6,Early,B2B,SaaS;B2B;Sales;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/openmart
@@ -829,7 +826,7 @@ Osmosis,osmosis,https://osmosis.ai/,Winter 2025,6,Early,B2B,Machine Learning;Rei
 Outerport,outerport,https://outerport.com,Summer 2024,4,Early,B2B,Hardware;Design;Manufacturing;Industrial,United States of America;America / Canada,https://www.ycombinator.com/companies/outerport
 Output Labs,output-labs,https://www.outputlabs.ai/,Summer 2021,10,Early,Healthcare,AI-powered Drug Discovery;Generative AI;Biotech;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/output-labs
 Outset,outset,https://outset.ai/,Summer 2023,120,Growth,B2B,SaaS;B2B;Market Research;Enterprise Software;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/outset
-Overlap,overlap,https://www.overlap.ai,Summer 2024,9,Early,B2B,Consumer;Media;Podcasts;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/overlap
+Overlap,overlap,https://www.overlap.ai,Summer 2024,12,Early,B2B,Consumer;Media;Podcasts;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/overlap
 Overview,overview,https://overview.ai,Winter 2019,40,Growth,Industrials,Deep Learning;IoT;Computer Vision;Manufacturing;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/overview
 Oway,oway,https://www.oway.io,Summer 2024,16,Early,B2B,B2B;API;Infrastructure;AI;Industrial,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/oway
 OWNY,owny,https://www.owny.com,Summer 2018,15,Early,Fintech,Banking as a Service;Fintech;Crypto / Web3;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/owny
@@ -842,10 +839,12 @@ Panels,panels,https://www.usepanels.com/,Summer 2025,1,Early,B2B,,United States 
 Pangea.app,pangea-app,https://www.pangea.app,Winter 2021,3,Early,B2B,Marketplace;Recruiting;AI Assistant,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/pangea-app
 Pango,pango,https://pango.ai/,Summer 2026,5,Early,B2B,Logistics;E-commerce;Retail;AI,Sweden;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/pango
 Pangolin,pangolin,https://pangolin.net,Summer 2025,3,Early,B2B,Security;Open Source;Enterprise Software;Networks,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/pangolin
+Parabolic Bio,parabolic-bio,https://parabolic.bio,Winter 2024,3,Early,Healthcare,AI-powered Drug Discovery;Biotech;Therapeutics;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/parabolic-bio
 Paradev (formerly Superset),paradev,https://paradev.com/,Spring 2026,4,Early,B2B,Developer Tools;Consumer;B2B;Enterprise Software;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/paradev
 Paradigm,paradigm,https://www.paradigmai.com/,Winter 2024,8,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/paradigm
 Paragon,paragon,http://useparagon.com,Winter 2020,48,Early,B2B,Developer Tools;SaaS,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/paragon
 Paragon,deployparagon,https://www.runparagon.com,Winter 2025,2,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/deployparagon
+Parallel,parallel,https://www.beparallel.com/,Winter 2024,40,Growth,Healthcare,Health Tech;Automation;AI,France;Europe,https://www.ycombinator.com/companies/parallel
 Parallel Bio,parallel-bio,http://parallel.bio,Summer 2021,20,Early,Healthcare,AI-powered Drug Discovery;Biotech,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/parallel-bio
 Parameter,parameter,https://parameter.ai?utm_source=ycombinator&utm_medium=referral&utm_campaign=parameter-profile,Winter 2026,14,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/parameter
 Parametric,parametric,https://parametric.company/,Fall 2025,7,Early,Industrials,,United States of America;America / Canada,https://www.ycombinator.com/companies/parametric
@@ -922,7 +921,6 @@ Prolific,prolific,https://www.prolific.com,Summer 2019,180,Early,B2B,AIOps;Marke
 Promise,promise,http://promise-pay.com,Winter 2018,80,Growth,Government,Fintech;GovTech;Payments;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/promise
 Promptless,promptless,https://promptless.ai/,Winter 2025,5,Early,B2B,Developer Tools;Generative AI;SaaS;B2B;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/promptless
 Proof of Human,proof-of-human,https://poh.org,Summer 2023,5,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/proof-of-human
-PropelAuth,propelauth,https://www.propelauth.com,Winter 2022,5,Early,B2B,Developer Tools;SaaS;B2B;Identity,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/propelauth
 ProSights,prosights,https://prosights.co/,Winter 2024,14,Early,B2B,Fintech;Analytics;Enterprise Software;Investments;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/prosights
 Prospa,prospa,https://getprospa.com,Winter 2021,70,Early,Fintech,Fintech;B2B,United Kingdom;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/prospa
 Prosper,prosper,https://www.getprosper.ai?utm_source=yc&utm_medium=directory&utm_campaign=yc_directory,Summer 2023,60,Early,B2B,Health Tech;B2B;Healthcare;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/prosper
@@ -936,7 +934,7 @@ Pulse,pulse-3,https://www.runpulse.com/,Summer 2024,25,Early,B2B,,United States 
 Pump.co,pump-co,https://www.pump.co/,Summer 2022,75,Early,Fintech,FinOps;Fintech;SaaS;B2B;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/pump-co
 Pure,pure,https://www.collectpure.com/,Summer 2023,13,Early,Consumer,Marketplace,United States of America;America / Canada,https://www.ycombinator.com/companies/pure
 Pylon,pylon-2,https://usepylon.com/?utm_source=bookface&utm_medium=referral&utm_campaign=pylon-profile,Winter 2023,120,Growth,B2B,B2B;Customer Success;Customer Support;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/pylon-2
-QFEX,qfex,https://qfex.com,Spring 2025,14,Early,Fintech,Fintech;Marketplace;Trading,United States of America;America / Canada,https://www.ycombinator.com/companies/qfex
+QFEX,qfex,https://qfex.com,Spring 2025,21,Early,Fintech,Fintech;Marketplace;Trading,United States of America;America / Canada,https://www.ycombinator.com/companies/qfex
 Quadrant Health,quadrant-health,https://quadrant.health,Winter 2021,8,Early,Healthcare,SaaS;Healthcare IT;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/quadrant-health
 QualGent,qualgent,https://www.qualgent.ai,Spring 2025,10,Early,B2B,B2B;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/qualgent
 Quartzy,quartzy,https://www.quartzy.com,Summer 2011,100,Growth,Healthcare,SaaS;B2B;E-commerce,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/quartzy
@@ -959,7 +957,6 @@ Raycaster,raycaster,https://eval.raycaster.ai,Fall 2024,6,Early,Healthcare,Biote
 Reach,reach,https://reachpower.com,Summer 2015,45,Growth,Industrials,Climate;Energy,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/reach
 Reacher,reacher,https://reacherapp.com/,Summer 2025,10,Early,B2B,B2B;E-commerce;Creator Economy;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/reacher
 Readily,readily,https://readily.ai,Summer 2023,20,Growth,Healthcare,B2B;Compliance;Healthcare;Regtech;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/readily
-Ready,ready,https://ready.net,Summer 2020,75,Early,Government,Hardware;Telecommunications;Infrastructure;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/ready
 Reality Defender,reality-defender,http://www.realitydefender.com,Winter 2022,54,Growth,B2B,SaaS;Deepfake Detection;Security;Privacy;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/reality-defender
 Reason,reason,https://reason.bot,Fall 2026,2,Early,B2B,Developer Tools;Enterprise Software;Cloud Computing,United States of America;America / Canada,https://www.ycombinator.com/companies/reason
 Rebolt,rebolt,https://rebolt.ai,Winter 2025,3,Early,B2B,Enterprise Software;AI;AI Assistant,United States of America;America / Canada,https://www.ycombinator.com/companies/rebolt
@@ -979,14 +976,13 @@ Relari,relari,https://www.relari.ai/,Winter 2024,4,Early,Industrials,Robotics,Un
 Relativity Space,relativity-space,http://relativityspace.com,Winter 2016,2500,Growth,Industrials,Machine Learning;Space Exploration;Rocketry;3D Printing;Manufacturing,United States of America;America / Canada,https://www.ycombinator.com/companies/relativity-space
 Relling,relling,https://relling.co,Summer 2025,,Early,B2B,Robotics;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/relling
 Remi,remi,https://www.remihq.com,Winter 2022,170,Growth,Real Estate and Construction,SaaS;Solar Power;Construction;Proptech;Climate,United States of America;America / Canada,https://www.ycombinator.com/companies/remi
-Render,render,https://tryrender.ai/,Winter 2027,3,Early,B2B,B2B;Marketing;Advertising;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/render
+Render,render,https://tryrender.ai/,Winter 2027,4,Early,B2B,B2B;Marketing;Advertising;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/render
 RentHop,renthop,http://renthop.com,Summer 2009,9,Early,Real Estate and Construction,Marketplace;Real Estate,United States of America;America / Canada,https://www.ycombinator.com/companies/renthop
 Replicas,replicas,https://replicas.dev,Spring 2026,2,Early,B2B,Developer Tools,United States of America;America / Canada,https://www.ycombinator.com/companies/replicas
 Replit,replit,https://replit.com,Winter 2018,65,Growth,B2B,Developer Tools;Collaboration,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/replit
 Replo,replo,https://replo.app/,Summer 2021,20,Early,B2B,Developer Tools;Marketing;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/replo
 Rescale,rescale,https://rescale.com,Winter 2012,250,Growth,B2B,Cloud Computing,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/rescale
 Rescript,rescript,https://rescript.ai/,Summer 2024,2,Early,B2B,SaaS;Civic Tech;B2B;LegalTech;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/rescript
-Respan,respan,https://respan.ai,Winter 2024,17,Early,B2B,AIOps;Developer Tools;SaaS;Monitoring;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/respan
 Resquared,resquared,http://re2.ai,Winter 2021,40,Early,B2B,SaaS;B2B;Sales;Proptech;Marketing,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/resquared
 RetailReady,retailready,https://www.retailreadyai.com/,Winter 2024,16,Early,B2B,B2B;Compliance;Logistics;Supply Chain;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/retailready
 Retell AI,retell-ai,https://retellai.com,Winter 2024,50,Early,B2B,AI,United States of America;America / Canada,https://www.ycombinator.com/companies/retell-ai
@@ -1009,6 +1005,7 @@ Rinse,rinse,http://www.rinse.dental,Summer 2021,6,Early,Healthcare,Consumer Heal
 Riot,riot,https://tryriot.com/,Winter 2020,160,Growth,B2B,SaaS;Security,France;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/riot
 Rippling,rippling,http://rippling.com/,Winter 2017,2500,Growth,B2B,HR Tech,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/rippling
 Rivet,rivet,https://rivet.dev,Winter 2023,7,Early,B2B,B2B;Open Source;Infrastructure;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/rivet
+RMFG,rmfg,https://www.rmfg.com,Summer 2021,25,Early,Industrials,Robotics;Manufacturing;Industrial,United States of America;America / Canada,https://www.ycombinator.com/companies/rmfg
 Roame,roame,https://roame.travel/,Summer 2023,3,Early,Consumer,SaaS;Travel;Airlines;Consumer Finance;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/roame
 Roboflow,roboflow,https://roboflow.com,Summer 2020,150,Growth,B2B,Developer Tools;Machine Learning;Computer Vision;Enterprise;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/roboflow
 ROE,roe,https://getroe.ai,Winter 2024,9,Early,B2B,Fintech;Generative AI;Compliance;Regtech,United States of America;America / Canada,https://www.ycombinator.com/companies/roe
@@ -1033,14 +1030,14 @@ SalesPatriot,salespatriot,https://www.salespatriot.com/,Winter 2025,30,Growth,B2
 Salient,salient,https://www.trysalient.com,Winter 2023,40,Growth,B2B,Fintech;Generative AI;B2B;Operations;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/salient
 Salus,salus,https://www.usesalus.ai/,Winter 2026,2,Early,B2B,Developer Tools;B2B;API;Infrastructure;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/salus
 Sameday,sameday,https://www.gosameday.com/,Winter 2023,7,Early,B2B,Generative AI;B2B;Sales Enablement;Automation;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/sameday
-SAMMY Labs,sammy-labs,https://www.sammylabs.com,Winter 2025,10,Early,B2B,,United Kingdom;Europe,https://www.ycombinator.com/companies/sammy-labs
 Samora AI,samora-ai,https://samora.ai/,Winter 2026,8,Early,B2B,,Remote;Partly Remote,https://www.ycombinator.com/companies/samora-ai
 Santé,sante,https://santehq.com/,Summer 2023,20,Early,B2B,Fintech;SaaS;B2B;Retail,United States of America;America / Canada,https://www.ycombinator.com/companies/sante
 Sapling.ai,sapling-ai,https://sapling.ai,Winter 2019,2,Early,B2B,Deep Learning;Generative AI;Machine Learning;B2B;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/sapling-ai
 Saturn,saturn,https://www.SaturnOS.com,Summer 2024,18,Growth,Fintech,Fintech;Generative AI;B2B,United Kingdom;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/saturn
+Sauna,sauna,https://www.sauna.ai/,Summer 2024,20,Growth,Consumer,AIOps;Developer Tools;Infrastructure;AI;AI Assistant,United States of America;America / Canada,https://www.ycombinator.com/companies/sauna
 Sava Trust Company,sava-trust-company,https://www.savatrustcompany.com,Fall 2025,8,Early,Fintech,,United States of America;America / Canada,https://www.ycombinator.com/companies/sava-trust-company
 Scale AI,scale-ai,http://scale.com,Summer 2016,500,Growth,B2B,Machine Learning;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/scale-ai
-Scispot,scispot-io,https://scispot.io,Summer 2021,16,Early,B2B,Generative AI;SaaS;B2B;AI,Canada;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/scispot-io
+Scispot,scispot-io,https://www.scispot.com,Summer 2021,30,Early,B2B,Generative AI;SaaS;B2B;AI,Canada;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/scispot-io
 Scott AI,scott-ai,https://tryscott.ai,Fall 2025,3,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/scott-ai
 Scout,thedailyscout,https://thedailyscout.com,Winter 2023,3,Early,Consumer,,United States of America;America / Canada,https://www.ycombinator.com/companies/thedailyscout
 Scout,cpgscout,https://cpgscout.ai/,Winter 2024,3,Early,B2B,Analytics;Sales Enablement;Food & Beverage,United States of America;America / Canada,https://www.ycombinator.com/companies/cpgscout
@@ -1051,6 +1048,7 @@ Seam,seam,https://seam.co,Summer 2020,25,Growth,B2B,Developer Tools;IoT;API,Unit
 Seeing Systems,seeing-systems,https://www.seeing-systems.com,Winter 2026,7,Early,Industrials,Hardware;Drones;Defense;AI,United Kingdom;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/seeing-systems
 Selfin,selfin,https://selfin.app,Fall 2025,1,Early,Fintech,Fintech;Finance;Insurance;Trading,United States of America;America / Canada,https://www.ycombinator.com/companies/selfin
 Semble,semble,https://www.sembleai.com,Fall 2025,14,Early,B2B,SaaS;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/semble
+Semiotic,semiotic,http://semiotic.com,Fall 2025,2,Early,Healthcare,,United States of America;America / Canada,https://www.ycombinator.com/companies/semiotic
 Sendbird,sendbird,https://sendbird.com,Winter 2016,300,Growth,B2B,SaaS;B2B;Enterprise;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/sendbird
 Sendblue,sendblue,https://www.sendblue.com,Summer 2023,50,Early,B2B,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/sendblue
 Serif Health,serif-health,https://www.serifhealth.com,Winter 2022,25,Early,Healthcare,Health Tech;Analytics;Healthcare;API;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/serif-health
@@ -1063,8 +1061,8 @@ Shepherd,shepherd,https://shepherdinsurance.com,Winter 2021,60,Early,Fintech,Con
 Sherpa,sherpa,https://www.withsherpa.ai/,Spring 2026,2,Early,B2B,SaaS;B2B;Marketing;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/sherpa
 Shiboleth,shiboleth,https://www.shiboleth.ai/,Winter 2024,5,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/shiboleth
 Shimmer,shimmer,https://shimmer.care,Summer 2021,9,Early,Healthcare,Mental Health Tech;Community,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/shimmer
+Shiraz AI,shiraz-ai,https://shiraz.ai,Summer 2026,2,Early,Industrials,Generative AI;Robotics;Manufacturing,United States of America;America / Canada,https://www.ycombinator.com/companies/shiraz-ai
 Short Story,short-story,https://shortstorybox.com,Summer 2019,120,Growth,Consumer,Machine Learning;Marketplace;E-commerce,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/short-story
-shortkit,shortkit,https://www.shortkit.dev,Winter 2026,3,Early,B2B,,Remote;Fully Remote,https://www.ycombinator.com/companies/shortkit
 SID,sid,https://www.sid.ai,Summer 2023,7,Early,B2B,Infrastructure;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/sid
 Sieve,sieve,https://sievedata.com/,Winter 2022,34,Growth,B2B,Developer Tools;Video;Data Labeling;Data Engineering;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/sieve
 Sift,sift,https://sift.com/,Summer 2011,,Growth,B2B,Fintech;Machine Learning;SaaS;B2B,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/sift
@@ -1072,6 +1070,7 @@ SigmaOS,sigmaos,https://www.sigmaos.com,Summer 2021,5,Early,Consumer,SaaS;Produc
 SigNoz,signoz,https://signoz.io,Winter 2021,38,Early,B2B,Developer Tools;SaaS;B2B;Open Source,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/signoz
 Silimate,silimate,https://www.silimate.com,Summer 2023,8,Early,B2B,Developer Tools;B2B;Enterprise Software;Semiconductors;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/silimate
 SilkChart,silkchart,https://www.silkchart.com,Summer 2022,8,Early,B2B,SaaS;B2B;Sales;Sales Enablement;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/silkchart
+Silmaril,silmaril,https://silmaril.security,Spring 2026,4,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/silmaril
 Silurian,silurian,https://silurian.ai/,Summer 2024,6,Early,Industrials,Climate;Insurance;Agriculture;Energy;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/silurian
 Sim,sim,https://sim.ai,Spring 2025,10,Early,B2B,AI,United States of America;America / Canada,https://www.ycombinator.com/companies/sim
 Simantic,simantic,https://simantic.com,Fall 2026,4,Early,B2B,Developer Tools;Hardware;Semiconductors;Electronics;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/simantic
@@ -1127,11 +1126,10 @@ Standard AI,standard-ai,https://standard.ai,Summer 2017,150,Growth,B2B,Retail Te
 Standout,standout,https://standout.work,Spring 2026,7,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/standout
 Star,star,https://buildwithstar.com,Summer 2022,1,Early,Consumer,Consumer;Gaming;No-code;Creator Economy;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/star
 Starcloud,starcloud,https://www.starcloud.com/,Summer 2024,12,Early,Industrials,Hard Tech;Satellites;Climate;Cloud Computing;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/starcloud
-Stardex,stardex,https://www.stardex.com,Summer 2021,9,Early,B2B,SaaS;Productivity,United States of America;America / Canada,https://www.ycombinator.com/companies/stardex
-Stardrift,stardrift,https://stardrift.ai,Summer 2024,3,Early,Consumer,Consumer;Travel;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/stardrift
+Stardex,stardex,https://www.stardex.com,Summer 2021,10,Early,B2B,SaaS;Productivity,United States of America;America / Canada,https://www.ycombinator.com/companies/stardex
 Stayflexi,stayflexi,https://business.stayflexi.com/,Winter 2021,58,Early,B2B,Travel,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/stayflexi
 Steinmetz,steinmetz,https://steinmetzmotors.com/,Winter 2025,5,Early,Industrials,Hardware;Electric Vehicles;Electronics,United States of America;America / Canada,https://www.ycombinator.com/companies/steinmetz
-Stepful,stepful,https://www.stepful.com,Summer 2021,100,Growth,Education,eLearning;Healthcare,United States of America;America / Canada,https://www.ycombinator.com/companies/stepful
+Stepful,stepful,https://www.stepful.com,Summer 2021,120,Growth,B2B,eLearning;Healthcare,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/stepful
 Stoa,stoa,https://www.stoaexchange.com,Summer 2026,3,Early,Fintech,Fintech;Hardware;Marketplace;Infrastructure;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/stoa
 Stoke Space,stoke-space,https://www.stokespace.com/,Winter 2021,305,Growth,Industrials,Space Exploration;Satellites,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/stoke-space
 Storyboarder,storyboarder,https://storyboarder.com,Winter 2023,2,Early,Consumer,Entertainment;Media;Creator Economy,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/storyboarder
@@ -1156,7 +1154,6 @@ Svix,svix,https://www.svix.com,Winter 2021,12,Early,B2B,Developer Tools;Open Sou
 Swadesh,swadesh,http://www.swadesh.co,Summer 2019,10,Early,Fintech,Fintech;Remittances;Immigration,United States of America;India;America / Canada;South Asia;Remote;Partly Remote,https://www.ycombinator.com/companies/swadesh
 Swayable,swayable,http://swayable.com,Winter 2018,30,Early,B2B,Machine Learning,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/swayable
 Sweep,sweep,https://sweep.dev/,Summer 2023,4,Early,B2B,Developer Tools;AI;AI Assistant,United States of America;America / Canada,https://www.ycombinator.com/companies/sweep
-Sweetspot,sweetspot,https://www.sweetspot.so/,Summer 2023,10,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/sweetspot
 Swif.ai,swif-ai,https://www.swif.ai,Summer 2020,20,Early,B2B,SaaS;B2B;Compliance;Security;Enterprise,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/swif-ai
 SwiftSku,swiftsku,https://swiftsku.com,Winter 2021,35,Early,B2B,Fintech;SaaS;B2B;Analytics;Retail Tech,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/swiftsku
 Sygaldry Technologies,sygaldry-technologies,https://www.sygaldry.com,Spring 2025,,Growth,Industrials,,United States of America;America / Canada,https://www.ycombinator.com/companies/sygaldry-technologies
@@ -1168,8 +1165,7 @@ Tab,tab,https://www.tab.travel,Winter 2015,9,Early,Consumer,Fintech;Marketplace;
 Tabula,tabula,https://www.tabula.de,Summer 2024,13,Early,B2B,,Germany;Europe,https://www.ycombinator.com/companies/tabula
 Taiga,taiga,https://taigabilling.com,Spring 2026,5,Early,Healthcare,,United States of America;America / Canada,https://www.ycombinator.com/companies/taiga
 Taiv,taiv,https://taiv.tv,Winter 2020,40,Growth,B2B,Marketplace;Computer Vision;B2B;Advertising;AI,Canada;America / Canada,https://www.ycombinator.com/companies/taiv
-Taktile,taktile,http://www.taktile.com,Summer 2020,150,Early,B2B,Fintech;Machine Learning;Enterprise Software;AI,Germany;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/taktile
-Talkable,talkable,http://talkable.com,Winter 2011,76,Growth,B2B,E-Commerce;Referrals,United States of America;America / Canada,https://www.ycombinator.com/companies/talkable
+Taktile,taktile,http://www.taktile.com,Summer 2020,150,Early,B2B,Fintech;Machine Learning;Enterprise Software;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/taktile
 Tamarind Bio,tamarind-bio,https://www.tamarind.bio,Winter 2024,20,Growth,B2B,AI-powered Drug Discovery;SaaS;B2B;Biotech;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/tamarind-bio
 Tandem,tandem-2,https://tandemspace.com/,Summer 2024,22,Early,B2B,Real Estate;B2B;Proptech,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/tandem-2
 Taskade,taskade,https://www.taskade.com,Summer 2019,6,Early,B2B,Generative AI;SaaS;B2B;Collaboration;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/taskade
@@ -1183,7 +1179,7 @@ Telmai,telmai,https://www.telm.ai/,Summer 2021,12,Early,B2B,Analytics;AI;ML,Unit
 Tempo,tempo,https://tempo.fit/,Winter 2015,158,Growth,Healthcare,Machine Learning;Consumer Health Services,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/tempo
 Tempo,tempo-2,https://www.tempo.new,Summer 2023,6,Early,B2B,Developer Tools;B2B;Design Tools;AI,Canada;America / Canada,https://www.ycombinator.com/companies/tempo-2
 Tenet Industries,tenet-industries,https://www.tenetindustries.com,Spring 2026,3,Early,Industrials,Hardware;Manufacturing;Automation;Electronics;Industrial,Germany;Europe,https://www.ycombinator.com/companies/tenet-industries
-Tennr,tennr,https://www.tennr.com,Winter 2023,205,Growth,B2B,SaaS;Workflow Automation;Healthcare,United States of America;America / Canada,https://www.ycombinator.com/companies/tennr
+Tennr,tennr,https://www.tennr.com,Winter 2023,302,Growth,B2B,SaaS;Workflow Automation;Healthcare,United States of America;America / Canada,https://www.ycombinator.com/companies/tennr
 Tenor,tenor,https://heytenor.com/,Summer 2026,3,Early,B2B,B2B;Automation;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/tenor
 Terminal,terminal,https://www.withterminal.com/,Summer 2023,17,Growth,B2B,Developer Tools;Logistics;API;Supply Chain;Transportation,Canada;America / Canada,https://www.ycombinator.com/companies/terminal
 Terra API,terra-api,http://tryterra.co,Winter 2021,25,Early,B2B,SaaS;B2B;Digital Health,United States of America;America / Canada,https://www.ycombinator.com/companies/terra-api
@@ -1224,15 +1220,14 @@ Trata,trata,https://www.trytrata.com/,Winter 2025,6,Early,B2B,Finance;B2B;Commun
 Trayd,trayd,https://www.buildtrayd.com/,Summer 2023,34,Growth,B2B,Fintech;SaaS;Construction;Proptech;Payroll,United States of America;America / Canada,https://www.ycombinator.com/companies/trayd
 Treasury Prime,treasury-prime,https://treasuryprime.com,Winter 2018,100,Growth,Fintech,Banking as a Service;Fintech;B2B;API,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/treasury-prime
 Trellis AI,trellis-ai,https://runtrellis.com/,Winter 2024,55,Early,B2B,B2B;Data Engineering;Infrastructure;AI;Databases,United States of America;America / Canada,https://www.ycombinator.com/companies/trellis-ai
-Trexo Robotics,trexo-robotics,http://trexorobotics.com,Winter 2019,30,Early,Healthcare,Medical Robotics,Canada;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/trexo-robotics
 Triomics,triomics,https://triomics.com/,Winter 2021,50,Growth,Healthcare,Healthcare;Healthcare IT,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/triomics
 TRM Labs,trm-labs,https://trmlabs.com/,Summer 2019,400,Early,B2B,Fintech;Machine Learning;GovTech;Cybersecurity;Data Engineering,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/trm-labs
 TrueBiz,truebiz,https://truebiz.io/,Summer 2022,13,Early,B2B,Fintech;B2B;Identity;Regtech,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/truebiz
 TrueClaim,trueclaim,https://www.trytrueclaim.com,Winter 2024,10,Early,Healthcare,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/trueclaim
-Trueplace,trueplace,https://trueplace.ca/,Winter 2022,4,Early,Consumer,,Canada;America / Canada,https://www.ycombinator.com/companies/trueplace
+TrueVault,truevault,https://www.truevault.com,Winter 2014,,Early,B2B,Privacy,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/truevault
 Truewind,truewind,https://www.trytruewind.com,Winter 2023,30,Early,B2B,Fintech;Generative AI;SaaS;B2B;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/truewind
 Truss,truss,https://trusspayments.com,Summer 2021,15,Early,Fintech,Fintech;Payments;Construction,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/truss
-truthsystems,truthsystems,https://www.truthsystems.ai,Summer 2025,6,Early,B2B,B2B;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/truthsystems
+truthsystems,truthsystems,https://www.truthsystems.ai,Summer 2025,12,Early,B2B,B2B;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/truthsystems
 Tsenta,tsenta,https://tsenta.com,Summer 2026,2,Early,Consumer,Marketplace;Consumer;Recruiting;HR Tech;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/tsenta
 Tuesday Labs,tuesday-labs,https://www.tuesdaylabs.com,Winter 2024,7,Early,Consumer,Robotics;Consumer;Gaming;Electronics;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/tuesday-labs
 Turing College,turing-college,https://www.turingcollege.com/,Winter 2021,50,Early,Education,Education,Lithuania;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/turing-college
@@ -1248,8 +1243,8 @@ Unbound,unbound,https://getunbound.ai/,Summer 2024,7,Early,B2B,Privacy;Cybersecu
 UNISON,unison,https://www.in-unison.com/,Winter 2022,15,Early,Consumer,Hardware;Virtual Reality;Consumer;Gaming,United States of America;America / Canada,https://www.ycombinator.com/companies/unison
 Unsiloed AI,unsiloed-ai,https://www.unsiloed.ai/,Fall 2025,7,Early,B2B,B2B;Infrastructure;AI;APIs,United States of America;America / Canada,https://www.ycombinator.com/companies/unsiloed-ai
 Unsloth AI,unsloth-ai,https://unsloth.ai/,Summer 2024,12,Early,B2B,Developer Tools;Generative AI;Open Source;Infrastructure;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/unsloth-ai
-Untether Labs,untether-labs,https://untetherlabs.com,Winter 2023,6,Early,Healthcare,,United States of America;America / Canada,https://www.ycombinator.com/companies/untether-labs
-Unusual,unusual,https://unusual.ai,Fall 2024,4,Early,B2B,Sales;Marketing;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/unusual
+Untether Labs,untether-labs,https://untetherlabs.com,Winter 2023,8,Early,Healthcare,,United States of America;America / Canada,https://www.ycombinator.com/companies/untether-labs
+Unusual,unusual,https://unusual.ai,Fall 2024,6,Early,B2B,Sales;Marketing;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/unusual
 UpCodes,upcodes,https://up.codes/,Summer 2017,35,Growth,Real Estate and Construction,GovTech;Construction;B2B,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/upcodes
 Uplane,uplane,https://uplane.com,Fall 2025,26,Early,B2B,SaaS;B2B;Analytics;Advertising;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/uplane
 Upsolve,upsolve,https://upsolve.org/learn/should-i-file-for-chapter-7-bankruptcy/,Winter 2019,12,Early,Fintech,Fintech;Nonprofit;LegalTech;Consumer Finance,United States of America;America / Canada,https://www.ycombinator.com/companies/upsolve
@@ -1272,7 +1267,6 @@ Vendra,vendra,https://vendra.io/,Summer 2024,10,Growth,Industrials,Hardware;Manu
 Ventura,ventura,https://www.ventura.ai,Winter 2026,2,Early,Industrials,,United States of America;America / Canada,https://www.ycombinator.com/companies/ventura
 Venu AI,venu-ai,https://www.venu3d.com,Winter 2021,5,Early,B2B,B2B;Community;Sales;Marketing;AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/venu-ai
 Vera Health,vera-health,https://www.vera-health.ai,Summer 2024,12,Early,Healthcare,Digital Health;Healthcare;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/vera-health
-Verdant,verdant,https://www.verdantapp.com/,Summer 2026,2,Early,Government,GovTech;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/verdant
 Verdun,verdun,https://verdun.ai,Fall 2026,11,Early,B2B,Machine Learning;Computer Vision;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/verdun
 Verge Genomics,verge-genomics,http://vergegenomics.com,Summer 2015,50,Growth,Healthcare,,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/verge-genomics
 VergeSense,vergesense,http://www.vergesense.com,Summer 2017,70,Growth,Real Estate and Construction,Proptech;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/vergesense
@@ -1326,7 +1320,6 @@ Wingman Law,wingman-law,https://www.wingmanlaw.com,Fall 2026,2,Early,B2B,Generat
 Within,within,http://within.ai,Summer 2018,128,Growth,B2B,Enterprise;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/within
 Women Who Code,women-who-code,https://www.womenwhocode.com/,Summer 2016,25,Early,Unspecified,Education;Nonprofit;Community,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/women-who-code
 Wonderly,wonderly,https://www.wonderly.com/,Winter 2020,75,Growth,B2B,AIOps;SaaS;B2B;AI;Conversational AI,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/wonderly
-Wordware,wordware,https://wordware.ai/,Summer 2024,15,Growth,Consumer,AIOps;Developer Tools;Infrastructure;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/wordware
 Workers IO,workers-io,https://workers.io,Fall 2026,2,Early,B2B,Developer Tools;B2B;Infrastructure;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/workers-io
 Wright Electric,wright-electric,http://www.weflywright.com,Winter 2017,4,Growth,Industrials,Airplanes;Climate,United States of America;America / Canada,https://www.ycombinator.com/companies/wright-electric
 Y Combinator,y-combinator,https://www.ycombinator.com,Unspecified,100,Early,Fintech,,Remote;Partly Remote,https://www.ycombinator.com/companies/y-combinator
@@ -1341,7 +1334,7 @@ Zalos,zalos,https://www.zalos.ai/,Fall 2025,10,Early,B2B,Fintech;Finance;Enterpr
 Zapier,zapier,http://zapier.com,Summer 2012,700,Growth,B2B,SaaS;B2B;Automation,United States of America;America / Canada;Remote;Fully Remote,https://www.ycombinator.com/companies/zapier
 Zarna,zarna,https://www.zarnaai.com/,Fall 2025,4,Early,B2B,Investments;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/zarna
 Zatanna,zatanna,https://www.zatanna.ai/,Winter 2026,2,Early,B2B,,United States of America;America / Canada,https://www.ycombinator.com/companies/zatanna
-Zaymo,zaymo,https://zaymo.com,Winter 2024,19,Early,B2B,E-commerce;Marketing;Email;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/zaymo
+Zaymo,zaymo,https://zaymo.com,Winter 2024,20,Early,B2B,E-commerce;Marketing;Email;AI,United States of America;America / Canada,https://www.ycombinator.com/companies/zaymo
 Zeit AI,zeit-ai,https://zeit-ai.com/,Summer 2024,17,Early,B2B,SaaS;B2B;Analytics;Data Engineering;AI,Germany;Europe;Remote;Partly Remote,https://www.ycombinator.com/companies/zeit-ai
 Zen,posturehealth-inc,https://lnkd.in/dgH2xxBJ,Summer 2021,,Early,Healthcare,Consumer Health Services;Digital Health,United States of America;America / Canada,https://www.ycombinator.com/companies/posturehealth-inc
 Zensors,zensors-inc,https://www.zensors.com,Summer 2021,12,Early,B2B,AIOps;AI,United States of America;America / Canada;Remote;Partly Remote,https://www.ycombinator.com/companies/zensors-inc
