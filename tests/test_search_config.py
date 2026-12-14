@@ -97,3 +97,28 @@ def test_countries_allow_list_in_location_filter(monkeypatch):
     monkeypatch.setattr(config, "TARGET_REGIONS", ("us",))
     assert filters._is_target_location("San Francisco, CA")
     assert filters.location_region("Toronto | Austin, TX") == "us, countries"
+
+
+def test_scope_settings_default_and_validation(tmp_path):
+    data = _good()
+    data.pop("max_years_experience", None)
+    data.pop("drop_institutions", None)
+    out = config.load_search(_write(tmp_path, data))
+    assert out["max_years_experience"] == 2 and out["drop_institutions"] is True
+    data.update(max_years_experience=5, drop_institutions=False)
+    out = config.load_search(_write(tmp_path, data))
+    assert out["max_years_experience"] == 5 and out["drop_institutions"] is False
+    for bad in ({"max_years_experience": "3"}, {"max_years_experience": -1}, {"max_years_experience": True},
+                {"drop_institutions": "no"}):
+        with pytest.raises(config.SearchConfigError):
+            config.load_search(_write(tmp_path, {**data, **bad}))
+
+
+def test_scope_settings_change_the_filters(monkeypatch):
+    base = config.search()
+    hospital = {"company": "Mercy General Hospital", "title": "x"}
+    assert filters.match_type(hospital, filters.get_matcher()) is None
+    assert not filters._is_entry_level("Engineer", "Requires 4+ years of experience")
+    monkeypatch.setattr(config, "_SEARCH", {**base, "drop_institutions": False, "max_years_experience": 5})
+    assert filters.match_type(hospital, filters.get_matcher()) == "unlisted"
+    assert filters._is_entry_level("Engineer", "Requires 4+ years of experience")

@@ -47,7 +47,9 @@ and let the user correct them before moving on.
    words that are normal in their field, such as `nurse` for a nurse), `big_tech` (their dream employers),
    `services`, `local_tz`, and the regions: `target_regions` (us / europe) and `countries` (any other country or
    city names, e.g. ["canada"]; ask where the user wants to work). Keep `regions` in `targets.yaml` consistent with
-   them (add `countries` there when countries are set). Show the proposed changes as a diff (old to new per list) and write only after approval.
+   them (add `countries` there when countries are set). Also `max_years_experience` (2 for new grads; raise it for
+   mid-career and trim seniority words from `exclude_title_terms`) and `drop_institutions` (false when they want
+   hospitals, universities, schools or government employers). Show the proposed changes as a diff (old to new per list) and write only after approval.
    Also set `prescore_terms` in `targets.yaml` to field terms when the field is not tech.
 5. **Validate.** Run
    `python -c "from jobbot import candidate; candidate.load_master(); candidate.load_profile(); candidate.load_variants(); candidate.load_targets()"`

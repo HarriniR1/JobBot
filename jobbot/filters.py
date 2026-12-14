@@ -65,7 +65,7 @@ def __getattr__(name: str):
 LEVEL_RE = re.compile(r"(?<![\w.$#/-])[3-9](?![\w.%+/-])")
 
 # ── Entry-level experience filtering ──────────────────────────────────────────
-MAX_YEARS_EXPERIENCE   = 2     # Reject roles requiring more than this many years
+MAX_YEARS_EXPERIENCE   = 2     # Default; config/search.yaml max_years_experience overrides it
 KEEP_IF_NO_REQUIREMENT = True  # Keep roles that state no experience requirement
 
 YEARS_PATTERNS = [re.compile(p) for p in (
@@ -327,7 +327,7 @@ def _is_entry_level(title: str, description: str) -> bool:
     required = _parse_min_years_required(f"{title} {description}")
     if required is None:
         return KEEP_IF_NO_REQUIREMENT
-    return required <= MAX_YEARS_EXPERIENCE
+    return required <= config.search().get("max_years_experience", MAX_YEARS_EXPERIENCE)
 
 
 def _is_full_time(job_type) -> bool:
@@ -366,7 +366,7 @@ def match_type(job: dict, matcher: CompanyMatcher) -> str | None:
         return "yc"
     if matcher.matches(company):
         return "yc" if matcher.category(company) == "yc" else "list"
-    if INSTITUTION_RE.search(company):
+    if config.search().get("drop_institutions", True) and INSTITUTION_RE.search(company):
         return None
     return "size" if _is_large_company(job) else "unlisted"
 

@@ -1,7 +1,8 @@
 # JobBot user guide
 
 This guide is for you if you want JobBot to hunt for jobs in your field and fill in applications for you, and you have
-never used the command line much. You do not need to code. When a step says **YOU**, only you can do it (it involves
+never used the command line much. (Only want a daily email of matching roles? The shorter
+[QUICKSTART_SCRAPER.md](QUICKSTART_SCRAPER.md) needs no Claude plan and no Python; you can continue here later.) You do not need to code. When a step says **YOU**, only you can do it (it involves
 your accounts, passwords or keys). When it says **CLAUDE CAN HELP**, you can ask Claude Code to walk you through it
 (in the Claude Code window, type `/setup` and it will guide you), and Claude can click through websites for you with
 the Chrome extension, except for passwords and CAPTCHAs.
@@ -26,7 +27,7 @@ You stay in control: nothing is submitted without your "go".
 | Item | Cost |
 |---|---|
 | Claude Code subscription (Pro or Max; runs the rating, resume and apply work) | Your plan's monthly price. Daily rating runs use part of your usage limit |
-| GitHub account and Actions (runs the scraper) | Free tier is enough for a private fork |
+| GitHub account and Actions (runs the scraper) | Free: Actions minutes are unlimited for a public fork |
 | Google account, Google Cloud service account, Google Sheet | Free |
 | Supabase (remembers which jobs were already seen; optional but recommended) | Free tier |
 | Hunter.io (finds alumni emails; optional) | Free tier has a few lookups a month |
@@ -53,8 +54,15 @@ All on **Windows 10 or 11**.
 
 ## 4. Setup, step by step
 
+Coming from [QUICKSTART_SCRAPER.md](QUICKSTART_SCRAPER.md)? Your fork, Sheet, service account, GitHub secrets and
+search settings are done: clone your fork (Step 1.2), then do Steps 2 and 3, only the `.env` part of Step 4 (you need
+the service account's `.json` key file again; create a new key if you deleted it), then Steps 9 to 11.
+
 ### Step 1. Fork and clone (YOU)
-1. On the project's GitHub page click **Fork** (make it **private**, because it will hold your search settings).
+1. On the project's GitHub page click **Fork**. The fork is public (GitHub does not allow private forks of a public
+   repository), which keeps Actions free: the scraper uses several hundred minutes a day, far beyond a private repository's
+   free allowance. Only `config/search.yaml` (search words, no personal details) is visible; your secrets, `.env` and
+   the git-ignored `candidate/` folder never leave your computer or GitHub's Secrets page.
 2. In your fork click **Code**, copy the address, then in PowerShell:
    `git clone <address> JobBot` and `cd JobBot`.
 3. In the fork's **Actions** tab click "I understand my workflows, enable them". (Scheduled workflows are off in forks

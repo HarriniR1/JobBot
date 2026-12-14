@@ -159,7 +159,20 @@ def load_search(path: Path | None = None) -> dict:
             raise SearchConfigError(f"{path}: {key} must not be empty")
         out[key] = [v.strip() for v in value]
     out.update(_load_regions(data, path))
+    out.update(_load_scope(data, path))
     return out
+
+
+def _load_scope(data: dict, path: Path) -> dict:
+    """Optional max_years_experience (0-30, default 2) and drop_institutions (default true: drop unlisted
+    universities, hospitals, schools and government employers; set false for nursing, teaching, public service)."""
+    years = data.get("max_years_experience", 2)
+    if isinstance(years, bool) or not isinstance(years, int) or not 0 <= years <= 30:
+        raise SearchConfigError(f"{path}: max_years_experience must be a whole number from 0 to 30")
+    drop = data.get("drop_institutions", True)
+    if not isinstance(drop, bool):
+        raise SearchConfigError(f"{path}: drop_institutions must be true or false")
+    return {"max_years_experience": years, "drop_institutions": drop}
 
 
 BUILTIN_REGIONS = ("us", "europe")

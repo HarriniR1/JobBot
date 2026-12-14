@@ -23,11 +23,18 @@
 # countries:          optional extra country or city names to keep, e.g. ["canada", "toronto"] or ["india"]. They form a
 #                     third region called "countries"; add `countries` to `regions` in candidate/targets.yaml too.
 #                     Put [] (or leave it out) for none. Remote-only jobs with no country are always kept.
+# max_years_experience: drop postings that ask for more than this many years (default 2; postings that state no
+#                     requirement are kept). Raise it for mid-career searches, and trim "senior"/"lead" from
+#                     exclude_title_terms to match.
+# drop_institutions:  true (default) drops universities, hospitals, schools and government employers that are not in
+#                     data/companies.csv. Set false for nursing, teaching, research or public-service searches.
 
 local_tz: "America/New_York"
 
 target_regions: [us]
 countries: []
+max_years_experience: 2
+drop_institutions: true
 
 keywords: [
   "Machine Learning Engineer", "ML Engineer", "AI Engineer", "Artificial Intelligence Engineer", "Applied Scientist",
