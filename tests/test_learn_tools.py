@@ -94,3 +94,16 @@ def test_answers_are_scanned_and_headings_rejected(tmp_path):
     assert [k["question"] for k in keep] == ["Preferred contact method"] and len(dropped) == 3
     with pytest.raises(lt.LearnError):
         lt.merge_into_bank("# Bank\n", [{"question": "Q", "answer": "# H", "kind": "new"}])
+
+
+def test_eeo_questions_are_never_learned(tmp_path):
+    eeo = [{"question": q, "answer": a, "kind": "differs", "current": "Decline to self-identify"} for q, a in (
+        ("EEO: Gender", "Male"), ("Are you Hispanic or Latino?", "No"), ("Race", "Asian"),
+        ("Veteran status", "I am not a veteran"), ("Disability status", "No"), ("Please self-identify", "x"))]
+    ok = [{"question": "Do you have a preferred name?", "answer": "Yes", "kind": "new"},
+          {"question": "Which combination of education and experience do you have?", "answer": "Bachelor's",
+           "kind": "new"}]
+    keep, dropped, text = lt.review(lt.load_proposal(proposal(tmp_path, eeo + ok)))
+    assert [k["question"] for k in keep] == [o["question"] for o in ok]
+    assert len(dropped) == len(eeo) and all("EEO" in why for _, why in dropped)
+    assert "Male" not in text and "Asian" not in text

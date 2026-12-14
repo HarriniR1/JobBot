@@ -36,6 +36,12 @@ SENSITIVE_RE = re.compile(
     r"\bcvv\b|security (question|answer)|mother.?s maiden|one.?time code|verification code|"
     r"\bein\b|employer identification|\bni number|national insurance|(permit|visa) (number|no\b)|aadhaa?r|\bpan\b",
     re.I)
+# EEO / voluntary self-identification: never learned, whatever the user picked on a form. The user's standing choice
+# (decided 2026-12-14) is "Decline to self-identify", kept in profile.yaml; learn-form must not ask about it again.
+EEO_RE = re.compile(
+    r"\beeo\b|self.?identif|voluntary disclosure|\bgender\b|\bsex\b|\brace\b|ethnicity|hispanic|latin[oax]|"
+    r"veteran|disabilit|sexual orientation|transgender",
+    re.I)
 LONG_DIGITS_RE = re.compile(r"\d[\d\s-]{7,}\d")  # id-like numbers (phone numbers are allowed through the profile only)
 
 
@@ -44,6 +50,8 @@ class LearnError(Exception):
 
 
 def _sensitive(item: dict) -> str | None:
+    if EEO_RE.search(item["question"]):
+        return "EEO question (standing choice: decline to self-identify)"
     if SENSITIVE_RE.search(item["question"]):
         return "sensitive field"
     if SENSITIVE_RE.search(item["answer"]):

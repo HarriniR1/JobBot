@@ -28,7 +28,8 @@ is visible.
    Use the field's label as `question` (generalize a company-specific label slightly, e.g. "Have you worked for
    The Home Depot before?" -> "Have you previously worked for this company?"). For a choice field, the answer is the
    option the user picked. For a habit worth keeping (e.g. "school not in list -> Other"), add it as an item with a
-   `note`. Skip resume text, cover letters, work history and education entries (they come from the resume files).
+   `note`. Skip resume text, cover letters, work history and education entries (they come from the resume files). Skip EEO / self-identification questions (gender, race, Hispanic or Latino, veteran, disability): the
+   user's standing choice is to decline, whatever this form shows, and `propose` drops them anyway.
 5. Write `work/learn/<company>-<YYYYMMDD-HHMM>.json`:
    `{"source": "<company> (<ATS>)", "url": "<tab url>", "items": [{"question", "answer", "kind", "current", "note"}]}`.
 6. `python -m scripts.learn_tools propose <that file>` and show its output to the user exactly (a numbered list of
