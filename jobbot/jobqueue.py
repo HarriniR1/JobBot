@@ -1429,6 +1429,48 @@ def bank_sync(sh, bank: Path, dry_run: bool) -> list[str]:
     return copied
 
 
+def _apply_result(job_key: str, work_dir: Path | None = None) -> dict:
+    """work/apply/<safe_key>/result.json as a dict, or {} when absent or unreadable."""
+    from scripts.rating_tools import safe_key  # resolved at call time
+
+    base = Path(work_dir) if work_dir is not None else ROOT / "work" / "apply"
+    try:
+        data = json.loads((base / safe_key(job_key) / "result.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def requeue_answered(sh, dry_run: bool, work_dir: Path | None = None) -> list[str]:
+    """Puts needs_human rows back to ready once every question they raised has an answer. Only rows the applier
+    stopped for unanswered questions qualify: its result.json says needs_human with questions_added. A row stopped
+    for anything else (CAPTCHA, login wall, tool failure) has no questions_added and stays needs_human."""
+    qtab = open_tab(sh, "Questions")
+    if qtab is None:
+        return []
+    asked: dict[str, list[dict]] = {}
+    for r in qtab.rows:
+        asked.setdefault(str(r.get("job_key", "")).strip(), []).append(r)
+    jobs = need_tab(sh, "Jobs")
+    back = []
+    for r in jobs.rows:
+        key = str(r.get("job_key", "")).strip()
+        if str(r.get("status", "")).strip().lower() != "needs_human" or not asked.get(key):
+            continue
+        if not all(str(x.get("answer", "")).strip() for x in asked[key]):
+            continue
+        res = _apply_result(key, work_dir)
+        if str(res.get("status", "")).strip().lower() != "needs_human" or not res.get("questions_added"):
+            continue
+        jobs.set(r, "status", "ready")
+        if "needs_human_reason" in jobs.index:
+            jobs.set(r, "needs_human_reason", "")
+        jobs.set(r, "apply_notes", _join(*_segments(r.get("apply_notes")), f"requeued:{iso(now())} questions answered"))
+        back.append(key)
+    jobs.flush(dry_run)
+    return back
+
+
 # ── expire ───────────────────────────────────────────────────────────────────
 
 CLOSED_TEXT = re.compile(

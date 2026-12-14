@@ -235,6 +235,9 @@ def run(args, sh) -> int:
             bank = Path(candidate.candidate_dir()) / "answer_bank.md"
         done = q.bank_sync(sh, bank, dry)
         print(f"{tag}copied {len(done)} answered questions to {bank}")
+        back = q.requeue_answered(sh, dry)
+        print(f"{tag}back to ready (all their questions answered): {len(back)}"
+              + (f": {', '.join(back)}" if back else ""))
     elif cmd == "expire":
         dead = q.expire(sh, dry, limit=args.limit)
         print(f"{tag}expired {len(dead)}: {', '.join(dead)}")

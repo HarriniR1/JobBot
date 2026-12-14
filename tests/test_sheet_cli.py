@@ -441,6 +441,47 @@ def test_questions_and_bank_sync(tmp_path):
     assert q.bank_sync(sh, bank, False) == []
 
 
+def cell(sh, key, col):
+    ws = sh.ws("Jobs")
+    header = ws.rows[0]
+    row = next(r for r in ws.rows[1:] if r[header.index("job_key")] == key)
+    return row[header.index(col)]
+
+
+def test_requeue_answered_only_question_stops(tmp_path):
+    from scripts.rating_tools import safe_key
+
+    def result(key, **data):
+        d = tmp_path / safe_key(key)
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "result.json").write_text(json.dumps(data), encoding="utf-8")
+
+    sh = FakeSheet()
+    for k in ("qs", "half", "captcha", "noresult", "ready"):
+        sh.add("Jobs", **job(k, status="ready" if k == "ready" else "needs_human", needs_human_reason="why"))
+    for k, qs in (("qs", ["A?", "B?"]), ("half", ["A?", "C?"]), ("captcha", ["A?"]), ("noresult", ["A?"]),
+                  ("ready", ["A?"])):
+        for question in qs:
+            q.add_question(sh, k, question, "text", "", False)
+    result("qs", status="needs_human", questions_added=["A?", "B?"])
+    result("half", status="needs_human", questions_added=["A?", "C?"])
+    result("captcha", status="needs_human", questions_added=[], reason="CAPTCHA")
+    result("ready", status="needs_human", questions_added=["A?"])
+    ws = sh.ws("Questions")
+    ai, qi = ws.rows[0].index("answer"), ws.rows[0].index("question")
+    for row in ws.rows[1:]:
+        if row[qi] != "C?":
+            row[ai] = "yes"
+    assert q.requeue_answered(sh, True, work_dir=tmp_path) == ["qs"]
+    assert cell(sh, "qs", "status") == "needs_human"  # dry run writes nothing
+    assert q.requeue_answered(sh, False, work_dir=tmp_path) == ["qs"]
+    assert cell(sh, "qs", "status") == "ready" and cell(sh, "qs", "needs_human_reason") == ""
+    assert "requeued:" in cell(sh, "qs", "apply_notes")
+    for k in ("half", "captcha", "noresult"):
+        assert cell(sh, k, "status") == "needs_human", k
+    assert q.requeue_answered(sh, False, work_dir=tmp_path) == []
+
+
 # ── expire ───────────────────────────────────────────────────────────────────
 
 def test_expire_by_api_and_text():

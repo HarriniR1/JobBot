@@ -24,7 +24,8 @@ If a step fails with a usage-limit error, or 3 jobs in a row end `needs_human` f
 stop the whole batch and go to step 3.
 
 1. `python -m scripts.notify ack-poll DRY` (records "Created" taps from the phone for accounts; a no-op without
-   a topic), then `python -m scripts.sheet reclaim DRY` (the only place that reclaims: rows `applying` for over 12h go back to ready, or to
+   a topic), then `python -m scripts.sheet bank-sync DRY` (copies answers the user typed in the Questions tab into the answer
+   bank and puts rows whose questions are now all answered back to ready), then `python -m scripts.sheet reclaim DRY` (the only place that reclaims: rows `applying` for over 12h go back to ready, or to
    needs_human when no claim stamp or `work/apply/<key>/` files exist), then `python -m scripts.sheet expire --limit 150 DRY`.
 2. Repeat up to N times. With `--job`, run the loop once per listed key, in the order given, passing that key as
    `--job-key` (if a claim for a listed key fails, say why and go on to the next key):
@@ -118,6 +119,6 @@ stop the whole batch and go to step 3.
    Workday (`--ats workday`) sessions are always supervised: workday must never be in `auto_submit_ats`, and `prepare`
    forces `auto_submit` false for it.
 4. Run `python -m scripts.apply_tools scorecard` and show its output. Print a summary table: job, ATS, result, reason. If any row has questions added, remind the user to fill the Questions
-   tab and run `python -m scripts.sheet bank-sync`. In dry runs, say nothing was submitted or written to the Sheet.
+   tab; the next apply session or daily rating run copies the answers and puts the row back to ready. In dry runs, say nothing was submitted or written to the Sheet.
 5. Last, run `python -m scripts.apply_tools session-done` and tell the user in one line that this window closes in
    about 90 seconds. (Skip it only if the user asked to keep the session open.)

@@ -225,6 +225,12 @@ if (-not $ClaudePath -or -not (Test-Path $ClaudePath)) {
     $note = "exit=$exit cost_usd=$cost turns=$turns denied=$denied"
 }
 
+# Copy answers typed in the Questions tab into the answer bank, and put rows whose questions are now all answered
+# back to ready.
+if (-not $Dry -and -not $Fresh) {
+    & python -m scripts.sheet bank-sync 2>&1 | ForEach-Object { Write-Log "bank-sync: $_" }
+    if ($LASTEXITCODE -ne 0) { Write-Log "WARNING: bank-sync failed with exit $LASTEXITCODE" }
+}
 # Move old skip/expired (3 days) and applied (30 days) rows to the Archive tab: keeps Jobs small for every reader.
 if (-not $Dry -and -not $Fresh) {
     & python -m scripts.sheet archive 2>&1 | ForEach-Object { Write-Log "archive: $_" }
