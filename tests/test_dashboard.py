@@ -568,3 +568,21 @@ def test_dashboard_serve_on_fresh_sheet_is_friendly(tmp_path):
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_doc_route_serves_resume_pdfs_only(served, tmp_path, monkeypatch):
+    sh, call, port, _ = served
+    (tmp_path / "resumes" / "job1").mkdir(parents=True)
+    pdf = tmp_path / "resumes" / "job1" / "Me_Resume_Acme.pdf"
+    pdf.write_bytes(b"%PDF-1.4 test")
+    (tmp_path / "secret.pdf").write_bytes(b"%PDF no")
+    (tmp_path / "resumes" / "job1" / "notes.txt").write_text("x")
+    assert call("GET", "/doc?f=job1/Me_Resume_Acme.pdf") == (200, b"%PDF-1.4 test")
+    for bad in ("../secret.pdf", "job1/notes.txt", "missing.pdf", "", str(pdf).replace("\\", "/")):
+        assert call("GET", "/doc?f=" + dash.quote(bad))[0] == 404, bad
+    assert call("GET", "/doc?f=x.pdf", host="evil.example")[0] == 403
+    # live pages link through /doc (file:// links are blocked from an http page); the static page keeps file://
+    monkeypatch.setattr(dash, "ROOT", tmp_path)
+    row = {"resume_file": "resumes/job1/Me_Resume_Acme.pdf"}
+    assert 'href="/doc?f=job1/Me_Resume_Acme.pdf"' in dash._docs(row, live=True)
+    assert dash._docs({"resume_file": "secret.pdf"}, live=True) == ""

@@ -26,6 +26,7 @@ import webbrowser
 from datetime import UTC, date, datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import quote, unquote
 
 from jobbot import jobqueue as q
 from scripts import apply_tools, pause, runlock
@@ -185,8 +186,39 @@ def _search_attr(r: dict) -> str:
     return esc(f"{r.get('company', '')} {r.get('title', '')}".lower())
 
 
-def _docs(r: dict) -> str:
-    parts = [_local_link(r.get("resume_file"), "resume"), _local_link(r.get("cover_letter_file"), "cover")]
+DOC_DIR = "resumes"
+DOC_SUFFIXES = {".pdf"}
+
+
+def doc_path(value, root: Path | None = None) -> Path | None:
+    """The resume/cover file a row points at, if it is a PDF inside <root>/resumes (the only files /doc serves)."""
+    raw = str(value or "").strip()
+    if not raw:
+        return None
+    root = root or ROOT
+    try:
+        p = Path(raw).expanduser()
+        p = (p if p.is_absolute() else root / p).resolve()
+        base = (root / DOC_DIR).resolve()
+    except (OSError, ValueError):
+        return None
+    if p.suffix.lower() not in DOC_SUFFIXES or not p.is_relative_to(base) or not p.is_file():
+        return None
+    return p
+
+
+def _served_link(value, text) -> str:
+    """Live page: browsers block file:// links from an http page, so the server hands out the PDF at /doc."""
+    p = doc_path(value)
+    if p is None:
+        return ""
+    rel = p.relative_to((ROOT / DOC_DIR).resolve()).as_posix()
+    return f'<a href="/doc?f={esc(quote(rel))}" target="_blank" rel="noopener noreferrer">{esc(text)}</a>'
+
+
+def _docs(r: dict, live: bool = False) -> str:
+    link = _served_link if live else _local_link
+    parts = [link(r.get("resume_file"), "resume"), link(r.get("cover_letter_file"), "cover")]
     return " ".join(p for p in parts if p)
 
 
@@ -257,7 +289,7 @@ def job_table(rows: list[dict], kind: str = "job", actions: bool = False, limit:
             cells.append(f'<td><span class="pill">{esc(route)}</span></td>')
         cells += [f"<td>{esc(r.get('location'))}</td>", f"<td class=\"n\">{esc(_fmt_num(r.get('fit_score')))}</td>",
                   f"<td class=\"n\">{esc(_fmt_num(r.get('priority')))}</td>", _note_cell(r.get("fit_notes")),
-                  f"<td>{esc(str(r.get('posted_at', ''))[:10])}</td>", f"<td>{_docs(r)}</td>"]
+                  f"<td>{esc(str(r.get('posted_at', ''))[:10])}</td>", f"<td>{_docs(r, actions)}</td>"]
         if kind == "needs":
             reason = r.get("needs_human_reason") or r.get("apply_notes") or r.get("fit_notes")
             cells.append(_note_cell(reason))
@@ -890,6 +922,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(403, {"error": "bad Host header"})
         path, _, query = self.path.partition("?")
         params = dict(p.partition("=")[::2] for p in query.split("&") if p)
+        if path == "/doc":
+            return self._doc(unquote(params.get("f", "")))
         if path not in ("/", "/index.html", "/section"):
             return self._json(404, {"error": "not found"})
         st = self.state
@@ -907,6 +941,18 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:  # noqa: BLE001 - show the failure instead of a dropped connection
             return self._send(500, f"Could not read the Sheet: {esc(exc)}".encode(), "text/plain; charset=utf-8")
         self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
+
+    def _doc(self, rel: str):
+        """Serves one PDF from <root>/resumes (relative path only; anything else is 404)."""
+        root = self.state.root
+        p = doc_path(root / DOC_DIR / rel, root) if rel and not Path(rel).is_absolute() else None
+        if p is None:
+            return self._json(404, {"error": "no such document"})
+        try:
+            body = p.read_bytes()
+        except OSError:
+            return self._json(404, {"error": "no such document"})
+        return self._send(200, body, "application/pdf")
 
     def do_POST(self):  # noqa: N802
         if not self._host_ok():
