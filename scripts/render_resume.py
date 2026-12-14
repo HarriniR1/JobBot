@@ -14,7 +14,7 @@ plan.json: {"job_key": "...", "company": "Acme", "variant": "ml|as|swe|ds",
 Steps: build from variants + master + supplement, truth-check rewords (revert on any new number or tool), render
 Jinja -> LaTeX -> PDF, enforce one page (drop the least relevant bullet and rebuild), check the text layer
 (name/email/phone, keyword coverage vs the base variant), write work/diffs/<job_key>.txt and
-resumes/<job>/<Name>_Resume_<Company>.pdf. If no LaTeX engine is installed, only the .tex is written.
+resumes/<Company>_<Title>_<hash>/<Name>_Resume_<Company>.pdf. If no LaTeX engine is installed, only the .tex is written.
 Skill operations (skills_add / skills_drop) take skill ids only; an unknown id, an added skill without a category, or a
 drop that would empty one of the skills-line categories is a validation error (exit 1). If the page overflows, added
 skills are reverted before any bullet is cut; if the base variant ships instead, every skill operation is reverted too.
@@ -540,6 +540,30 @@ def job_subdir(job_key: str) -> str:
     return safe_key(job_key)
 
 
+def _slug(text: str, limit: int) -> str:
+    """Words of `text` as A-z0-9 runs joined by "-", cut at a word boundary to at most `limit` characters."""
+    import unicodedata
+
+    text = unicodedata.normalize("NFKD", str(text or "")).encode("ascii", "ignore").decode()  # Société -> Societe
+    out = ""
+    for w in re.findall(r"[A-Za-z0-9]+", text):
+        nxt = f"{out}-{w}" if out else w
+        if len(nxt) > limit:
+            break
+        out = nxt
+    return out or re.sub(r"[^A-Za-z0-9]", "", str(text or ""))[:limit]
+
+
+def resume_dir(job_key: str, company: str = "", title: str = "") -> str:
+    """Per-job folder under resumes/, readable by a person: <Company>_<Title>_<8 hex of the job key>
+    (e.g. Tacit-Labs_Research-Engineer-Scientific-Environments_49dfd91a). The hash is the one safe_key uses, so
+    two jobs with the same company and title never share a folder."""
+    from scripts.rating_tools import safe_key
+
+    tail = safe_key(job_key).rsplit("_", 1)[-1]
+    return "_".join(x for x in (_slug(company, 30) or "Company", _slug(title, 50), tail) if x)
+
+
 def pdf_filename(profile: dict, company: str) -> str:
     name = re.sub(r"\s+", "_", str(_as_dict(profile).get("name", "")).strip())
     name = re.sub(r"[^A-Za-z0-9_-]", "", name) or "Resume"
@@ -623,7 +647,8 @@ def render(plan: dict, profile: dict, master_data: dict, variants: dict, *, out_
         report["error"] = "text-layer check failed: " + "; ".join(problems)
         return report
 
-    dest = out_dir / job_key / pdf_filename(profile, str(plan.get("company") or ""))
+    company = str(plan.get("company") or "")
+    dest = out_dir / resume_dir(raw_key, company, str(plan.get("title") or "")) / pdf_filename(profile, company)
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(pdf, dest)
     _write_diff(work_dir, job_key, master, base, res)
@@ -653,6 +678,22 @@ def _load_candidate() -> tuple[dict, dict, dict, dict]:
             _as_dict(candidate.load_variants()), _as_dict(candidate.load_targets()))
 
 
+def _fill_from_queue(plan: dict, queue: Path) -> None:
+    """Plans written by the tailor skill carry job_key and company; the title (for the folder name) comes from the
+    job's row in work/to_tailor.jsonl."""
+    if plan.get("title") or not queue.is_file():
+        return
+    for line in queue.read_text(encoding="utf-8").splitlines():
+        try:
+            row = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(row, dict) and row.get("job_key") == plan.get("job_key"):
+            plan["title"] = row.get("title") or ""
+            plan.setdefault("company", row.get("company") or "")
+            return
+
+
 def main(argv: list[str] | None = None) -> int:
     from jobbot.config import utf8_stdio
 
@@ -665,6 +706,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="build and truth-check only; print the bullet lines")
     args = ap.parse_args(argv)
     plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
+    _fill_from_queue(plan, Path(args.work_dir) / "to_tailor.jsonl")
     profile, master, variants, targets = _load_candidate()
     engine = find_engine(args.engine or targets.get("latex_engine") or "tectonic")
     try:

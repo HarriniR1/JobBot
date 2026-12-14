@@ -186,12 +186,12 @@ def _search_attr(r: dict) -> str:
     return esc(f"{r.get('company', '')} {r.get('title', '')}".lower())
 
 
-DOC_DIR = "resumes"
-DOC_SUFFIXES = {".pdf"}
+DOC_AREAS = {"resumes": {".pdf"}, "work/covers": {".txt"}}  # the only files /doc serves (resumes, cover letters)
+DOC_TYPES = {".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8"}
 
 
 def doc_path(value, root: Path | None = None) -> Path | None:
-    """The resume/cover file a row points at, if it is a PDF inside <root>/resumes (the only files /doc serves)."""
+    """The resume or cover-letter file a row points at, if it sits in one of DOC_AREAS with that area's file type."""
     raw = str(value or "").strip()
     if not raw:
         return None
@@ -199,20 +199,20 @@ def doc_path(value, root: Path | None = None) -> Path | None:
     try:
         p = Path(raw).expanduser()
         p = (p if p.is_absolute() else root / p).resolve()
-        base = (root / DOC_DIR).resolve()
+        areas = [((root / a).resolve(), sufs) for a, sufs in DOC_AREAS.items()]
     except (OSError, ValueError):
         return None
-    if p.suffix.lower() not in DOC_SUFFIXES or not p.is_relative_to(base) or not p.is_file():
+    if not any(p.is_relative_to(base) and p.suffix.lower() in sufs for base, sufs in areas) or not p.is_file():
         return None
     return p
 
 
 def _served_link(value, text) -> str:
-    """Live page: browsers block file:// links from an http page, so the server hands out the PDF at /doc."""
+    """Live page: browsers block file:// links from an http page, so the server hands out the file at /doc."""
     p = doc_path(value)
     if p is None:
         return ""
-    rel = p.relative_to((ROOT / DOC_DIR).resolve()).as_posix()
+    rel = p.relative_to(ROOT.resolve()).as_posix()
     return f'<a href="/doc?f={esc(quote(rel))}" target="_blank" rel="noopener noreferrer">{esc(text)}</a>'
 
 
@@ -943,16 +943,16 @@ class Handler(BaseHTTPRequestHandler):
         self._send(200, page.encode("utf-8"), "text/html; charset=utf-8")
 
     def _doc(self, rel: str):
-        """Serves one PDF from <root>/resumes (relative path only; anything else is 404)."""
+        """Serves one resume PDF or cover-letter text (path relative to the repo; anything else is 404)."""
         root = self.state.root
-        p = doc_path(root / DOC_DIR / rel, root) if rel and not Path(rel).is_absolute() else None
+        p = doc_path(root / rel, root) if rel and not Path(rel).is_absolute() else None
         if p is None:
             return self._json(404, {"error": "no such document"})
         try:
             body = p.read_bytes()
         except OSError:
             return self._json(404, {"error": "no such document"})
-        return self._send(200, body, "application/pdf")
+        return self._send(200, body, DOC_TYPES[p.suffix.lower()])
 
     def do_POST(self):  # noqa: N802
         if not self._host_ok():

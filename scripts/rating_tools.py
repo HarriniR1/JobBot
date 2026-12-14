@@ -567,7 +567,7 @@ def cmd_decide(work: Path, judgments_path: Path, dry_run: bool, targets: dict | 
                resumes_dir: Path | None = None, profile: dict | None = None, variants: dict | None = None,
                text_fn=None) -> dict:
     from scripts.coverage import decide
-    from scripts.render_resume import job_subdir, pdf_filename
+    from scripts.render_resume import pdf_filename, resume_dir
 
     targets = targets or targets_or_defaults()
     if profile is None or variants is None:
@@ -601,7 +601,8 @@ def cmd_decide(work: Path, judgments_path: Path, dry_run: bool, targets: dict | 
         res = decide({"job_key": key, "must_haves": r["must_haves"], "nice_to_haves": r["nice_to_haves"],
                       "priority": r["priority"]}, texts[v], judg.get(key, {}), targets, on_page, vocab=vocab)
         company = r.get("company") or job.get("company", "")
-        dest = resumes_dir / job_subdir(key) / pdf_filename(profile, company)
+        title = r.get("title") or job.get("title", "")
+        dest = resumes_dir / resume_dir(key, company, title) / pdf_filename(profile, company)
         row = {"job_key": key, "company": company, "variant": v, "tailor_decision": res["tailor_decision"],
                "coverage": res["coverage"], "missing_reqs": res["missing_reqs"], "swap_ids": res["swap_ids"],
                "reword_requirements": res["reword_requirements"], "base_pdf": p["base_pdf"],
@@ -615,7 +616,7 @@ def cmd_decide(work: Path, judgments_path: Path, dry_run: bool, targets: dict | 
         else:
             desc = str(job.get("description", ""))
             to_tailor.append({
-                "job_key": key, "company": company, "title": r.get("title", ""), "variant": v,
+                "job_key": key, "company": company, "title": title, "variant": v,
                 "tailor_decision": res["tailor_decision"], "swap_ids": res["swap_ids"],
                 "reword_requirements": res["reword_requirements"], "missing_reqs": res["missing_reqs"],
                 "must_haves": r["must_haves"], "nice_to_haves": r["nice_to_haves"],

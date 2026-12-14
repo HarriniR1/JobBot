@@ -217,9 +217,11 @@ def test_decide_as_is_swap_gap_and_copies(work, tmp_path):
     dec = {d["job_key"]: d for d in rt.read_jsonl(work / "decisions.jsonl")}
     assert dec["a"]["tailor_decision"] == "as_is" and dec["a"]["coverage"] == "must 2/2, nice 1/1"
     assert dec["a"]["resume_file"].endswith("Alex_Example_Resume_Alpha.pdf")
-    assert (root / "resumes" / rt.safe_key("a") / "Alex_Example_Resume_Alpha.pdf").read_bytes() == b"%PDF-fake ml"
+    files = {d["job_key"]: root / d["resume_file"] for d in rt.read_jsonl(work / "decisions.jsonl")}
+    assert files["a"].read_bytes() == b"%PDF-fake ml" and files["a"].parent.parent == root / "resumes"
+    assert files["a"].parent.name.startswith("Alpha_") and files["a"].parent.name.endswith(rt.safe_key("a")[-8:])
     assert dec["c"]["missing_reqs"] == ["Rust"]
-    assert (root / "resumes" / rt.safe_key("c") / "Alex_Example_Resume_Gamma.pdf").is_file()
+    assert files["c"].is_file() and files["c"].name == "Alex_Example_Resume_Gamma.pdf"
     assert not (root / "resumes" / "Alex_Example_Resume_Beta.pdf").exists()
     tt = rt.read_jsonl(work / "to_tailor.jsonl")
     assert [t["job_key"] for t in tt] == ["b"] and tt[0]["swap_ids"] == ["acme-1"]
@@ -246,8 +248,9 @@ def test_collect_marks_ready_only_with_files(work, tmp_path):
     assert {r["job_key"] for r in rt.read_jsonl(work2 / "ready.jsonl")} == {"a", "c"}
     assert res["not_ready"][0]["job_key"] == "b"
     # tailor-resume for b renders its PDF + diff, and writes a cover letter
-    (root / "resumes" / rt.safe_key("b")).mkdir(parents=True, exist_ok=True)
-    (root / "resumes" / rt.safe_key("b") / "Alex_Example_Resume_Beta.pdf").write_bytes(b"%PDF")
+    b_pdf = root / next(d for d in rt.read_jsonl(work2 / "decisions.jsonl") if d["job_key"] == "b")["resume_file"]
+    b_pdf.parent.mkdir(parents=True, exist_ok=True)
+    b_pdf.write_bytes(b"%PDF")
     (work2 / "diffs").mkdir()
     (work2 / "diffs" / f"{rt.safe_key('b')}.txt").write_text("diff")
     (work2 / "covers").mkdir()
