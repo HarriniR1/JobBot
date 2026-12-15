@@ -26,7 +26,7 @@
 # max_years_experience: drop postings that ask for more than this many years (default 2; postings that state no
 #                     requirement are kept). Raise it for mid-career searches, and trim "senior"/"lead" from
 #                     exclude_title_terms to match.
-# drop_institutions:  true (default) drops universities, hospitals, schools and government employers that are not in
+# drop_institutions:  false (default) drops universities, hospitals, schools and government employers that are not in
 #                     data/companies.csv. Set false for nursing, teaching, research or public-service searches.
 
 local_tz: "America/New_York"
@@ -34,22 +34,29 @@ local_tz: "America/New_York"
 target_regions: [us]
 countries: []
 max_years_experience: 2
-drop_institutions: true
+drop_institutions: false
 
 keywords: [
-  "Machine Learning Engineer", "ML Engineer", "AI Engineer", "Artificial Intelligence Engineer", "Applied Scientist",
-  "Applied Machine Learning Engineer", "Research Scientist", "Research Engineer", "Algorithm Engineer",
-  "Data Scientist", "Data Science Analyst", "Quantitative Researcher", "Quantitative Analyst", "Decision Scientist",
-  "Risk Modeling Analyst", "Financial Engineer", "Generative AI Engineer", "LLM Engineer", "NLP Engineer",
-  "Natural Language Processing Engineer", "Computer Vision Engineer", "Deep Learning Engineer",
-  "Software Engineer Machine Learning", "Software Engineer AI", "Software Engineer Data", "Data Engineer",
-  "MLOps Engineer", "AI Infrastructure Engineer", "Biomedical Data Scientist", "Computational Biologist",
-  "AI Scientist"
+  "Clinical Data Analyst", "Clinical Data Analyst I", "Healthcare Data Analyst",
+  "Health Data Analyst", "Clinical Analytics Analyst", "Clinical Reporting Analyst",
+  "Healthcare Business Intelligence Analyst", "Population Health Analyst",
+  "Health Informatics Analyst", "Clinical Informatics Analyst",
+  "Clinical Informatics Specialist", "Clinical Systems Analyst",
+  "Clinical Applications Analyst", "EHR Analyst", "Epic Analyst",
+  "Epic Application Analyst", "Associate Application Analyst",
+  "Clinical Quality Analyst", "Quality Improvement Analyst",
+  "Patient Safety Analyst", "Healthcare Operations Analyst",
+  "Hospital Operations Analyst", "Clinical Workflow Analyst",
+  "Clinical Business Analyst", "Clinical Content Analyst",
+  "Healthcare Product Analyst", "Clinical Research Data Analyst",
+  "Biomedical Data Analyst", "Healthcare Data Scientist",
+  "Dental Informatics Analyst"
 ]
 
 workday_search_terms: [
-  "machine learning", "data scientist", "software engineer", "artificial intelligence", "data engineer",
-  "research scientist", "quantitative"
+  "clinical data", "healthcare data", "informatics", "Epic", "EHR",
+  "clinical applications", "population health", "quality improvement",
+  "patient safety", "clinical research data"
 ]
 
 big_tech: [
@@ -76,27 +83,21 @@ corporate_suffixes: [
 ]
 
 domain_prefix: [
-  "data science", "data scientist", "machine learning", "ml engineer", "mlops", "ml ops", "applied scientist",
-  "applied machine learning", "applied ml", "artificial intelligence", "ai engineer", "ai infrastructure",
-  "research scientist", "research engineer", "algorithm engineer", "quantitative", "decision science", "risk model",
-  "financial engineer", "generative ai", "large language model", "natural language processing", "computer vision",
-  "deep learning", "data engineer", "model engineer", "biomedical", "computational biology", "imaging ai",
-  "perception", "robot learning", "robotics", "software engineer", "software development engineer",
-  "software developer", "backend engineer", "back-end engineer", "full stack", "full-stack", "frontend engineer",
-  "front-end engineer"
+  "clinical data", "healthcare data", "health care data", "health data",
+  "clinical analytics", "clinical reporting", "healthcare business intelligence",
+  "informatics", "clinical systems", "clinical applications",
+  "associate application analyst", "clinical quality", "healthcare quality",
+  "quality improvement", "patient safety", "population health",
+  "healthcare operations", "hospital operations", "clinical workflow",
+  "clinical business", "clinical content", "healthcare product",
+  "clinical research data", "biomedical data", "health information"
 ]
 
-domain_words: [
-  "ai", "ml", "mle", "genai", "gen ai", "agentic", "llm", "llms", "nlp", "quant", "sde", "swe"
-]
+domain_words: ["epic", "ehr", "emr"]
 
-role_nouns_prefix: [
-  "engineer", "developer", "scientist", "forward deployed"
-]
+role_nouns_prefix: ["analyst", "specialist", "informaticist", "scientist"]
 
-role_nouns_words: [
-  "sde", "swe", "mle", "programmer"
-]
+role_nouns_words: []
 
 exclude_title_terms: [
   "phd", "ph.d", "doctorate", "doctoral", "postdoc", "postdoctoral", "post doc", "professor", "faculty", "tenure",
